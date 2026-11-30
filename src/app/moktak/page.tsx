@@ -1554,6 +1554,9 @@ const JADE_TONE = " hue-rotate(-8deg) saturate(0.96) brightness(1.04)";
         }
       `}</style>
 
+      {/* HipMoktak covers every viewport. Keep the legacy controls and their
+          positioned beads out of the visible screen and the focus order. */}
+      <div hidden>
       {/* ── 갈래 — 알약 하나에 셋 ── */}
       <div className="rise flex w-full max-w-[340px] items-center gap-2">
       <div className="flex flex-1 rounded-full border border-ink-3 bg-ink-2/50 p-1">
@@ -2240,6 +2243,7 @@ const JADE_TONE = " hue-rotate(-8deg) saturate(0.96) brightness(1.04)";
           </p>
         </div>
       )}
+      </div>
     </div>
   );
 }
