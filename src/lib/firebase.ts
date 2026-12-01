@@ -13,11 +13,10 @@ import { PHOTO_BUCKET } from "./storageConfig";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAdNMHbhnjJqyB5i6rhF8SxpouTuqqN4OE",
-  // Custom-domain OAuth registration has not been verified for both hosts.
-  // Keep the established Firebase callback instead of varying it with www/apex.
-  // Android retains popup-first login in sync.ts. Re-enable same-origin redirect
-  // only after Google OAuth allows both exact /__/auth/handler callback URLs.
-  authDomain: "hwadu-9dc7b.firebaseapp.com",
+  // Google OAuth와 Firebase 허용 도메인에 등록한 대표 주소.
+  // next.config.ts의 /__/auth 프록시로 로그인 화면도 우리 주소를 쓴다.
+  // 네이티브 인증과 기존 팝업 우선 흐름은 sync.ts에서 그대로 유지한다.
+  authDomain: "www.hwa-du.com",
   databaseURL:
     "https://hwadu-9dc7b-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "hwadu-9dc7b",
