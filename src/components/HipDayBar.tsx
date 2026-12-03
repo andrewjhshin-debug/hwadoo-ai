@@ -18,6 +18,7 @@ import { useEffect, useRef, useState } from "react";
 import { MERIT_EVENT, todayRoom, yesterdayShare } from "@/lib/merit";
 import { DAILY_EVENT, streakOf } from "@/lib/daily";
 import MeritLotus from "./MeritLotus";
+import { HOE_EVENT, loadHoe } from "@/lib/hoehyang";
 
 export default function HipDayBar() {
   const [찬만큼, 찬만큼잡기] = useState(0);
@@ -25,6 +26,8 @@ export default function HipDayBar() {
   const [셈, 셈잡기] = useState<{ earned: number; cap: number; days: number; yday: number | null } | null>(null);
   // 방금 쌓였다 — 잠깐 밝아진다. 한 타에 0.003% 라 색만으로는 안 보인다
   const [막쌓임, 막쌓임잡기] = useState(false);
+  // 오늘 몫이 다 차면 줄이 회향 게이지로 바뀐다 — 넘친 공덕이 금빛으로 차고, 한 송이 보내면 0
+  const [회향, 회향잡기] = useState<{ fill: number; made: number } | null>(null);
   const 앞값 = useRef(0);
 
   useEffect(() => {
@@ -42,13 +45,16 @@ export default function HipDayBar() {
       셈잡기({ earned, cap, days: streakOf(), yday: earned > 0 ? null : yesterdayShare() });
       앞값.current = v;
       찬만큼잡기(v);
+      const h = loadHoe();
+      회향잡기(v >= 1 ? { fill: h.fill / cap, made: h.made } : null);
     };
     const initial = window.setTimeout(읽기, 0);
     window.addEventListener(MERIT_EVENT, 읽기);
     window.addEventListener(DAILY_EVENT, 읽기);
+    window.addEventListener(HOE_EVENT, 읽기);
     window.addEventListener("storage", 읽기);
     document.addEventListener("visibilitychange", 읽기);
-    return () => { window.clearTimeout(initial); if (timer !== undefined) window.clearTimeout(timer); window.removeEventListener(MERIT_EVENT, 읽기); window.removeEventListener(DAILY_EVENT, 읽기); window.removeEventListener("storage", 읽기); document.removeEventListener("visibilitychange", 읽기); };
+    return () => { window.clearTimeout(initial); if (timer !== undefined) window.clearTimeout(timer); window.removeEventListener(MERIT_EVENT, 읽기); window.removeEventListener(DAILY_EVENT, 읽기); window.removeEventListener(HOE_EVENT, 읽기); window.removeEventListener("storage", 읽기); document.removeEventListener("visibilitychange", 읽기); };
   }, []);
 
   return (
@@ -56,13 +62,15 @@ export default function HipDayBar() {
       className="hip-daybar"
       data-full={찬만큼 >= 1 ? "1" : undefined}
       data-tick={막쌓임 ? "1" : undefined}
+      data-hoe={회향 ? "1" : undefined}
     >
       <span className="hip-daybar-label">
+        {회향 && 셈 ? <>회향 <b>{Math.floor(회향.fill * 셈.cap).toLocaleString()}</b> / {셈.cap.toLocaleString()}{회향.made > 0 && <em>{회향.made}송이</em>}</> : <>
         오늘의 공덕
         {셈 && 셈.cap > 0 && <> <b>{Math.floor(셈.earned).toLocaleString()}</b> / {셈.cap.toLocaleString()}</>}
         {/* 하루치는 자정에 0 으로 돌아간다(하루 한 송이). 오늘 첫 획 전엔 어제 얼마나 채웠는지 한 마디 */}
         {셈 && 셈.yday !== null && 셈.yday > 0 && <small> · 어제 {Math.round(셈.yday * 100)}%</small>}
-        {셈 && 셈.days > 1 && <em>{셈.days}일째</em>}
+        {셈 && 셈.days > 1 && <em>{셈.days}일째</em>}</>}
       </span>
       <div className="hip-daybar-row">
       <span className="hip-daybar-track" role="progressbar" aria-label="오늘의 공덕" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(찬만큼 * 100)} aria-valuetext={찬만큼 >= 1 ? "오늘의 공덕을 모두 채웠어요" : `${Math.round(찬만큼 * 100)}%`}>
@@ -71,7 +79,7 @@ export default function HipDayBar() {
           형: 「왜 안 해」. 안 한 게 아니라 **안 보였다.**
           한 톨이라도 쌓였으면 최소한 한 뼘은 보이게 두고, 쌓인 순간에는
           잠깐 밝아진다. 그래야 「지금 내 것이 붙었다」가 손끝에 읽힌다. */}
-      <i style={{ transform: `scaleX(${찬만큼 > 0 ? Math.max(0.018, 찬만큼) : 0})` }} />
+      <i style={{ transform: `scaleX(${회향 ? 회향.fill : 찬만큼 > 0 ? Math.max(0.018, 찬만큼) : 0})` }} />
       </span>
       {/* 연꽃 — 찬 만큼 꽃잎이 벌어진다. 다 차면 활짝. 누르면 한 줄 */}
       {/* 형: 「연꽃 다 차면… 밤티 같은 문구 아예 없고」 — 누르면 뜨던 한 줄을 걷었다. 숫자는 이름표에 이미 있다 */}

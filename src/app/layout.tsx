@@ -13,6 +13,7 @@ import GlobalHeader from "@/components/GlobalHeader";
 import SecureScreen from "@/components/SecureScreen";
 import MeritToast from "@/components/MeritToast";
 import DailyLotusReward from "@/components/DailyLotusReward";
+import HoehyangPop from "@/components/HoehyangPop";
 import SilCut from "@/components/SilCut";
 import ConfirmProvider from "@/components/Confirm";
 import FreshChunks from "@/components/FreshChunks";
@@ -237,6 +238,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* 공덕이 붙는 순간 — +N 이 뜨고, 자리가 오르면 화면이 한 번 열린다 */}
         <MeritToast />
         <DailyLotusReward />
+        <HoehyangPop />
         {/* 실이 끊어진 순간 — 그게 보상이라 어느 화면에서든 떠야 한다 */}
         <SilCut />
         {/* 홈 화면에 담기 — 세션마다 한 번, 탭바 위에 낮게 깔려 묻는다 */}

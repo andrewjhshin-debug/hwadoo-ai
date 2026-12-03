@@ -25,7 +25,7 @@ const DENY = [
   // 이 기기에만 맞는 것 — 소리 길·진동·알림 토큰·걸음 센서·설치·캐시·쓰다 만 글
   "hwadoo.sound", "hwadoo-sound", "hwadoo.vibe-off", "hwadoo-theme", "hwadu.push.", "hwadu.posts.cache",
   "hwadu.hip.swipe", "hwadoo-presence", "hwadoo-install", "hwadoo-sidebar", "hwadu.walking.",
-  "hwadu.invite-ref", "hwadu.freshen", "hwadoo-notes-draft", "hwadoo-draft-", "hwadu.kv.",
+  "hwadu.invite-ref", "hwadu.freshen", "hwadu.hoe.", "hwadoo-notes-draft", "hwadoo-draft-", "hwadu.kv.",
 ];
 /** 칸 하나가 이보다 크면 싣지 않는다 — 문서 한 장이 1MB 를 넘으면 통째로 안 올라간다 */
 const MAX_VALUE = 60_000;

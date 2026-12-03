@@ -8489,6 +8489,10 @@ html[data-theme="light"] {
   .hip-daybar-lotus { width: 25px; height: 29px; flex: 0 0 25px; filter: drop-shadow(0 2px 3px rgba(211,146,167,.2)); }
   .hip-daybar[data-full="1"] i { background: linear-gradient(90deg, #f6b3c8, #e889af); box-shadow: none; }
   .hip-daybar[data-full="1"] .hip-daybar-lotus { filter: drop-shadow(0 0 5px rgba(235,155,184,.5)); }
+  /* 회향 게이지 — 오늘 몫을 다 채운 뒤 넘친 공덕이 금빛으로 찬다 */
+  .hip-daybar[data-hoe="1"] i { background: linear-gradient(90deg, #f3dfa6, #d39a35); }
+  .hip-daybar[data-hoe="1"] .hip-daybar-label b { color: #b07d26; }
+  .hip-daybar[data-hoe="1"] .hip-daybar-lotus { filter: drop-shadow(0 0 5px rgba(211,154,53,.45)); }
   @media (prefers-reduced-motion: reduce) { .hip-daybar i { transition: none; } }
 }
 

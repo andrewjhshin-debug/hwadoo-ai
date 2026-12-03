@@ -14,6 +14,7 @@
 import { loadDaily, noteDaily, peekYesterday, type DailyBook } from "./daily";
 import { visitDayKey } from "@/components/VisitLedger";
 import { meritMultiplier } from "./charmPower";
+import { pourHoe } from "./hoehyang";
 
 export const MERIT_KEY = "hwadu.merit.v1";
 
@@ -584,6 +585,8 @@ export function addMerit(
   // 빼 두었더니 상으로 받은 108 이 「오늘 N / 6,480」 막대에서 통째로
   // 사라져, 총 공덕만 108 오르고 오늘 줄은 꿈쩍도 안 했다.
   noteDaily(source, times, gained);
+  // 오늘 몫이 다 찼으면 넘친 몫은 회향 게이지로 간다
+  if (raw > gained && todayRoom().left <= 0) pourHoe(raw - gained);
   return {
     total: l.total,
     gained,

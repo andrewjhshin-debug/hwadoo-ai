@@ -80,6 +80,7 @@ export async function POST(req: Request) {
     if (ownRank.size < 400) break;
   }
   await db.doc(`rank-sutra/${uid}`).delete().catch(() => {});
+  await db.doc(`hoehyang-inbox/${uid}`).delete().catch(() => {});
 
   await getAuth(app).deleteUser(uid);
   return Response.json({ ok: true });

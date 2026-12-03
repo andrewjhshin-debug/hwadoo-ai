@@ -1,0 +1,13 @@
+.hoe-veil { position:fixed; inset:0; z-index:101; display:grid; place-items:center; padding:24px; background:rgba(40,34,28,.32); backdrop-filter:blur(6px); }
+.hoe-card { width:min(100%,300px); padding:34px 24px 24px; border-radius:28px; background:#fff; text-align:center; box-shadow:0 24px 50px -20px rgba(0,0,0,.35); animation:hoe-in .35s ease-out both; }
+.hoe-ring { width:132px; height:132px; margin:0 auto; border-radius:50%; display:grid; place-items:center; background:radial-gradient(circle,#fbf1d9 0%,#fff 70%); }
+.hoe-card[data-kind="got"] .hoe-ring { background:radial-gradient(circle,#fde5ec 0%,#fff 70%); }
+.hoe-flower { width:96px; height:auto; animation:hoe-rise 1.2s cubic-bezier(.2,.8,.2,1) both; }
+.hoe-card[data-kind="got"] .hoe-flower { animation-name:hoe-fall; }
+.hoe-card h2 { margin:18px 0 0; font-family:var(--font-serif),serif; font-size:21px; font-weight:500; letter-spacing:.06em; color:#1a1714; }
+.hoe-card p { margin:6px 0 0; font-family:var(--font-serif),serif; font-size:12px; letter-spacing:.5em; color:#b07d26; }
+.hoe-card button { width:100%; min-height:46px; margin-top:24px; border:0; border-radius:999px; background:#1c1a17; color:#f3e3c0; font-family:var(--font-serif),serif; font-size:14px; letter-spacing:.15em; cursor:pointer; }
+@keyframes hoe-in { from { opacity:0; translate:0 12px; } to { opacity:1; translate:0 0; } }
+@keyframes hoe-rise { from { opacity:0; transform:translateY(18px) scale(.6); } to { opacity:1; transform:none; } }
+@keyframes hoe-fall { from { opacity:0; transform:translateY(-22px) scale(.6); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce) { .hoe-card,.hoe-flower { animation:none; } }
