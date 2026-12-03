@@ -81,6 +81,8 @@ export async function POST(req: Request) {
   }
   await db.doc(`rank-sutra/${uid}`).delete().catch(() => {});
   await db.doc(`hoehyang-inbox/${uid}`).delete().catch(() => {});
+  const sent = await db.collection("hoehyang-sent").where("uid", "==", uid).limit(400).get();
+  if (!sent.empty) { const sb = db.batch(); sent.docs.forEach((d) => sb.delete(d.ref)); await sb.commit(); }
 
   await getAuth(app).deleteUser(uid);
   return Response.json({ ok: true });
