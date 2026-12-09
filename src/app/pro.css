@@ -139,3 +139,14 @@ nav.hip-mala button span { font-size: 11.5px !important; letter-spacing: -0.01em
 .hip-alerts-tabs { border-bottom-color: #e6ddd2 !important; }
 .hip-alerts-tabs button[aria-pressed="false"], .hip-alerts-tabs button:not([aria-pressed="true"]) { background: #fff; }
 .hip-alerts header { box-sizing: border-box; min-height: calc(env(safe-area-inset-top) + 52px); }
+
+/* 불심투자 기록 — 혼자 초록(#286d5e) 판이었다. 앱 공통 먹·금으로, 머리는 ‹ 제목 한 줄, 설명 문단은 뗀다 */
+.mind-invest { --mi-text: var(--pro-ink); --mi-muted: var(--pro-sub); --mi-accent: var(--pro-ink); --mi-line: rgba(26,23,20,.12); --mi-paper: #fff; --mi-soft: #fff; }
+.mind-invest-head { gap: 2px !important; margin-left: -10px; padding-bottom: 14px !important; }
+.mind-invest-head .investment-chart-mark, .mind-invest-head p, .mind-invest-help { display: none !important; }
+.mind-invest-head > a { display: grid; place-items: center; width: 36px; height: 44px; text-decoration: none; }
+.mind-invest-head h1 { font: 600 17px/1.3 var(--font-sans) !important; letter-spacing: -0.01em !important; }
+.mind-invest-tabs button { font-size: 14px !important; }
+.mind-invest-tabs button[aria-pressed="true"] { background: none !important; color: var(--pro-ink) !important; font-weight: 700 !important; box-shadow: inset 0 -2px 0 var(--pro-ink); border-radius: 0 !important; }
+.mind-invest-choices button[aria-pressed="true"], .mind-invest-moods button[aria-pressed="true"], .mind-invest-filter button[aria-pressed="true"] { border-color: #1c1a17 !important; background: #1c1a17 !important; color: #fff !important; }
+.mind-invest-primary { min-height: 52px !important; border-radius: var(--pro-r) !important; font: 600 15px/1.2 var(--font-sans) !important; }
