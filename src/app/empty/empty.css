@@ -16,38 +16,32 @@
   width: 100%;
   max-width: 420px;
   min-height: 60vh;
-  padding: 32px 16px 64px;
+  padding: 4px 16px 64px;
   color: var(--emp-ink);
 }
 
-.emp-mark {
-  font-family: var(--font-serif);
-  font-size: 44px;
-  font-weight: 300;
-  line-height: 1;
-  color: var(--emp-pink);
-}
+.emp > .pro-title { align-self: stretch; }
 
-/* 갈래 알약 */
+/* 갈래 — 밑줄 탭 */
 .emp-tabs {
+  align-self: stretch;
   display: flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 4px 18px rgba(26, 23, 20, 0.06);
+  gap: 22px;
+  margin-top: -6px;
+  border-bottom: 1px solid var(--pro-line);
 }
 .emp-tab {
-  padding: 8px 16px;
-  border-radius: 999px;
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  color: var(--emp-dim);
-  transition: background 0.15s, color 0.15s;
+  margin-bottom: -1px;
+  padding: 10px 2px;
+  border-bottom: 2px solid transparent;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: var(--pro-sub);
 }
 .emp-tab[aria-selected="true"] {
-  background: var(--emp-pink);
-  color: #fff;
+  color: var(--pro-ink);
+  font-weight: 700;
+  border-bottom-color: var(--pro-ink);
 }
 
 /* 판 */
@@ -94,7 +88,7 @@
 .emp-week {
   margin-top: 14px;
   text-align: center;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--emp-dim);
 }
 
@@ -120,7 +114,9 @@
   font-weight: 600;
 }
 .emp-cell[data-today] {
-  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--emp-pink);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--emp-ink);
+  color: var(--emp-ink);
+  font-weight: 600;
 }
 /* 앞날은 흐리게 */
 .emp-cell[data-future] {

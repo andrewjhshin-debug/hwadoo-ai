@@ -14,6 +14,7 @@
 
 import "./empty.css";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { buzz, strikeMoktak } from "@/lib/sound";
 import {
   EMPTINESSES,
@@ -81,7 +82,7 @@ export default function EmptyPage() {
 
   return (
     <div className="emp">
-      <p className="emp-mark rise">空</p>
+      <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>비움</h1>
 
       <div className="emp-tabs rise rise-d1" role="tablist">
         {EMPTINESSES.map((e) => e.id).map((t) => (
