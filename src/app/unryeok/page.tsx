@@ -3,6 +3,7 @@
 // 운력 기록 — 형(2026-11-18): 「운력 기록하도록 하고」. 장부는 src/lib/unryeok.ts.
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import HipRoom from "@/components/HipRoom";
 import s from "@/components/ext.module.css";
 import { addUnryeok, loadUnryeok, removeUnryeok, unryeokHours, UNRYEOK_EVENT, type Unryeok } from "@/lib/unryeok";
@@ -34,16 +35,7 @@ export default function UnryeokPage() {
   return (
     <HipRoom here="/unryeok" lanes={false} rail="/settings">
       <div className={s.wrap}>
-        <div>
-          {/* 검수(2026-11-24): 안내 줄 「몸으로 한 일은 시간으로 남아요」 → 방 이름 한 낱말. 신도증·소원과 같은 머리 */}
-          <p className={s.kicker}>力</p>
-          <h1 className={s.title}>운력</h1>
-        </div>
-
-        <div className={s.card}>
-          <div className={s.big}><b>{total}</b><span>시간 · {list.length}번</span></div>
-          {/* 검수(2026-11-24): 셈 설명 줄 「신도증에 실리고 …」를 뗐다 — 문구는 최소로 */}
-        </div>
+        <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>운력{list.length > 0 && <span className="pro-title-em">{total}시간 · {list.length}번</span>}</h1>
 
         {open ? (
           <div className={s.card} style={{ display: "flex", flexDirection: "column", gap: 12 }}>

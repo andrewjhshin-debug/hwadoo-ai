@@ -164,3 +164,11 @@ nav.hip-mala button span { font-size: 11.5px !important; letter-spacing: -0.01em
 .tea-how-body { padding: 0 2px 14px; }
 .tea-how-body p { margin: 0 0 8px; font: 400 13.5px/1.75 var(--font-sans) !important; color: var(--pro-sub) !important; }
 .tea-how > summary > i { margin-left: auto; transition: transform .15s; }
+
+/* 제목 줄 오른쪽 — 작은 셈(운력 N시간)·작은 단추(사진 걸기) */
+.pro-title-em { margin-left: auto; font: 500 13px/1 var(--font-sans); font-variant-numeric: tabular-nums; color: var(--pro-faint); }
+.pro-title > .moment-add { width: auto; height: 34px; margin-left: auto; padding: 0 14px; border: 1px solid var(--pro-line); border-radius: 999px; font: 600 13px/1 var(--font-sans); letter-spacing: 0.02em; color: var(--pro-ink); }
+
+/* HipRoom 방에 ‹ 제목을 달면 위에 붙인다 — 방 몸통은 짧은 내용을 세로 가운데로 띄운다(hip.css .hip-screen-mid) */
+.hip-room .hip-room-body:has(> * > .pro-title:first-child) { margin-top: 4px; padding-top: 0; }
+.hip-room .hip-room-body:has(> * > .pro-title:first-child) > :first-child { margin-top: 0; padding-top: 0; }

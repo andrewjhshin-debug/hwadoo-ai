@@ -38,11 +38,7 @@ export default function WishPage() {
   return (
     <HipRoom here="/wish" lanes={false} rail="/settings">
       <div className={s.wrap}>
-        <div>
-          {/* 검수(2026-11-24): 「소원 하나를 적어요」 안내 → 방 이름 한 낱말. 신도증·운력과 같은 머리(빈 칸 글씨가 무엇을 적는지 이미 말한다) */}
-          <p className={s.kicker}>願</p>
-          <h1 className={s.title}>{wish ? "스무하루 기도" : "소원"}</h1>
-        </div>
+        <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>{wish ? "스무하루 기도" : "소원"}</h1>
 
         {ready && !wish && (
           <div className={s.card} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -55,7 +51,7 @@ export default function WishPage() {
         {wish && (
           <>
             <div className={s.card}>
-              <p className={s.kicker} style={{ color: "#c44e78", fontWeight: 600 }}>
+              <p className={s.kicker} style={{ color: "var(--pro-gold)", fontWeight: 600 }}>
                 {wish.closed ? "회향했습니다" : `${Math.min(dayIndex(wish), WISH_DAYS)}일째 · ${wish.done.length} / ${WISH_DAYS}`}
               </p>
               <p className={s.wishText}>{wish.text}</p>

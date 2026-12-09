@@ -102,40 +102,24 @@ export default function MomentBoard() {
   for (const t of TAG_SUGGEST) if (!live.includes(t)) live.push(t);
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-5 pb-10 pt-8 md:px-8">
+    <div className="mx-auto w-full max-w-4xl px-5 pb-10 pt-1 md:px-8">
       {/* 머리말 — 걸기 단추는 여기 붙박이로 둔다.
           떠다니는(fixed) 단추로 뒀더니 아래 「이어서」 카드와 탭 띠에
           겹쳤다. 이 도량에서 떠다니는 단추는 오른쪽 아래 도량 메뉴 하나뿐. */}
-      <header className="mb-6">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            {/* 검수(2026-11-24): 남아 있던 영문 머리말(m o m e n t)을 한자로 */}
-            <p className="text-[11px] tracking-[0.42em] text-gold-soft">時節因緣</p>
-            <h1 className="mt-2 font-serif text-2xl font-light tracking-tight text-hanji">
-              절에 다녀온 한 장
-            </h1>
-          </div>
-          <button
-            onClick={() => setWriting(true)}
-            className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-gold/45 px-3.5 py-2 text-[12px] text-gold transition-colors hover:bg-gold/12"
-          >
-            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-              <path d="M12 6v12M6 12h12" />
-            </svg>
-            사진 걸기
-          </button>
-        </div>
-      </header>
+      <h1 className="pro-title">
+        <Link href="/settings" aria-label="뒤로">‹</Link>시절인연
+        <button onClick={() => setWriting(true)} className="moment-add">＋ 사진 걸기</button>
+      </h1>
 
       {/* 해시태그 발 — 가로로 흘려 둔다 */}
       {live.length > 0 && (
         <div className="-mx-5 mb-5 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <button
             onClick={() => setTag(null)}
-            className={`shrink-0 rounded-full border px-3 py-1.5 text-[11.5px] transition-colors ${
+            className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] transition-colors ${
               tag === null
-                ? "border-gold/60 bg-gold/15 text-gold"
-                : "border-ink-3 text-hanji-dim hover:text-hanji"
+                ? "border-transparent bg-[#1c1a17] text-white"
+                : "border-[#e4ddd2] text-[#5f574d]"
             }`}
           >
             전체
@@ -144,10 +128,10 @@ export default function MomentBoard() {
             <button
               key={t}
               onClick={() => setTag(t === tag ? null : t)}
-              className={`shrink-0 rounded-full border px-3 py-1.5 text-[11.5px] transition-colors ${
+              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] transition-colors ${
                 tag === t
-                  ? "border-gold/60 bg-gold/15 text-gold"
-                  : "border-ink-3 text-hanji-dim hover:text-hanji"
+                  ? "border-transparent bg-[#1c1a17] text-white"
+                  : "border-[#e4ddd2] text-[#5f574d]"
               }`}
             >
               #{t}
@@ -350,7 +334,7 @@ function Viewer({
               onClick={bow}
               disabled={!user}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[12px] transition-colors disabled:opacity-45 ${
-                bowed ? "border-gold/55 bg-gold/12 text-gold" : "border-ink-3 text-hanji-dim hover:text-hanji"
+                bowed ? "border-gold/55 bg-gold/12 text-gold" : "border-[#e4ddd2] text-[#5f574d]"
               }`}
             >
               <Hapjang on={bowed} />
