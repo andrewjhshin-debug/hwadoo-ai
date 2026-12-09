@@ -65,7 +65,6 @@ const GROUPS: { title: string; rooms: [string, string, string][] }[] = [
       ["/moment", "시절인연", "時"],
       ["/pet", "배웅", "送"],
       ["/tea", "차 한 잔", "茶"],
-      ["/letters", "쪽지", "信"],
     ],
   },
   {
@@ -73,7 +72,7 @@ const GROUPS: { title: string; rooms: [string, string, string][] }[] = [
     rooms: [
       ["/lotus", "연꽃", "蓮"],
       ["/archive#saved-sentences", "간직한 문장", "藏"],
-      ["/rank", "랭킹", "進"],
+      ["/rank", "정진 순위", "進"],
       ["/draw", "오늘의 운세", "占"],
       ["/saju", "산신각", "山"],
       ["/tamjinchi", "불심투자", "投"],

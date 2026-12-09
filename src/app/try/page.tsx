@@ -23,7 +23,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Enso from "@/components/Enso";
 import Question from "@/components/Question";
-import { Banga, Dharmachakra, Lotus } from "@/components/icons";
+import { Banga } from "@/components/icons";
 import { getHwadu, type Hwadu } from "@/lib/hwadu";
 import { durationLabel, loadStore, saveStore } from "@/lib/store";
 import { useConfirm } from "@/components/Confirm";
@@ -264,21 +264,12 @@ export default function TryPage() {
           <h1 className="text-obang rise rise-d1 mt-5 font-serif text-[40px] font-semibold leading-none tracking-[0.5em] [text-indent:0.5em]">
             화두
           </h1>
-          <p className="rise rise-d1 mt-3 text-[10px] tracking-[0.6em] text-gold-soft">
-            HWADU
-          </p>
-          <p className="rise rise-d1 mt-4 max-w-xs break-keep text-[13.5px] font-light leading-7 tracking-[0.06em] text-hanji-dim">
+          <p className="rise rise-d1 mt-4 max-w-xs break-keep text-[14px] leading-7 text-hanji-dim">
             &ldquo;{SLOGAN}&rdquo;
           </p>
 
-          <div className="rise rise-d2 my-5 flex items-center gap-3.5 opacity-80">
-            <div className="h-px w-[90px] bg-gradient-to-r from-transparent to-gold/45" />
-            <Dharmachakra className="h-[18px] w-[18px]" stroke="#B99A54" />
-            <div className="h-px w-[90px] bg-gradient-to-r from-gold/45 to-transparent" />
-          </div>
-
           {/* 누구의 화두인가 — 고르고 나서 받는다 (홈과 같은 알약 스위치) */}
-          <div className="rise rise-d2 inline-flex rounded-full border border-ink-3 bg-ink-2 p-1 text-xs">
+          <div className="rise rise-d2 mt-7 inline-flex rounded-full border border-ink-3 bg-ink-2 p-1 text-xs">
             {(
               [
                 { key: "adult", label: "성인의 화두" },
@@ -306,10 +297,10 @@ export default function TryPage() {
 
           <button
             onClick={receive}
-            className="btn-obang rise rise-d3 mt-4 inline-flex items-center gap-2.5 px-12 py-4 font-serif text-base tracking-[0.3em] text-hanji transition-opacity hover:opacity-90"
+            className="pro-btn rise rise-d3 mt-4"
+            style={{ maxWidth: 300 }}
           >
-            <Lotus className="h-[18px] w-[18px]" stroke="#D9B45B" />
-            <span>새 화두 받기</span>
+            새 화두 받기
           </button>
         </section>
       )}
