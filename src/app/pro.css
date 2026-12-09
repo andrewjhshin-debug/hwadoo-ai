@@ -150,3 +150,17 @@ nav.hip-mala button span { font-size: 11.5px !important; letter-spacing: -0.01em
 .mind-invest-tabs button[aria-pressed="true"] { background: none !important; color: var(--pro-ink) !important; font-weight: 700 !important; box-shadow: inset 0 -2px 0 var(--pro-ink); border-radius: 0 !important; }
 .mind-invest-choices button[aria-pressed="true"], .mind-invest-moods button[aria-pressed="true"], .mind-invest-filter button[aria-pressed="true"] { border-color: #1c1a17 !important; background: #1c1a17 !important; color: #fff !important; }
 .mind-invest-primary { min-height: 52px !important; border-radius: var(--pro-r) !important; font: 600 15px/1.2 var(--font-sans) !important; }
+
+/* 차 한 잔 — 제목 · 조주 한 마디 · 찻자리 글 한 단 · 먹 단추 · 접힌 안내 */
+.tea-quote { margin: 18px 0 22px; text-align: center; font: 300 17px/1.9 var(--font-serif); color: var(--pro-ink); }
+.tea-quote b { font-weight: 500; color: var(--pro-gold); }
+.tea-give { padding: 20px 0; border-top: 1px solid var(--pro-line); }
+.tea-say { margin: 0; font: 400 14.5px/1.8 var(--font-sans); color: var(--pro-sub); }
+.tea-say b { font-weight: 600; color: var(--pro-ink); }
+.tea-how { margin-top: 8px; border-top: 1px solid var(--pro-line); border-bottom: 1px solid var(--pro-line); }
+.tea-how > summary { list-style: none; }
+.tea-how > summary::-webkit-details-marker { display: none; }
+.tea-how[open] > summary > i { transform: rotate(90deg); }
+.tea-how-body { padding: 0 2px 14px; }
+.tea-how-body p { margin: 0 0 8px; font: 400 13.5px/1.75 var(--font-sans) !important; color: var(--pro-sub) !important; }
+.tea-how > summary > i { margin-left: auto; transition: transform .15s; }

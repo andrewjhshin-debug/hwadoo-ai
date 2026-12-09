@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Donation from "@/components/Donation";
 import DonorList from "@/components/DonorList";
 import { DONATION_URL } from "@/lib/config";
@@ -21,48 +22,17 @@ export const metadata: Metadata = {
 //   <details>로 접었다. 궁금한 사람만 편다.
 export default function TeaPage() {
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-6 py-14">
-      {/* 찻자리 한 장 — 한자 뱃지와 조주의 말, 두 겹으로만 세운다 */}
-      <section className="rise rounded-[14px] border border-ink-3 bg-ink-2/50 px-7 pb-9 pt-8 text-center">
-        {/* 茶 — 뜻은 아래 카드의 喫茶去가 이미 말하므로 여기서는 그림으로만 둔다 */}
-        <span
-          aria-hidden="true"
-          className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-gold/40 bg-gold/10 font-serif text-[19px] leading-none text-gold"
-        >
-          茶
-        </span>
+    <div className="pro-page">
+      {/* 2026-12 프로 정리: 茶 뱃지 큰 카드 + 찻자리 카드 두 장이 같은 「차 한 잔」을 두 번 말했다 → 제목 한 줄, 조주 한 마디, 찻자리 */}
+      <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>차 한 잔</h1>
+      <p className="tea-quote">찾아온 모두에게 조주는 같은 말을 건넸습니다.<br /><b>차나 마시게.</b></p>
 
-        {/* 선사의 말 — 줄이지 않는다 */}
-        <p className="question-glow rise rise-d1 mt-7 font-serif text-xl font-light leading-[1.9] text-hanji">
-          찾아온 모두에게
-          <br />
-          조주는 같은 말을 건넸습니다.
-          <br />
-          <span className="text-gold-grad">— 차나 마시게.</span>
-        </p>
-
-        {/* 금빛 실 한 올 — 어록과 안내를 가르되 칸을 나누지는 않는다 */}
-        <div className="mx-auto mt-8 h-px w-10 bg-gold/40" />
-
-        {/* 겸양 세 줄은 걷었다 — 「값을 받지 않습니다」 · 「그저 마음의
-            표시입니다」 · 「올리지 않으셔도 됩니다」. 안 내도 된다는 말을
-            세 번 하면 내겠다는 사람이 머쓱해진다.
-
-            **이게 기부라는 것**과 **어디에 쓰는지**는 바로 아래 찻자리
-            카드(<Donation />)가 한 번에 말한다. 여기서 또 적으면 한
-            화면에서 같은 말을 두 번 하는 셈이라 뺐다. */}
-      </section>
-
-      <div className="rise rise-d3 mt-6">
-        <Donation />
-      </div>
+      <Donation />
 
       {/* 급하지 않은 안내는 접어 둔다 — 화면을 흐리지 않고 뜻은 남긴다 */}
-      <details className="rise rise-d3 mt-6 rounded-[14px] border border-ink-3 bg-ink-2/40 px-4 py-3.5">
-        <summary className="cursor-pointer list-none text-[13.5px] text-hanji-dim marker:hidden">
-          <span className="text-gold-soft">＋</span> 차 한 잔, 어떻게 올리나요
-        </summary>
-        <div className="mt-4 space-y-3 border-t border-ink-3 pt-4 text-left">
+      <details className="tea-how">
+        <summary className="pro-row">어떻게 올리나요<i>›</i></summary>
+        <div className="tea-how-body">
           {/* 링크가 비어 있으면 카드가 '찻자리를 마련하고 있습니다'로 뜨므로
               올리는 방법도 함께 감춘다 — 없는 길을 안내하지 않는다 */}
           {DONATION_URL && (

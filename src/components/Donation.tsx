@@ -10,23 +10,11 @@ import { DONATION_URL } from "@/lib/config";
 
 export default function Donation() {
   return (
-    <section className="mx-auto w-full max-w-md border border-ink-3 bg-ink-2/60 px-8 py-7 text-center">
-      <p className="text-xs tracking-[0.5em] text-hanji-faint">喫茶去</p>
-      <h3 className="mt-2 text-base tracking-[0.2em] text-hanji-dim">
-        차 한 잔
-      </h3>
-      {/* 돈 이야기는 찻자리 바로 여기서 한 번에 끝낸다 — **기부라는 것**과
-          **어디에 쓰는지.** 위에 또 한 문단을 두었더니 한 화면에서 같은
-          말을 두 번 했다. 두 번째는 읽히지 않고 자리만 먹는다. */}
-      <p className="mt-4 text-sm leading-7 text-hanji-dim">
-        이 도량이 마음에 머물렀다면,
-        <br />
-        <span className="text-hanji">만드는 사람에게 차 한 잔을 기부</span>하실
-        수 있습니다.
-        <br />
-        찻값은 이 도량을 잇는 데 쓰이고,
-        <br />
-        <span className="text-gold-soft">그중 일부는 불교계에 보시</span>합니다.
+    <section className="tea-give">
+      {/* 2026-12 프로 정리: 喫茶去·차 한 잔 머리는 화면 제목과 겹쳐 뗐다. 기부라는 것·어디에 쓰는지는 그대로 한 번 */}
+      <p className="tea-say">
+        이 도량이 마음에 머물렀다면 <b>만드는 사람에게 차 한 잔을 기부</b>하실 수 있습니다.
+        찻값은 이 도량을 잇는 데 쓰이고, <b>그중 일부는 불교계에 보시</b>합니다.
       </p>
 
       {DONATION_URL ? (
@@ -36,7 +24,7 @@ export default function Donation() {
             href={DONATION_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-6 inline-block border border-gold/50 px-8 py-2.5 text-sm tracking-[0.3em] text-hanji transition-colors duration-500 hover:bg-gold/10 sm:hidden"
+            className="pro-btn mt-5 sm:hidden!"
           >
             차 한 잔 올리기
           </a>
@@ -59,9 +47,9 @@ export default function Donation() {
           </div>
         </>
       ) : (
-        <p className="mt-6 text-xs tracking-widest text-hanji-faint">
+        <button type="button" className="pro-btn mt-5" disabled>
           찻자리를 마련하고 있습니다
-        </p>
+        </button>
       )}
       {/* 형: 「올리지 않으셔도 됩니다. 도량은 늘 열려 있습니다. — 이 말 삭제」.
           찻자리 바로 밑에서 안 내도 된다고 말할 이유가 없다 */}
