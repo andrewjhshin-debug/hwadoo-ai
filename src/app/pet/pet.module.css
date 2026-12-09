@@ -29,9 +29,9 @@
 .line:focus { border-bottom-color: #17140f; }
 .date { display: flex; align-items: center; gap: 12px; font-size: 13px; letter-spacing: 0.08em; color: #6e665c; }
 .date input { border: 0; background: transparent; font-family: inherit; font-size: 14px; color: #17140f; outline: none; }
-.btn { width: 100%; height: 52px; border: 0; border-radius: 4px; background: #1c1a17; color: #efe6d4; font-family: inherit; font-weight: 500; font-size: 15px; letter-spacing: 0.3em; cursor: pointer; }
+.btn { width: 100%; height: 52px; border: 0; border-radius: 4px; background: #1c1a17; color: #efe6d4; font-family: inherit; font-weight: 500; font-size: 15px; letter-spacing: 0.04em; cursor: pointer; }
 .btn:disabled { opacity: 0.35; }
-.btnw { height: 52px; border: 1px solid #1c1a17; border-radius: 4px; background: transparent; color: #1c1a17; font-family: inherit; font-weight: 500; font-size: 14.5px; letter-spacing: 0.2em; cursor: pointer; }
+.btnw { height: 52px; border: 1px solid #1c1a17; border-radius: 4px; background: transparent; color: #1c1a17; font-family: inherit; font-weight: 500; font-size: 14.5px; letter-spacing: 0.04em; cursor: pointer; }
 .btnw:disabled { opacity: 0.35; }
 .two { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; width: 100%; }
 

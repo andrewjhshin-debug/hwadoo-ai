@@ -121,3 +121,12 @@ body:has(.yA-head-slot) .hip-bloom { display: none; }
 .yA-match-who { display: flex; align-items: center; gap: 10px; }
 .yA-match-who b { font: 600 16px/1.2 var(--font-sans); color: #1a1714; }
 .yA-match-none { margin: 0; padding: 18px 0; text-align: center; font-size: 13.5px; color: #a39b90; }
+
+/* 매칭 — 오늘의 카드 여섯을 한 화면에(세 칸 두 줄). 다음에 열 카드만 빛나고, 본 카드는 접힌다 */
+.hip-yeon .hip-yeon-deck { grid-template-columns: repeat(3, 1fr) !important; gap: 10px !important; max-width: 360px !important; padding: 0 16px !important; box-sizing: border-box; }
+.hip-yeon .hip-yeon-deck li { aspect-ratio: 3 / 4.2 !important; border-radius: 12px !important; }
+.hip-yeon .hip-yeon-deck li[data-done="1"] { opacity: 0.35; }
+.hip-yeon .hip-yeon-deck li[data-next="1"] { box-shadow: 0 10px 24px rgba(26, 23, 20, 0.22), inset 0 0 0 1.5px rgba(221, 160, 28, 0.9) !important; }
+.hip-yeon .hip-yeon-deck li[data-next="1"] > span:empty::before { border-color: #f0c96a; box-shadow: 0 0 0 6px rgba(240, 201, 106, 0.18), 0 0 18px rgba(240, 201, 106, 0.35); }
+.hip-yeon .hip-yeon-deck li > span:empty::before { width: 26px !important; height: 26px !important; }
+.hip-yeon .hip-deck-limit { margin-top: 14px !important; font: 600 14px/1 var(--font-sans) !important; color: #6b645c !important; font-variant-numeric: tabular-nums; }

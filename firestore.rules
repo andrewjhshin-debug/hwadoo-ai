@@ -257,6 +257,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // 회향 받은 연꽃 — 연꽃 지갑에 「회향 받은 연꽃」 누적을 보이려고 본인만 읽는다. 쓰기는 서버만
+    match /hoehyang-inbox/{uid} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow write: if false;
+    }
+
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }

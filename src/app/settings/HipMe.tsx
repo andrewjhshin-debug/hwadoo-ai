@@ -91,7 +91,6 @@ export default function HipMe({
   name,
   hits,
   law,
-  bells,
   account,
   pendingCount = null,
   guest,
@@ -245,14 +244,7 @@ export default function HipMe({
         <div className="hip-folds">
           {/* 부적은 걷었다 — 형: 「부적 기능도 일단은 삭제」 */}
           {/* 검수(2026-11-24): 울릴 수 없는 기기면 부모가 null 을 준다 — 안 울리는 시각 알만 남기지 않는다 */}
-          {bells && (
-            <details>
-              <summary>
-                <b>鐘</b> 알림
-              </summary>
-              <div>{bells}</div>
-            </details>
-          )}
+          {/* 알림(예불 종)은 설정으로 옮겼다 — 한 곳에서 켜고 끈다 */}
           <Link href="/settings/preferences" className="hip-preferences-entry"><span>設</span> 설정 <span aria-hidden>›</span></Link>
         </div>
 

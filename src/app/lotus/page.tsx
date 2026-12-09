@@ -38,6 +38,8 @@ import { BANK_INFO, CONTACT_EMAIL } from "@/lib/config";
 import { FIRST_GRANT, getLotus, 내지갑 } from "@/lib/dm";
 import { 내자취, 쓰임말, type 자취 } from "@/lib/walletLog";
 import { Yeonkkot } from "@/components/icons";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 import { createOrder } from "@/lib/orders";
 import { LotusMark } from "@/components/icons";
 
@@ -100,72 +102,32 @@ const won = (n: number) => n.toLocaleString("ko-KR") + "원";
  */
 function MyLotus() {
   const [now] = useState(() => Date.now());
-  // 형: 「내 연꽃이 몇 개인지도 표기하는 란 만들어. 공덕으로 받은 연꽃은
-  //      내가 산 연꽃이랑 구분해서 나오게」
+  // 형: 「받은 연꽃 산 연꽃 좋다 회향 받은 연꽃 이런 식으로 구분」 · 「연꽃 모양은 넣지 말고」 — 큰 수 하나 + 납작한 줄
   const [w, setW] = useState<지갑 | null>(null);
+  const [회향, 회향잡기] = useState<number | null>(null);
   useEffect(() => {
     const off = watchAuth((u) => {
-      if (!u) return setW(null);
-      void 내지갑()
-        .then(setW)
-        .catch(() => setW(null));
+      if (!u) { setW(null); 회향잡기(null); return; }
+      void 내지갑().then(setW).catch(() => setW(null));
+      void getDoc(doc(db, "hoehyang-inbox", u.uid)).then((d) => 회향잡기(Number(d.get("total") ?? 0))).catch(() => 회향잡기(null));
     });
     return off;
   }, []);
   if (!w) return null;
-  const n = w.lotus;
-  /** 무상분이 며칠 남았나 — 0 이면 기한이 없는 옛 무상분 */
-  const 남은날 =
-    w.free > 0 && w.freeUntil > 0
-      ? Math.max(0, Math.ceil((w.freeUntil - now) / 86_400_000))
-      : 0;
+  const 남은날 = w.free > 0 && w.freeUntil > 0 ? Math.max(0, Math.ceil((w.freeUntil - now) / 86_400_000)) : 0;
   return (
-    <div className="relative mt-6 w-full max-w-[19rem] overflow-hidden rounded-[18px] border border-gold/25 bg-ink-2/60 px-5 py-4">
-      {/* 옅은 금빛 무리 — 잔고가 놓인 자리에 온기를 준다 */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(217,180,91,.18) 0%, transparent 68%)",
-        }}
-      />
-      <div className="relative flex items-center gap-3.5">
-        <Yeonkkot className="h-9 w-9 shrink-0" />
-        <div className="min-w-0 flex-1">
-          <p className="text-[10.5px] tracking-[0.3em] text-hanji-faint">
-            내 연꽃
-          </p>
-          <p className="mt-0.5 flex items-baseline gap-1">
-            <span className="font-serif text-[30px] leading-none text-gold tabular-nums">
-              {n.toLocaleString("ko-KR")}
-            </span>
-            <span className="text-[12px] text-hanji-dim">송이</span>
-          </p>
-        </div>
+    <div className="w-full">
+      <div className="pro-figure">
+        <b>{w.lotus.toLocaleString("ko-KR")}송이</b>
+        <small>사용할 수 있는 연꽃</small>
       </div>
-      {/* 산 것과 받은 것을 **가른다** — 환불되는 것과 안 되는 것이
-          다르고, 무상분은 이레면 시든다. 섞어 놓으면 나중에 다툰다 */}
-      {n > 0 && (
-        <p className="relative mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-hanji-dim">
-          <span>
-            산 것 <b className="font-normal text-hanji tabular-nums">{w.paid}</b>
-          </span>
-          <span className="text-ink-3">·</span>
-          <span>
-            받은 것 <b className="font-normal text-hanji tabular-nums">{w.free}</b>
-            {남은날 > 0 && (
-              <i className="ml-1 not-italic text-vermilion/80">{남은날}일 뒤 시듦</i>
-            )}
-          </span>
-        </p>
-      )}
-      <p className="relative mt-3 border-t border-ink-3 pt-2.5 text-[11px] leading-5 text-hanji-faint">
-        {n > 0
-          ? `호감 ${LIKE}송이 · 쪽지방 ${ROOM}송이. 받은 것부터 씁니다`
-          : "공덕을 모아 바꾸거나, 아래에서 구매할 수 있습니다"}
-      </p>
-      <LotusHistory />
+      <div className="pro-rows">
+        <div className="pro-row"><span>산 연꽃</span><em>{w.paid.toLocaleString("ko-KR")}송이</em></div>
+        <div className="pro-row"><span>받은 연꽃</span><em>{w.free.toLocaleString("ko-KR")}송이{남은날 > 0 ? ` · ${남은날}일 뒤 사라짐` : ""}</em></div>
+        {회향 !== null && <div className="pro-row"><span>회향 받은 연꽃</span><em>지금까지 {회향.toLocaleString("ko-KR")}송이</em></div>}
+        <LotusHistory />
+      </div>
+      <p className="pro-note">호감 {LIKE}송이 · 쪽지방 {ROOM}송이. 받은 연꽃부터 씁니다.</p>
     </div>
   );
 }
@@ -187,39 +149,26 @@ function LotusHistory() {
     void 내자취().then(줄잡기).catch(() => 줄잡기([]));
   }, [열림, 줄]);
   return (
-    <div className="relative mt-2.5 border-t border-ink-3 pt-2.5">
-      <button
-        onClick={() => 열림잡기((v) => !v)}
-        className="flex w-full items-center justify-between text-[11px] text-hanji-faint transition-colors hover:text-hanji-dim"
-      >
-        <span>쓴 자취</span>
-        <span aria-hidden>{열림 ? "−" : "+"}</span>
+    <>
+      <button type="button" className="pro-row" onClick={() => 열림잡기((v) => !v)} aria-expanded={열림}>
+        <span>사용·교환 내역</span><i aria-hidden style={{ marginLeft: "auto" }}>{열림 ? "−" : "›"}</i>
       </button>
       {열림 && (
-        <div className="mt-2">
-          {줄 === null ? (
-            <p className="py-2 text-[11px] text-hanji-faint">살피는 중</p>
-          ) : 줄.length === 0 ? (
-            <p className="py-2 text-[11px] text-hanji-faint">아직 쓴 적이 없습니다.</p>
-          ) : (
-            <ul className="space-y-1.5">
+        <div className="lotus-log">
+          {줄 === null ? <p>불러오는 중</p> : 줄.length === 0 ? <p>내역이 없습니다</p> : (
+            <ul>
               {줄.map((r) => (
-                <li key={r.id} className="flex items-baseline justify-between gap-3 text-[11.5px]">
-                  <span className="min-w-0 truncate text-hanji-dim">{쓰임말(r.why)}</span>
-                  <span className="shrink-0 text-hanji-faint tabular-nums">
-                    {r.at ? new Date(r.at).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" }) : "방금"}
-                  </span>
-                  <span className="shrink-0 tabular-nums text-hanji">
-                    {r.n > 0 ? "+" : ""}
-                    {r.n}
-                  </span>
+                <li key={r.id}>
+                  <span>{쓰임말(r.why)}</span>
+                  <time>{r.at ? new Date(r.at).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" }) : "방금"}</time>
+                  <b data-plus={r.n > 0 ? "1" : undefined}>{r.n > 0 ? "+" : ""}{r.n}</b>
                 </li>
               ))}
             </ul>
           )}
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -248,107 +197,32 @@ export default function LotusPage() {
  */
 function LotusClosed() {
   return (
-    <div className="mx-auto w-full max-w-md flex-1 px-6 py-10">
-      <div className="text-center">
-        <Yeonkkot className="mx-auto h-11 w-11" />
-        <h1 className="mt-4 font-serif text-[22px] font-light text-hanji">
-          연꽃
-        </h1>
-        {/* 닫힘 안내는 사는 단추 자리(「판매는 채비가 끝나는 대로 엽니다」) 한 번으로 족하다 —
-            머리말에 또 적던 줄을 뺐다. 심사용 상품 설명 한 줄만 남긴다 */}
-        <p className="mt-2.5 break-keep text-[13px] leading-7 text-hanji-dim">
-          연꽃은 화두 안에서 쓰는 서비스 이용권입니다.
-        </p>
-      </div>
+    <div className="pro-page">
+      <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>연꽃 지갑</h1>
+      <MyLotus />
 
-      {/* ── 상품과 값 — 닫혀 있어도 그대로 보인다 ── */}
-      <p className="mt-9 text-[11px] tracking-[0.3em] text-hanji-faint">상품 · 가격</p>
-      <ul className="mt-3 space-y-2">
+      {/* 상품과 값 — 닫혀 있어도 보인다(결제 심사·전자상거래법: 값·쓰임·환불은 사기 전에) */}
+      <p className="pro-sec">연꽃 이용권</p>
+      <div className="pro-rows">
         {PRODUCTS.map((p) => (
-          <li
-            key={p.id}
-            className="flex items-baseline justify-between rounded-[14px] border border-ink-3 bg-ink-2/50 px-5 py-4"
-          >
-            <span className="flex items-baseline gap-2">
-              <span className="whitespace-nowrap text-[14px] text-hanji">{p.label}</span>
-              {p.best && (
-                <span className="whitespace-nowrap rounded-full border border-gold/40 px-2 py-[2px] text-[10.5px] text-gold-soft">
-                  인기
-                </span>
-              )}
-            </span>
-            <span className="text-right">
-              <span className="block font-serif text-[17px] text-hanji">
-                {won(p.price)}
-              </span>
-              <span className="block whitespace-nowrap text-[11px] text-hanji-faint">
-                송이당 {won(p.each)}
-              </span>
-            </span>
-          </li>
+          <div key={p.id} className="pro-row">
+            <span>{p.n}송이{p.best ? <small className="lotus-best">인기</small> : null}</span>
+            <em>{won(p.price)} · 송이당 {won(p.each)}</em>
+          </div>
         ))}
-      </ul>
-      {/* 위 목록이 송이당 1,000 / 900 / 800원을 나란히 찍어 준다 —
-          「여러 개 사면 개당 값이 내려갑니다」는 보면 아는 것이라 뺐다.
-          부가세·사용 기간은 법 고지라 그대로 둔다 */}
-      <p className="mt-3 text-[11.5px] leading-6 text-hanji-faint">
-        표시 가격은 부가세 포함입니다. 구매한 연꽃의 사용 기간은 구매일로부터
-        5년입니다.
-      </p>
-
-      {/* ── 쓰임 · 제공 · 환불 — 사기 전에 보여야 하는 것들 ── */}
-      <p className="mt-8 text-[11px] tracking-[0.3em] text-hanji-faint">
-        쓰임 · 제공 · 환불
-      </p>
-      <div className="mt-3 rounded-[14px] border border-ink-3 bg-ink-2/50 px-5 py-4">
-        <ul className="space-y-2 break-keep text-[13px] leading-7 text-hanji-dim">
-          <li>
-            · <span className="text-hanji">쓰임</span> — 호감 1송이(진심 3) · 쪽지방 열기 3송이(한 번, 그 뒤 무제한) ·
-            번호·카톡 열기 각자 5 · 공양 올리기 · 인연 한 사람 더.
-          </li>
-          <li>
-            · <span className="text-hanji">처음 오신 분께</span> — 연꽃{" "}
-            {FIRST_GRANT}송이.
-          </li>
-        </ul>
-        {/* 형: 「이 말 좀 함축적이고 미니멀하게 다듬어 보고」
-            「공덕으로 받은 연꽃은 환불 안 됨 … 7일이면 사라진다고 하고
-             고지도 하고」 — 넉 줄을 두 줄로 줄이고, 산 것과 받은 것을
-            **표로 가른다.** 읽을 것이 아니라 대조할 것이라서 그렇다. */}
-        <div className="mt-4 border-t border-ink-3/60 pt-4">
-          <dl className="grid grid-cols-[4.2rem_1fr] gap-x-3 gap-y-2 break-keep text-[12px] leading-6">
-            <dt className="text-hanji-faint">산 연꽃</dt>
-            <dd className="text-hanji-dim">
-              입금 확인 후 지급 · 5년 · <span className="text-hanji">7일 내 전액 환불</span>
-              (쓴 만큼 빼고)
-            </dd>
-            <dt className="text-hanji-faint">받은 연꽃</dt>
-            <dd className="text-hanji-dim">
-              첫 선물 · 공덕 교환 · 이벤트 ·{" "}
-              <span className="text-vermilion/85">받은 날부터 7일</span> · 환불·양도 안 됨
-            </dd>
-          </dl>
-          <p className="mt-3 text-[11.5px] leading-6 text-hanji-faint">
-            둘이 섞여 있으면 <span className="text-hanji-dim">받은 것부터</span> 나갑니다.
-            문의 {CONTACT_EMAIL}
-          </p>
-        </div>
       </div>
+      <p className="pro-note">연꽃은 화두 안에서 쓰는 서비스 이용권입니다. 표시 가격은 부가세 포함입니다.</p>
 
-      {/* 사는 단추가 앉을 자리 — 지금은 안내만 */}
-      <div className="mt-7 rounded-full border border-dashed border-ink-3 px-6 py-4 text-center text-[13px] text-hanji-faint">
-        판매는 채비가 끝나는 대로 엽니다
+      <p className="pro-sec">사용 기간과 환불</p>
+      <div className="pro-rows">
+        <div className="pro-row lotus-term"><span>산 연꽃</span><em>입금 확인 후 지급 · 구매일부터 5년 · 7일 안에 쓴 만큼 빼고 전액 환불</em></div>
+        <div className="pro-row lotus-term"><span>받은 연꽃</span><em>첫 선물({FIRST_GRANT}송이)·공덕 교환·회향·이벤트 · 받은 날부터 7일 · 환불·양도 안 됨</em></div>
+        <div className="pro-row lotus-term"><span>쓰임</span><em>호감 {LIKE}송이(진심 3) · 쪽지방 열기 {ROOM}송이 · 번호·카톡 열기 각자 5 · 공양 올리기 · 인연 한 사람 더</em></div>
       </div>
+      <p className="pro-note">받은 연꽃부터 먼저 씁니다. 문의 {CONTACT_EMAIL}</p>
 
-      {/* 분위기 두 줄을 지웠다 — 닫힌 것은 바로 위 단추 자리가 말하고,
-          공덕으로 바꾸는 길은 위 「쓰임」 칸에 이미 적혀 있다 */}
-      <div className="mt-6 flex justify-center">
-        <Link
-          href="/tea"
-          className="btn-obang px-7 py-3 text-[13px] tracking-[0.25em] text-hanji"
-        >
-          차 한 잔
-        </Link>
+      <div style={{ marginTop: 24 }}>
+        <button type="button" className="pro-btn" disabled>연꽃 구매 준비 중</button>
       </div>
     </div>
   );
