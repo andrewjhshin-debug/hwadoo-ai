@@ -775,9 +775,6 @@ export default function SettingsPage() {
   };
   const meServices = [
     // 형(2026-11-18): 신도증·소원·운력·무지개 연등 — 내 것이라 맨 앞에
-    { href: "/card", label: "신도증" },
-    { href: "/wish", label: "소원" },
-    { href: "/unryeok", label: "운력" },
     { href: "/pet", label: "배웅" },
     { href: "/learn", label: "불교 공부" },
     // 하심도 공덕 판 갈래로 갔다 — 여기서는 열지 않는다

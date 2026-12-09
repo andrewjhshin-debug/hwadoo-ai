@@ -14,8 +14,8 @@ import "./gathering-a.css";
 type Tab = "board" | "new" | "likes" | "letters";
 const 탭: [Tab, string, string][] = [
   ["board", "/gathering", "게시판"],
-  ["new", "/gathering/yeon", "새 인연"],
-  ["likes", "/gathering/likes", "받은 호감"],
+  ["new", "/gathering/yeon", "매칭"],
+  ["likes", "/gathering/likes", "호감"],
   ["letters", "/letters", "쪽지"],
 ];
 
@@ -27,9 +27,9 @@ export default function InyeonNav({ active }: { active?: Tab; secondary?: boolea
   const 머리 = (
     <header className="hip-yh yA-head">
       <div className="hip-yh-top">
-        <h1>因緣<small> · 손잡고 절로</small></h1>
+        <h1>因緣</h1>
         <span className="hip-yh-right">
-          <Link href="/gathering/me" className="yA-me">내 프로필 ›</Link>
+          <Link href="/gathering/me" className="yA-me">내 프로필</Link>
           <AlertBell />
           <Link href="/lotus" className="hip-yh-lotus" aria-label="연꽃"><LotusCount look="line" /></Link>
         </span>

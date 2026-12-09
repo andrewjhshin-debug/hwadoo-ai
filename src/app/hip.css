@@ -8533,8 +8533,7 @@ html[data-theme="light"] {
    · 첫 화면은 물음 하나: 話頭 워터마크·성인/어린이·(i) 를 걷고, 연꽃을 줄여
      「오늘의 물음을 받으시겠습니까」가 카드에 가리지 않게.
    ───────────────────────────────────────────────────────────── */
-.hip-top-right .hip-walking-toggle,
-.hip-top-right .hip-sil-top { display: none !important; }
+.hip-top-right .hip-walking-toggle { display: none !important; }
 .hip-screen .hip-strike,
 .hip-strike { letter-spacing: 0.04em !important; font-weight: 600; }
 .hip-mark,

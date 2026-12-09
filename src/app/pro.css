@@ -1,0 +1,92 @@
+/* ─────────────────────────────────────────────────────────────
+   프로 틀 — 형(2026-12-04): 「전부 프로페셔널하게 … 가독성 좋게 눈에 잘 들어오게,
+   딱 봤을 때 '진지하게 상업적으로 하는구나'」 「말 자체를 좀 넣지를 마」.
+   기준은 형이 고른 시안 B(알림 설정·연꽃 지갑): 납작한 줄, 가는 금,
+   또렷한 먹 글씨, 값은 오른쪽에 옅게, 큰 단추 하나.
+
+   새 화면·고치는 화면은 여기 것만 쓴다. hip.css 에 더 얹지 않는다.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  --pro-ink: #1a1714;        /* 본문 */
+  --pro-sub: #6b645c;        /* 값·보조 */
+  --pro-faint: #a39b90;      /* 옅게(단위·꺼짐) */
+  --pro-line: rgba(26, 23, 20, 0.09);
+  --pro-card: #ffffff;
+  --pro-gold: #a9792a;       /* 금 글자(흰 바탕에서 읽히는 금) */
+  --pro-gold-fill: #dda01c;
+  --pro-bad: #b3404f;
+  --pro-r: 14px;             /* 카드·큰 단추 */
+  --pro-pad: 20px;           /* 화면 옆 여백 */
+}
+
+/* 한글은 낱말 가운데서 끊지 않는다 — 「바꾸겠습니/다」. 칸보다 긴 낱말만 마지못해 끊는다 */
+html { word-break: keep-all; overflow-wrap: break-word; }
+
+/* ── 화면 틀 ── */
+.pro-page { width: min(100%, 460px); margin: 0 auto; padding: 4px var(--pro-pad) 28px; color: var(--pro-ink); font-family: var(--font-sans); }
+.pro-title { display: flex; align-items: center; gap: 2px; min-height: 44px; margin: 0 0 6px -10px; font: 600 17px/1.3 var(--font-sans); letter-spacing: -0.01em; color: var(--pro-ink); }
+.pro-title > a, .pro-title > button { display: grid; place-items: center; width: 36px; height: 44px; border: 0; background: none; color: var(--pro-ink); font: 300 26px/1 var(--font-sans); text-decoration: none; }
+.pro-sec { margin: 26px 0 0; font: 500 12px/1.3 var(--font-sans); color: var(--pro-faint); }
+
+/* ── 줄 — 납작하게, 가는 금으로만 가른다 ── */
+.pro-rows { display: flex; flex-direction: column; border-top: 1px solid var(--pro-line); border-bottom: 1px solid var(--pro-line); }
+.pro-rows + .pro-rows { margin-top: 18px; }
+.pro-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 8px 2px; border: 0; background: none; text-align: left; text-decoration: none; color: var(--pro-ink); font: 500 15px/1.35 var(--font-sans); letter-spacing: -0.01em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pro-row + .pro-row, .pro-rows > * + .pro-row, .pro-rows > .pro-row + * { border-top: 1px solid var(--pro-line); }
+.pro-row:active { background: rgba(26, 23, 20, 0.03); }
+.pro-row:disabled { opacity: 0.45; cursor: default; }
+.pro-row > span { flex: none; }
+.pro-row > em { flex: 1; min-width: 0; margin-left: auto; text-align: right; font-style: normal; font-weight: 400; font-size: 14px; color: var(--pro-sub); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pro-row > em[data-on="0"] { color: var(--pro-faint); }
+.pro-row > em[data-on="1"] { color: var(--pro-ink); font-weight: 600; }
+.pro-row > i { flex: none; margin-left: -4px; font-style: normal; font-size: 17px; line-height: 1; color: #bdb5aa; }
+.pro-han { flex: none; width: 22px; text-align: center; font: 500 16px/1 var(--font-serif); color: var(--pro-gold); }
+.pro-row input { flex: 1; min-width: 0; height: 38px; padding: 0; border: 0; outline: 0; background: none; font: inherit; color: var(--pro-ink); text-align: right; }
+.pro-row input::placeholder { color: #c4bcb1; font-weight: 400; }
+.pro-note { margin: 10px 2px 0; font: 400 12.5px/1.6 var(--font-sans); color: var(--pro-sub); }
+.pro-note[data-bad] { color: var(--pro-bad); }
+
+/* ── 큰 수 하나 ── */
+.pro-figure { padding: 22px 0 20px; text-align: center; }
+.pro-figure b { display: block; font: 700 26px/1.2 var(--font-sans); letter-spacing: -0.02em; color: var(--pro-ink); font-variant-numeric: tabular-nums; }
+.pro-figure small { display: block; margin-top: 6px; font: 400 12.5px/1.3 var(--font-sans); color: var(--pro-sub); }
+
+/* ── 단추 — 먹 한 장. 한 화면에 꽉 찬 단추는 하나 ── */
+.pro-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 0 18px; border: 0; border-radius: var(--pro-r); background: #1c1a17; color: #fff; font: 600 15px/1.2 var(--font-sans); letter-spacing: 0; text-decoration: none; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.12s, opacity 0.12s; }
+.pro-btn:active { transform: scale(0.985); }
+.pro-btn:disabled { opacity: 0.35; cursor: default; }
+.pro-btn[data-look="line"] { background: #fff; color: var(--pro-ink); box-shadow: inset 0 0 0 1px rgba(26, 23, 20, 0.16); }
+.pro-btn[data-look="quiet"] { min-height: 44px; background: none; color: var(--pro-sub); font-weight: 500; font-size: 14px; }
+.pro-btns { display: flex; gap: 10px; }
+.pro-btns > * { flex: 1; min-width: 0; }
+.pro-chip { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px rgba(26, 23, 20, 0.14); color: var(--pro-ink); font: 500 13.5px/1 var(--font-sans); white-space: nowrap; cursor: pointer; }
+.pro-chip[aria-pressed="true"], .pro-chip[data-on="1"] { background: #1c1a17; color: #fff; box-shadow: none; }
+
+/* ── 빈 자리 ── */
+.pro-empty { padding: 44px 0; text-align: center; font: 400 14px/1.6 var(--font-sans); color: var(--pro-faint); }
+
+/* ─────────────────────────────────────────────────────────────
+   我 — 형: 「여기에 바로 신도증이 뜨도록 … 신도증 밑에 오색실」
+        「메뉴는 오른쪽 위 세 줄에 다 밀어 넣으면 깔끔」
+   신도증 한 장 · 오색실 · 내 것 몇 줄. 방으로 가는 길은 ☰ 가 맡는다.
+   ───────────────────────────────────────────────────────────── */
+.me { width: 100%; display: flex; flex-direction: column; gap: 16px; padding-top: 6px; }
+.me > * { width: 100%; margin-top: 0 !important; }
+.me .hip-sil { margin: 0; }
+.me .hip-me-hits { margin: 0; }
+.me .hip-account { margin-top: 10px !important; }
+.me-edit > input { text-align: left; font-family: var(--font-serif); font-size: 17px; }
+.me-edit > button { flex: none; min-width: 36px; height: 36px; padding: 0 8px; border: 0; border-radius: 10px; background: none; color: var(--pro-sub); font: 500 14px/1 var(--font-sans); }
+.me-edit > button.me-ok { padding: 0 14px; background: #1c1a17; color: #fff; }
+/* 아래쪽 — 금은 한 겹만. 옛 칸마다 붙은 위 금·큰 여백을 걷는다 */
+.me .hip-me-hits { padding-top: 0 !important; border-top: 0 !important; }
+.me .hip-folds { margin-top: 0 !important; border-top: 1px solid var(--pro-line); }
+.me .hip-law { margin-top: 8px !important; border-top: 0 !important; }
+.me .hip-account { padding-top: 0 !important; border-top: 0 !important; }
+/* 손님 로그인 — 76px 알약 대신 표준 먹 단추 하나 */
+.me .hip-account .hip-strike { height: 52px; margin: 0; border-radius: var(--pro-r); font: 600 15px/1.2 var(--font-sans); letter-spacing: 0 !important; box-shadow: none; }
+.me .hip-acc-why { margin-top: 8px; font-size: 12px; color: var(--pro-faint); }
+/* 알림·설정 — 다른 줄과 같은 글씨(자간 없앰) */
+.me .hip-folds summary, .me .hip-folds .hip-preferences-entry { font: 500 15px/1.35 var(--font-sans) !important; letter-spacing: -0.01em !important; color: var(--pro-ink) !important; }
+.me .hip-folds summary b, .me .hip-folds .hip-preferences-entry > span:first-child { display: inline-block; width: 22px; margin-right: 2px; text-align: center; font: 500 16px/1 var(--font-serif); color: var(--pro-gold) !important; }

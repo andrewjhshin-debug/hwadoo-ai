@@ -436,6 +436,8 @@ export default function GatheringBoard({
   // 화면 — 글쓰기(open) > 글 읽기(selectedId) > 목록
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // 글 아래 두 탭 — 댓글 | 청실홍실. 청실홍실을 연 글의 id 만 쥔다(다른 글로 가면 저절로 댓글)
+  const [매칭본글, 매칭본글잡기] = useState<string | null>(null);
   const [matchedPosts, setMatchedPosts] = useState<string[]>([]);
   const [짝들, 짝들잡기] = useState<Record<string, { name: string; sex: string }>>({});
   const matchIds = (posts ?? []).filter(p => !p.deleted).map(p => p.id).sort().join(",");
@@ -1137,6 +1139,8 @@ export default function GatheringBoard({
     const ids = new Set(all.map((c) => c.id));
     const tops = all.filter((c) => !c.parentId || !ids.has(c.parentId));
     const childrenOf = (id: string) => all.filter((c) => c.parentId === id);
+    const 매칭탭 = !p.deleted && p.category !== "together" && !!p.authorUid;
+    const 매칭중 = 매칭탭 && 매칭본글 === p.id;
 
     return (
       <div className="hip-post-detail px-4 sm:px-0">
@@ -1216,12 +1220,6 @@ export default function GatheringBoard({
           </span>
         </div>
 
-        {/* 청실홍실 — 이 글쓴이와 이어진 사람. 형: 「이런 거 매칭됐다 생각하고 청실홍실 적용해」 */}
-        {짝들[p.id] && p.category !== "together" && !p.deleted && (
-          <div className="mt-3">
-            <InyeonThread leftName={p.authorName} leftGender={p.gender} rightName={짝들[p.id].name} rightGender={짝들[p.id].sex === "m" || 짝들[p.id].sex === "f" ? (짝들[p.id].sex as "m" | "f") : undefined} 낮 />
-          </div>
-        )}
 
         {/* 내용 */}
         <p
@@ -1273,11 +1271,43 @@ export default function GatheringBoard({
         </div>
         )}
 
-        {/* 댓글들 — 다닥다닥, 사이를 아낀다 */}
-        <div className="mt-4 border-t border-ink-3/60 pt-3">
+        {/* 형(2026-12-05): 「위에 커다란 청실홍실은 넣지 말고, 아래 탭 2개, 오른쪽 누르면 청실홍실·매칭」 */}
+        {매칭탭 && (
+          <div className="yA-dtabs" role="tablist" aria-label="댓글과 인연">
+            <button type="button" role="tab" aria-selected={!매칭중} onClick={() => 매칭본글잡기(null)}>댓글{p.commentCount > 0 ? ` ${p.commentCount}` : ""}</button>
+            <button type="button" role="tab" aria-selected={매칭중} onClick={() => 매칭본글잡기(p.id)}>청실홍실</button>
+          </div>
+        )}
+        {매칭중 ? (
+          <div className="yA-match">
+            {짝들[p.id] ? (
+              <InyeonThread leftName={p.authorName} leftGender={p.gender} rightName={짝들[p.id].name} rightGender={짝들[p.id].sex === "m" || 짝들[p.id].sex === "f" ? (짝들[p.id].sex as "m" | "f") : undefined} 낮 />
+            ) : (
+              <>
+                <div className="yA-match-who">
+                  <PostFace p={p} className="h-12 w-12" />
+                  <b>{p.authorName || "이름 없는 이"}</b>
+                  <RankBadge hanja={p.rankHanja} />
+                </div>
+                {mine ? (
+                  <p className="yA-match-none">아직 이어진 인연이 없어요</p>
+                ) : !user ? (
+                  <button type="button" className="pro-btn" onClick={() => loginWithGoogle().catch(() => {})}>로그인하고 호감 보내기</button>
+                ) : dmVisible(user.uid) ? (
+                  <button type="button" className="pro-btn" onClick={() => openLantern(p, p.authorUid, p.authorName, p.gender)}>호감 보내기</button>
+                ) : (
+                  <Link href="/gathering/me" className="pro-btn">내 프로필 만들고 호감 보내기</Link>
+                )}
+              </>
+            )}
+          </div>
+        ) : (<>
+        <div className={매칭탭 ? "pt-1" : "mt-4 border-t border-ink-3/60 pt-3"}>
+          {!매칭탭 && (
           <p className="text-[11px] tracking-[0.25em] text-hanji-faint">
             댓글{p.commentCount > 0 ? ` · ${p.commentCount}` : ""}
           </p>
+          )}
           {comments === undefined ? (
             <p className="mt-2.5 text-[12px] leading-6 text-hanji-faint">
               댓글을 살펴보는 중…
@@ -1341,6 +1371,7 @@ export default function GatheringBoard({
             </p>
           )}
         </div>
+        </>)}
 
         {lanternModal()}
       </div>
@@ -1667,12 +1698,13 @@ export default function GatheringBoard({
                 <li key={p.id} className="hip-feed yA-feed">
                   <button onClick={() => 열기(p)}>
                     <span className="hip-feed-main">
-                      {!p.deleted && p.category && p.category !== "free" && <em className="yA-cat">{categoryLabel(p.category)}</em>}
                       <span className="hip-feed-title" data-gone={p.deleted ? "1" : undefined}>{p.title}</span>
                       <span className="hip-feed-meta">
                         {/* 형: 「음양은 유지」 */}<PostFace p={p} className="h-5 w-5 shrink-0" />
                         {matchedPosts.includes(p.id) && !p.deleted && p.category !== "together" && <InyeonThreadBadge />}
-                        {p.authorName || "이름 없는 이"} · {stamp(p.createdAt)} · 조회 {p.views ?? 0} · 댓글 {p.commentCount}
+                        {p.authorName || "이름 없는 이"}
+                        {p.category && p.category !== "free" && <em className="yA-cat">{categoryLabel(p.category)}</em>}
+                        <span className="yA-meta-r">{stamp(p.createdAt)} · 댓글 {p.commentCount}</span>
                       </span>
                     </span>
                   </button>

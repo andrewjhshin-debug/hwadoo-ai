@@ -38,7 +38,6 @@ const 방: { href: string; name: string; ico: keyof typeof 선 }[] = [
   { href: "/ganhwaseon", name: "간화선", ico: "enso" },
   { href: "/pet", name: "배웅", ico: "hyang" }, // 형(2026-11-19): 외우기 자리를 배웅에
   { href: "/learn", name: "불교 공부", ico: "learn" },
-  { href: "/tamjinchi", name: "불심투자", ico: "stock" },
   { href: "/room", name: "사유의 방", ico: "think" },
 ];
 

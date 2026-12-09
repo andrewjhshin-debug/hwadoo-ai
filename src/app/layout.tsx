@@ -37,6 +37,7 @@ import {
   SLOGAN,
 } from "@/lib/config";
 import "./globals.css";
+import "./pro.css";
 
 const serifKR = Noto_Serif_KR({
   variable: "--font-noto-serif-kr",

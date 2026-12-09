@@ -158,14 +158,14 @@ export default function ConfirmProvider({ children }: { children: ReactNode }) {
             <div className="mt-7 flex items-center justify-center gap-3">
               <button
                 onClick={() => close(false)}
-                className="border border-ink-3 px-6 py-2.5 text-[13px] tracking-[0.2em] text-hanji-dim transition-colors hover:border-gold/40 hover:text-hanji"
+                className="min-w-0 flex-1 whitespace-nowrap rounded-full border border-ink-3 px-3 py-3 text-[13.5px] tracking-[0.04em] text-hanji-dim transition-colors hover:border-gold/40 hover:text-hanji"
               >
                 {ask.cancelLabel}
               </button>
               <button
                 onClick={() => close(true)}
                 autoFocus
-                className="btn-obang px-7 py-2.5 text-[13px] tracking-[0.2em] text-hanji transition-opacity hover:opacity-90"
+                className="btn-obang min-w-0 flex-1 whitespace-nowrap px-3 py-3 text-[13.5px] tracking-[0.04em] text-hanji transition-opacity hover:opacity-90"
               >
                 {ask.confirmLabel}
               </button>

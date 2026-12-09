@@ -19,6 +19,8 @@
 // 실 한 올과 「沙 432」. 뜻은 남기고 말은 지운다.
 // ─────────────────────────────────────────────────────────────
 
+import SindoCard, { TempleRow } from "@/components/SindoCard";
+import Osaeksil from "@/components/Osaeksil";
 import { useEffect, useState } from "react";
 import { isAdminAccount } from "@/lib/config";
 import { watchAuth } from "@/lib/sync";
@@ -28,8 +30,9 @@ import HipShell from "@/components/HipShell";
 import HipTop from "@/components/HipTop";
 import HipHeader from "@/components/HipHeader";
 import HwaduBrand from "@/components/HwaduBrand";
-import Osaeksil from "@/components/Osaeksil";
-import { LOTUS_PRICE } from "@/lib/merit";
+
+import { getLotus } from "@/lib/dm";
+import { LOTUS_EVENT } from "@/components/LotusCount";
 
 export type HipMeProps = {
   /** 법명 */
@@ -83,24 +86,12 @@ export type HipMeProps = {
       고르면 법명 글자 수가 따라 바뀐다(陽 두 자 · 陰 세 자) */
 };
 
-/** 계급 여섯 빛깔 — 신도증(/card)과 같다 */
-const RANK_COLOR = ["#CFC8BD", "#C9CED8", "#9DB4D6", "#9CCFBF", "#F0B3BE", "#EBCB86"];
-/** 접혔을 때 보일 여덟 — 내 것부터 */
-const PRIMARY = ["/card", "/wish", "/unryeok", "/pet", "/archive", "/archive#saved-sentences", "/letters", "/lotus"];
-const roomOrder = (href: string) => { const i = PRIMARY.indexOf(href); return i < 0 ? 99 : i; };
 
 export default function HipMe({
   name,
-  rank,
-  seats,
-  pct,
-  next,
-  merit,
   hits,
   law,
-  charms,
   bells,
-  services,
   account,
   pendingCount = null,
   guest,
@@ -115,10 +106,6 @@ export default function HipMe({
   useEffect(() => watchAuth((u) => 뒷방잡기(!!u && isAdminAccount(u))), []);
 
   // 법명 고치기 — 그 자리에서 편다. 화면을 옮기지 않는다
-  /** 공덕 ⓘ 서랍 */
-  const [openInfo, setOpenInfo] = useState(false);
-  /** 여섯 자리 — 접힌 것이 기본, 자리 카드를 누르면 편다 */
-  const [openSeats, setOpenSeats] = useState(false);
   /** 공덕 알약 — 접힌 것이 기본. 형: 「동그라미들 접었다 펼치기 기능 둬」 */
   const [openHits, setOpenHits] = useState(false);
   /** 접었을 때 보일 것 — 형: 「이거 3개까지만 나오고 나머진 접고」.
@@ -126,6 +113,15 @@ export default function HipMe({
       셋**이면 족하다 — 내 살림이 무엇인지는 그 셋이 이미 말한다.
       (hits 는 많이 한 것부터 정렬되어 온다) */
   const foldedHits = hits.slice(0, 3);
+
+  // 연꽃 잔고 — 들어온 사람만. 모르면 비워 둔다(0 이라고 적으면 '없다'가 된다)
+  const [lotus, setLotus] = useState<number | null>(null);
+  useEffect(() => {
+    const read = () => { void getLotus().then(setLotus).catch(() => setLotus(null)); };
+    const off = watchAuth((u) => (u ? read() : setLotus(null)));
+    window.addEventListener(LOTUS_EVENT, read);
+    return () => { off(); window.removeEventListener(LOTUS_EVENT, read); };
+  }, []);
 
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(name);
@@ -161,108 +157,53 @@ export default function HipMe({
       </HipHeader>
 
       <div className="hip-screen-mid">
-        {/* 이름과 자리 — 형: 「동자승 캐릭터 쓰지 말라고」.
-            얼굴 그림을 뺐다. 법명 한 줄과 자리 한자면 족하다 */}
-        <div className="hip-me-head">
-          <div>
-            {/* 형: 「내 도량에서 법명이나 아이디 고칠 수 있도록」.
-                화면을 옮기지 않는다 — 이름을 누르면 그 자리가 글칸이 된다 */}
-            {editing ? (
-              <div className="hip-name-edit">
-                <input
-                  autoFocus
-                  value={draft}
-                  maxLength={8}
-                  onChange={(e) => {
-                    setDraft(e.target.value);
-                    setErr(null);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") save();
-                    if (e.key === "Escape") setEditing(false);
-                  }}
-                  aria-label="법명"
-                />
-                <button onClick={save} className="hip-name-ok">
-                  확인
-                </button>
-                <button onClick={() => setEditing(false)} className="hip-name-no">
-                  ✕
-                </button>
-              </div>
-            ) : (
-              <p className="hip-me-name">
-                <button onClick={open} aria-label="법명 고치기">
-                  {name}
-                </button>
-                <button onClick={onReroll} className="hip-reroll" aria-label="법명 다시 뽑기">
-                  ↻
-                </button>
-                {/* 음양 토글은 걷었다 — 형: 「음양 필요 없고」.
-                    법명 옆에 陽·陰 두 알이 붙어 있으니 이름보다 그것이
-                    먼저 눈에 걸렸다. 글자 수는 이미 정해 둔 결대로 뽑힌다. */}
-              </p>
-            )}
-            {(err ?? (editing ? nameProblem(draft) : null)) && (
-              <p className="hip-name-bad">{err ?? nameProblem(draft)}</p>
-            )}
-          </div>
-        </div>
-
-        {/* 손님이면 여기 — 이름 바로 아래. 들어온 뒤에는 맨 아래로 내린다 */}
+        {/* 형(2026-12-04): 「여기에 바로 신도증이 뜨도록 … 신도증 밑에 오색실」
+            「메뉴는 오른쪽 위 세 줄에 다 밀어 넣으면 깔끔」 「적기 > 이딴 말 필요 없어」.
+            신도증 한 장 · 오색실 · 내 것 석 줄. 방으로 가는 길은 ☰ 가 맡는다. */}
+        <div className="me">
+        {/* 손님이면 여기 — 맨 위. 들어온 뒤에는 맨 아래로 내린다 */}
         {guest && <div className="hip-account hip-account-top">{account}</div>}
 
-        {/* ── 자리 카드 — 형(2026-11-19): 「계급이 막 떠 있고 어수선해, 접든 숨기든 다듬어」.
-            떠 있던 여섯 자리 · 「沙 21,600 · 話 1」 · 큰 공덕 숫자 셋을 **카드 한 장**으로 묶었다.
-            지금 자리(빛깔 배지) · 다음 자리까지 · 쌓은 공덕. 여섯 자리는 카드를 누르면 펼친다. */}
-        {(() => {
-          // 지금 자리는 부모가 준 rank 를 믿는다 — 뒷방 주인(佛)도 거기서 이미 가려져 온다
-          const here = seats.find((r) => r.hanja === rank.hanja) ?? seats.find((r) => r.here) ?? seats[0];
-          const upName = next ? seats.find((r) => r.hanja === next.hanja)?.name : null;
-          return (
-            <button type="button" className="hip-rankcard" aria-expanded={openSeats} onClick={() => setOpenSeats((v) => !v)}>
-              <b className="hip-rankcard-badge" style={{ background: RANK_COLOR[seats.indexOf(here)] }}>{here?.hanja}</b>
-              <span className="hip-rankcard-mid">
-                <strong>{here?.name}</strong>
-                {next && upName && (
-                  <>
-                    <small>{`${upName}까지 공덕 ${next.left.toLocaleString("ko-KR")}${next.need > 0 ? ` · 화두 ${next.need}` : ""}`}</small>
-                    <span className="hip-rankcard-bar"><i style={{ width: `${pct}%` }} /></span>
-                  </>
-                )}
-              </span>
-              <span className="hip-rankcard-merit"><b>{merit.toLocaleString("ko-KR")}</b><small>功德</small></span>
+        <SindoCard />
+        <Osaeksil />
+
+        <div className="pro-rows">
+          {editing ? (
+            <div className="pro-row me-edit">
+              <b className="pro-han">法</b>
+              <input
+                autoFocus
+                value={draft}
+                maxLength={8}
+                onChange={(e) => {
+                  setDraft(e.target.value);
+                  setErr(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") save();
+                  if (e.key === "Escape") setEditing(false);
+                }}
+                aria-label="법명"
+              />
+              <button type="button" onClick={() => { onReroll(); setEditing(false); }} aria-label="법명 다시 뽑기">↻</button>
+              <button type="button" onClick={() => setEditing(false)} aria-label="그만두기">✕</button>
+              <button type="button" onClick={save} className="me-ok">확인</button>
+            </div>
+          ) : (
+            <button type="button" className="pro-row" onClick={open} aria-label="법명 고치기">
+              <b className="pro-han">法</b><span>법명</span><em>{name}</em>
             </button>
-          );
-        })()}
-        {openSeats && (
-          <div className="hip-seats">
-            {seats.map((r) => (
-              <i key={r.hanja} data-got={r.got ? "1" : undefined} data-here={r.here ? "1" : undefined}>
-                <b>{r.hanja}</b>
-                <em>{r.name}</em>
-                <u>{r.need > 0 ? r.need.toLocaleString("ko-KR") : "시작"}</u>
-              </i>
-            ))}
-          </div>
+          )}
+          <TempleRow />
+          <Link href="/lotus" className="pro-row">
+            <b className="pro-han">蓮</b><span>연꽃</span><em>{lotus === null ? "" : `${lotus.toLocaleString("ko-KR")}송이`}</em><i aria-hidden>›</i>
+          </Link>
+        </div>
+        {(err ?? (editing ? nameProblem(draft) : null)) && (
+          <p className="pro-note" data-bad>{err ?? nameProblem(draft)}</p>
         )}
 
-        {/* 공덕 ⓘ 서랍은 걷었다 — 형: 「공덕 숫자 밑에 이거 지워, 필요 없다」 */}
-
-
-        {/* 무엇을 몇 번 — 형: 「공덕 쌓은 거 라벨 이런 식으로 넣어.
-            모든 기능 중 공덕 주는 건 다. 대신 한 횟수를 표기」.
-            넉 장짜리 격자를 알약 줄로 바꿨다. 칸이 정해져 있지 않으니
-            여덟이든 열둘이든 줄을 바꿔 가며 다 담긴다 — 「다」 라는 말은
-            개수를 모른다는 뜻이고, 격자는 개수를 알아야 짜인다. */}
-        {/* 형: 「동그라미들 접었다 펼치기 기능 둬」 + 왼쪽으로 붙이고.
-            갈래 전부를 깔았더니 열일곱 알이 화면 절반을 먹었다.
-            **접었을 때는 한 번이라도 한 것**만 — 그게 내 살림이다.
-            나머지는 「+12」 알 하나 뒤에 접어 둔다. 눌러 보면 무엇을
-            더 하면 공덕이 붙는지 그 자리에서 펼쳐진다. 설명은 없다. */}
-        {/* 오색실 — 머리 오른쪽(SilTop)에도 있지만 여기도 둔다.
-            형: 「오색실 위치 원래대로 내 도량에도 오색실 넣어라」 */}
-        <Osaeksil />
+        {/* 무엇을 몇 번 — 가장 많이 한 셋, 나머지는 ＋ 뒤에 */}
         <div className="hip-me-hits" data-open={openHits ? "1" : undefined}>
           {(openHits ? hits : foldedHits).map((h) => (
             <span key={h.label}>
@@ -289,15 +230,6 @@ export default function HipMe({
             여섯만 두었더니 나머지로 가는 길이 아예 없었다 — 옛 머리띠를
             끄면서 ☰ 서랍까지 사라졌으니 여기가 유일한 문이다.
             글자는 한 줄, 그림은 한자 한 글자. */}
-        <div className="hip-rooms">
-          {/* 형(2026-11-24) ☰ 전체 메뉴가 방 전부를 맡는다 — 여기는 내 것 여덟만, 「전체 보기」는 걷었다 */}
-          {[...services].sort((x, y) => roomOrder(x.href) - roomOrder(y.href)).slice(0, 8).map((r) => (
-            <Link key={r.href} href={r.href} aria-label={r.label}>
-              <i>{r.mark}</i>
-              <span>{r.label}</span>
-            </Link>
-          ))}
-        </div>
 
         {/* ── 계정 ──
             형: 「왜 로그인 기능이 없냐 어디서 로그인해」 「로그인 기능
@@ -353,6 +285,7 @@ export default function HipMe({
             <a href={`mailto:${law.email}`}>문의</a>
           </p>
           <small>{law.biz}</small>
+        </div>
         </div>
       </div>
 

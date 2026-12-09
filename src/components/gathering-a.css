@@ -94,3 +94,30 @@ body:has(.yA-head-slot) .hip-screen { padding-top: 0 !important; }
 body:has(.yA-head-slot) .hip-bloom { display: none; }
 /* 게시판의 칩 줄은 고정 머리 바로 밑에 붙는다 */
 .hip-gather-page .hip-board-bar { top: calc(env(safe-area-inset-top) + 96px) !important; }
+
+/* ─────────────────────────────────────────────────────────────
+   형(2026-12-05): 「인연 게시판이 허접·번잡 — 게시판과 매칭에만 초점, 가독성」
+   한 글 = 두 줄. 제목 15px, 아래 줄에 얼굴·이름·갈래·시간·댓글. 갈래가 제목 위 한 줄을 먹던 것을 걷었다.
+   ───────────────────────────────────────────────────────────── */
+.hip-gather-page .yA-feed > button { padding: 14px 20px !important; }
+.hip-gather-page .yA-feed .hip-feed-main { gap: 6px !important; min-width: 0; width: 100%; }
+.hip-gather-page .yA-feed .hip-feed-title { font-size: 15px !important; font-weight: 500 !important; line-height: 1.45 !important; color: #1a1714 !important; }
+.hip-gather-page .yA-feed .hip-feed-meta { display: flex; align-items: center; gap: 6px !important; margin-top: 0 !important; font-size: 12px !important; color: #8f8478 !important; white-space: nowrap; }
+.hip-gather-page .yA-feed .hip-feed-meta .yA-cat { padding: 2px 7px; border-radius: 6px; background: rgba(176, 125, 38, 0.09); font-size: 11px !important; letter-spacing: 0; color: #9a6c1f; }
+.hip-gather-page .yA-feed .yA-meta-r { margin-left: auto; color: #a39b90; font-variant-numeric: tabular-nums; }
+.yA-head .yA-tabs { gap: 24px; }
+.yA-head .yA-tabs a { font-size: 15px !important; }
+.yA-head .yA-me { font-size: 13px !important; color: #6b645c !important; }
+
+/* 글 아래 두 탭 — 댓글 | 청실홍실 */
+.yA-dtabs { display: grid; grid-template-columns: 1fr 1fr; margin: 18px 0 0; border-top: 1px solid rgba(26, 23, 20, 0.09); border-bottom: 1px solid rgba(26, 23, 20, 0.09); }
+.yA-dtabs button { position: relative; height: 46px; border: 0; background: none; font: 500 14px/1 var(--font-sans); color: #a39b90; }
+.yA-dtabs button + button { border-left: 1px solid rgba(26, 23, 20, 0.09); }
+.yA-dtabs button[aria-selected="true"] { color: #1a1714; font-weight: 600; }
+.yA-dtabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 28%; right: 28%; bottom: -1px; height: 2px; background: #1a1714; }
+.yA-dtabs button:last-child[aria-selected="true"] { color: #b0233f; }
+.yA-dtabs button:last-child[aria-selected="true"]::after { background: linear-gradient(90deg, #3b4a8f, #b0233f); }
+.yA-match { display: flex; flex-direction: column; gap: 16px; padding: 20px 0 8px; }
+.yA-match-who { display: flex; align-items: center; gap: 10px; }
+.yA-match-who b { font: 600 16px/1.2 var(--font-sans); color: #1a1714; }
+.yA-match-none { margin: 0; padding: 18px 0; text-align: center; font-size: 13.5px; color: #a39b90; }

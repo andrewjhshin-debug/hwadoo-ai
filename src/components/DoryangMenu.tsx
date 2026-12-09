@@ -71,9 +71,6 @@ const GROUPS: { title: string; rooms: [string, string, string][] }[] = [
   {
     title: "나",
     rooms: [
-      ["/card", "신도증", "證"],
-      ["/wish", "소원", "願"],
-      ["/unryeok", "운력", "力"],
       ["/lotus", "연꽃", "蓮"],
       ["/archive#saved-sentences", "간직한 문장", "藏"],
       ["/rank", "랭킹", "進"],

@@ -221,3 +221,100 @@
 /* 좌복 판은 바닥까지 그려진 그림이었다 — 넓힌 법당 바닥 위에서 네모 테두리가 비쳐 바닥을 빼고 좌복만 남긴 판(v2)을 쓴다 */
 /* 형: 「좀 더 오른쪽으로 붙여」 — 넓힌 법당이라 좌표판 끝이 아니라 화면 끝에 붙인다 */
 .hip-hall-sky.hip-hall-interior .hip-hall-acts { right: 10px !important; }
+
+/* ─────────────────────────────────────────────────────────────
+   형(2026-12-04): 「밑에 메뉴까지 … 모든 화면이 법당처럼 보이게」
+                  「사연 공유 공양 … 뒷배경 보이게, 밑으로 내려, 불단 옆에 말고 아래로」
+   그림은 좌복이 아래 띠에 안 깔리게 띠 위에서 끝내고, **마루를 띠 밑까지 이어 칠한다**
+   (그림 맨 아랫줄 빛깔 #d98847). 단추 셋과 「앉은 사람」은 그 마루 위 한 줄(부두)에 선다.
+   ───────────────────────────────────────────────────────────── */
+.hip-hall:has(.hip-hall-interior) { padding-bottom: 0 !important; }
+.hip-hall-sky.hip-hall-interior {
+  --hall-dock: 52px;
+  --hall-people-space: calc(env(safe-area-inset-bottom, 0px) + 52px + var(--hall-dock));
+  --hall-board-w: min(100cqw, calc((100cqh - var(--hall-people-space)) * 857 / 1836));
+}
+/* 기와 줄은 그림 높이를 따라간다 — 그림이 짧아진 만큼 같이 */
+.hip-hall-sky.hip-hall-interior .hip-hall-roof {
+  top: calc((100cqh - var(--hall-people-space)) * 0.134);
+  width: min(100%, calc((100cqh - var(--hall-people-space)) * 857 / 1836));
+  height: calc((100cqh - var(--hall-people-space)) * 0.016) !important;
+}
+/* 흐린 밑그림 위에 마루를 얹는다 — 같이 흐려지니 이음매가 저절로 풀린다 */
+.hip-hall-sky.hip-hall-interior::before {
+  background:
+    linear-gradient(to top, #c2743a 0, #d98847 calc(var(--hall-people-space) + 30px), rgba(217, 136, 71, 0) calc(var(--hall-people-space) + 64px)),
+    url(/obj/hall-interior-wide-v1.webp) center / cover;
+}
+/* 그림 맨 아래(맨 마루 2%)는 밑 마루로 녹인다 */
+.hip-hall-interior .hip-hall-stage > .hip-hall-scene {
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 12px), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 12px), transparent);
+}
+/* 아래 띠 — 마루가 비치게 비우고 글자만 밝힌다 */
+body:has(.hip-hall-interior) nav.hip-mala .hip-mala-track { background: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border-top: 0 !important; }
+body:has(.hip-hall-interior) nav.hip-mala button:not([data-mid="1"]) { color: rgba(255, 246, 232, 0.86); text-shadow: 0 1px 2px rgba(74, 36, 10, 0.55); }
+body:has(.hip-hall-interior) nav.hip-mala button[data-on="1"]:not([data-mid="1"]) { color: #fff; }
+body:has(.hip-hall-interior) nav.hip-mala button[data-on="1"]::before { background: #fff; }
+
+/* 부두 — 왼쪽 「앉은 사람」, 오른쪽 사연·공유·공양 */
+.hip-hall-interior .hip-people-pill {
+  top: auto;
+  bottom: calc(-1 * var(--hall-dock) + 8px) !important;
+  left: calc(14px - (100cqw - var(--hall-board-w)) / 2) !important;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  background: rgba(255, 248, 236, 0.3);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font: 500 12.5px/1 var(--font-sans);
+  text-shadow: 0 1px 2px rgba(74, 36, 10, 0.45);
+  white-space: nowrap;
+}
+.hip-hall-sky.hip-hall-interior .hip-hall-acts {
+  top: auto !important;
+  right: 14px !important;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 52px + 8px) !important;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+/* 옛 세로 줄 때의 폭(86px)이 남아 단추 셋이 벌어지고 「공양 올리기」가 화면 밖으로 잘렸다 — 내용 폭만 쓴다 */
+.hip-hall-sky.hip-hall-interior .hip-hall-acts { left: auto !important; width: auto !important; }
+.hip-hall-sky.hip-hall-interior .hip-rail-btn { flex: none; flex-direction: row; gap: 6px; width: auto; min-width: 0; }
+.hip-hall-sky.hip-hall-interior .hip-rail-btn i,
+.hip-hall-sky.hip-hall-interior .hip-rail-btn img {
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(255, 248, 236, 0.3);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  box-shadow: none;
+}
+.hip-hall-sky.hip-hall-interior .hip-rail-btn i svg { width: 19px; height: 19px; filter: drop-shadow(0 1px 1px rgba(74, 36, 10, 0.4)); }
+/* 사연·공유는 그림만 — 이름은 읽어 주는 기계에게만 */
+.hip-hall-sky.hip-hall-interior .hip-rail-btn:not(.hip-rail-offer) b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* 공양 올리기 — 이 방의 으뜸 단추. 먹 유리에 금 글씨 */
+.hip-hall-sky.hip-hall-interior .hip-rail-offer {
+  height: 36px;
+  padding: 0 14px 0 6px;
+  border: 1px solid rgba(240, 217, 160, 0.55);
+  border-radius: 999px;
+  background: rgba(28, 22, 16, 0.62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.hip-hall-sky.hip-hall-interior .hip-rail-offer img { width: 24px; height: 24px; padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; object-fit: contain; }
+.hip-hall-sky.hip-hall-interior .hip-rail-offer b { font: 600 13px/1 var(--font-sans); letter-spacing: 0; color: #f3dfae; text-shadow: none; white-space: nowrap; }
+/* 부두는 緣 동그라미(띠 위로 솟음)와 겹치지 않게 한 칸 더 위 */
+.hip-hall-sky.hip-hall-interior { --hall-dock: 64px; }
+.hip-hall-sky.hip-hall-interior .hip-hall-acts { bottom: calc(env(safe-area-inset-bottom, 0px) + 52px + 22px) !important; }
+.hip-hall-interior .hip-people-pill { bottom: calc(-1 * var(--hall-dock) + 22px) !important; }
+body:has(.hip-hall-interior) nav.hip-mala button[data-mid="1"] span { color: #fff; text-shadow: 0 1px 2px rgba(74, 36, 10, 0.6); }
+body:has(.hip-hall-interior) nav.hip-mala button:not([data-mid="1"]) :is(b, span) { color: rgba(255, 246, 232, 0.92) !important; text-shadow: 0 1px 2px rgba(74, 36, 10, 0.6); }
+body:has(.hip-hall-interior) nav.hip-mala button[data-on="1"]:not([data-mid="1"]) :is(b, span) { color: #fff !important; }
