@@ -42,7 +42,7 @@ export default function InvestmentPage() {
   const stats = decisionStats(book, now);
   return <HipRoom here="/tamjinchi" lanes={false} rail="/settings">
     <section className="mind-invest" aria-label="불심투자">
-      <header className="mind-invest-head"><a href="/tamjinchi" aria-label="불심투자로 돌아가기">←</a><InvestmentChartMark /><div><h1>불심투자</h1><p>시세보다 먼저, 내 판단을 봅니다.</p></div></header>
+      <header className="mind-invest-head"><a href="/tamjinchi" aria-label="불심투자로 돌아가기">‹</a><InvestmentChartMark /><div><h1>불심투자</h1><p>시세보다 먼저, 내 판단을 봅니다.</p></div></header>
       <nav className="mind-invest-tabs" aria-label="불심투자 기능">{([["before", "판단 전"], ["review", "다시보기"], ["pattern", "내 패턴"]] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={view === id} onClick={() => { setView(id); setMessage(""); }}>{label}{id === "review" && stats.due > 0 && <span aria-label={`${stats.due}건 돌아볼 때`}>{stats.due}</span>}</button>)}</nav>
       {message && <p className="mind-invest-message" role="status">{message}</p>}
       {view === "before" && <>

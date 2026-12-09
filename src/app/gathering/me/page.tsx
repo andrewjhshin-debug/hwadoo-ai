@@ -22,6 +22,7 @@ import FaceLive from "@/components/FaceLive";
 import { flowEvent } from "@/lib/flow-events";
 import HipRoom from "@/components/HipRoom";
 import { watchAuth } from "@/lib/sync";
+import InyeonNav, { YeonDoor } from "@/components/InyeonNav";
 import { loadMe, setName } from "@/lib/me";
 import {
   YEON,
@@ -271,8 +272,8 @@ export default function MyInyeonProfile() {
     return (
       <HipRoom here="/gathering/me" lanes={false} rail="/gathering">
         <div className="hip-yeon">
-          <p className="hip-yeon-head">因緣 · 내 프로필</p>
-          <p className="hip-yeon-say">들어온 뒤에 열립니다</p>
+          <InyeonNav />
+          <YeonDoor />
         </div>
       </HipRoom>
     );

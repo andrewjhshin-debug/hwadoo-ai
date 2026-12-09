@@ -18,6 +18,7 @@ import { useEffect, useState } from "react";
 import HipRoom from "@/components/HipRoom";
 import { watchAuth } from "@/lib/sync";
 import { 나이, 내프로필, type 인연프로필 } from "@/lib/yeon";
+import InyeonNav, { YeonDoor } from "@/components/InyeonNav";
 
 export default function 내프로필보기() {
   const [있나, 있나잡기] = useState<boolean | null>(null);
@@ -41,7 +42,7 @@ export default function 내프로필보기() {
       <div className="hip-yeon hip-yeon-view">
         {/* 「남이 보는 나」 머리말은 걷었다 — 형 */}
 
-        {있나 === false && <p className="hip-yeon-say">들어온 뒤에 열립니다</p>}
+        {있나 === false && <><InyeonNav /><YeonDoor /></>}
 
         {있나 && me === undefined && <p className="hip-yeon-say">…</p>}
 

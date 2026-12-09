@@ -46,3 +46,13 @@ export default function InyeonNav({ active }: { active?: Tab; secondary?: boolea
     {떴다 && createPortal(머리, document.getElementById("hip-header-layer") ?? document.body)}
   </>;
 }
+
+/** 로그인 전 인연 방들의 문 — 방마다 「들어온 뒤에 열립니다」「로그인하면 …」 말이 제각각이고 누를 데가 없었다. 한 줄 + 단추 하나로 통일 */
+export function YeonDoor() {
+  return (
+    <div className="yA-door">
+      <p>로그인하면 열립니다</p>
+      <Link href="/settings" className="pro-btn">로그인</Link>
+    </div>
+  );
+}

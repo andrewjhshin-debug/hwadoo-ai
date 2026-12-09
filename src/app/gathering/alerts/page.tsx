@@ -11,6 +11,7 @@ import { db } from "@/lib/firebase";
 import { watchAuth } from "@/lib/sync";
 import type { 알림 } from "@/lib/alerts";
 import "@/components/alerts.css";
+import { YeonDoor } from "@/components/InyeonNav";
 
 const 탭 = [
   { k: "all", 이름: "전체" },
@@ -74,7 +75,7 @@ export default function AlertsPage() {
   return (
     <div className="hip-alerts">
       <header>
-        <Link href="/gathering" aria-label="뒤로">←</Link>
+        <Link href="/gathering" aria-label="뒤로">‹</Link>
         <h1>알림</h1>
       </header>
       <nav className="hip-alerts-tabs">
@@ -101,7 +102,7 @@ export default function AlertsPage() {
       )}
 
       {uid === null ? (
-        <p className="hip-alerts-empty">로그인하면 알림을 받을 수 있어요</p>
+        <YeonDoor />
       ) : 목록 === null ? (
         <p className="hip-alerts-empty">불러오는 중</p>
       ) : 보일것.length === 0 ? (

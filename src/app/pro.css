@@ -122,3 +122,5 @@ nav.hip-mala button span { font-size: 11.5px !important; letter-spacing: -0.01em
 [class*="tracking-[0."] { letter-spacing: 0.04em !important; }
 .hip-yeon-head, .hip-masters-who, .walking-merit-kicker, .hip-moonline, .hip-only-go { letter-spacing: 0.04em !important; }
 .hip-masters-who small, .hip-masters-now > button, .hip-masters-shelf figcaption, .hip-masters-shelf figcaption small { letter-spacing: 0.04em !important; }
+/* 뒤로 표시는 앱 전체 ‹ 하나 — ← 와 섞여 있었다. 크기·굵기는 .pro-title 과 같게 */
+.hip-alerts > header > a, .saju-head > a, .mind-invest-head > a { font: 300 26px/1 var(--font-sans) !important; color: var(--pro-ink) !important; }

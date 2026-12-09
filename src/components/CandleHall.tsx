@@ -693,7 +693,7 @@ function Story({ c, me, onClose, onChanged }: { c: Candle; me: User | null; onCl
             줄자 안에만 얹어야 사연을 열자마자 기간과 진행을 같이 읽는다. */}
         <div className="hip-say-top hip-say-top-back">
           {/* 형: 「너무 위에 붙었어, 골스처럼 뒤로가기든 뭐든 해서 공간 좀 띄우고」 */}
-          <button onClick={onClose} aria-label="뒤로">←</button>
+          <button onClick={onClose} aria-label="뒤로">‹</button>
           <p>사연</p>
           <span aria-hidden />
         </div>

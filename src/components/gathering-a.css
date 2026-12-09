@@ -130,3 +130,9 @@ body:has(.yA-head-slot) .hip-bloom { display: none; }
 .hip-yeon .hip-yeon-deck li[data-next="1"] > span:empty::before { border-color: #f0c96a; box-shadow: 0 0 0 6px rgba(240, 201, 106, 0.18), 0 0 18px rgba(240, 201, 106, 0.35); }
 .hip-yeon .hip-yeon-deck li > span:empty::before { width: 26px !important; height: 26px !important; }
 .hip-yeon .hip-deck-limit { margin-top: 14px !important; font: 600 14px/1 var(--font-sans) !important; color: #6b645c !important; font-variant-numeric: tabular-nums; }
+
+/* 로그인 전 문 — 한 줄 + 먹 단추 하나 */
+/* 방마다 감싼 통의 여백이 달라 문이 96~284px 로 들쭉날쭉했다 → 화면 기준 한 자리에 고정 */
+.yA-door { position: fixed; top: 150px; left: 0; right: 0; z-index: 2; padding: 0 24px; text-align: center; }
+.yA-door p { margin: 0 0 20px; font: 400 15px/1.5 var(--font-sans); color: #6b645c; }
+.yA-door .pro-btn { max-width: 240px; margin: 0 auto; }

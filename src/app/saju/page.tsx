@@ -53,7 +53,7 @@ export default function SajuPage() {
     finally { lock.current = false; if (version === generation.current) setBusy(""); }
   };
   return <HipRoom here="/saju" lanes={false} rail="/settings"><section className="saju">
-    <header className="saju-head"><Link href="/settings" aria-label="내 공간으로">←</Link><span>山神閣</span>{reports.length > 0 && <a href="#saju-history">내 운세</a>}</header>
+    <header className="saju-head"><Link href="/settings" aria-label="내 공간으로">‹</Link><span>山神閣</span>{reports.length > 0 && <a href="#saju-history">내 운세</a>}</header>
     <div className="saju-entrance saju-ink-entrance">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="saju-ink-pavilion" src="/obj/sanshingak-ink-v1.webp" width={960} height={410} alt="산신과 호랑이 그림을 모신 작은 수묵 산신각" />
