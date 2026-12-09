@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { goodsCount, liveItems, liveShelves, type Goods } from "@/lib/goods";
+import { liveItems, liveShelves, type Goods } from "@/lib/goods";
 
 // ─────────────────────────────────────────────────────────────
 // 굿즈 — 수행 곁에 둘 만한 물건들.
@@ -121,31 +121,15 @@ function Card({ g, hanja }: { g: Goods; hanja: string }) {
 
 export default function GoodsPage() {
   const shelves = liveShelves();
-  const n = goodsCount();
 
   return (
-    <div className="mx-auto w-full max-w-4xl flex-1 px-6 py-12">
-      {/* 머리 — 한자 뱃지 + 제목 두 겹까지만. 오른쪽 큰 숫자가 설명 한 줄을 대신한다 */}
-      <header className="rise flex items-end justify-between gap-4">
-        <div>
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-gold/40 font-serif text-[15px] leading-none text-gold">
-            書
-          </span>
-          <h1 className="mt-3 font-serif text-[30px] font-light leading-tight text-hanji">
-            서고
-          </h1>
-        </div>
-        <p className="shrink-0 text-right leading-none">
-          <span className="font-serif text-[52px] font-light leading-none text-hanji sm:text-[68px]">
-            {n}
-          </span>
-          <span className="ml-1 text-[12px] text-hanji-faint">가지</span>
-        </p>
-      </header>
+    <div className="mx-auto w-full max-w-4xl flex-1 px-6 pb-12 pt-1">
+      {/* 2026-12 프로 정리: 書 뱃지 + 큰 「4 가지」 숫자 머리 → 다른 방과 같은 ‹ 제목 한 줄 */}
+      <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>서고</h1>
 
       {/* 선반마다 한 칸 — 이름·그 방으로 가는 문, 그리고 격자 */}
       {shelves.map((s, i) => (
-        <section key={s.id} className={`rise rise-d${Math.min(i + 1, 3)} mt-12`}>
+        <section key={s.id} className={`rise rise-d${Math.min(i + 1, 3)} ${i === 0 ? "mt-4" : "mt-10"}`}>
           <div className="flex items-baseline justify-between gap-3 border-b border-ink-3 pb-2.5">
             <h2 className="flex items-baseline gap-2">
               <span className="font-serif text-[13px] font-light text-gold/70">
@@ -160,7 +144,7 @@ export default function GoodsPage() {
                 href={s.href}
                 className="shrink-0 text-[11px] text-hanji-faint transition-colors hover:text-gold"
               >
-                그 자리로 →
+                그 자리로 ›
               </Link>
             )}
           </div>

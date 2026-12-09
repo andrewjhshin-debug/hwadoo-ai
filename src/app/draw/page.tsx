@@ -172,8 +172,9 @@ export default function DrawPage() {
       <p className="rise mt-2 text-[12px] tracking-[0.35em] text-hanji-faint">運 · 오늘의 운세</p>
       {/* 오늘이 어떤 날인가 — 절이 따르는 달력. 형: 「진짜 랜덤 말고」 */}
       <p className="rise rise-d1 mt-2 text-center text-[12px] tracking-[0.12em] text-hanji-dim">
-        {날.음력} · {날.일진}
-        {날.절기 ? ` · ${날.절기}` : 날.다음절기 ? ` · ${날.다음절기.name} ${날.다음절기.days}일 전` : ""}
+        {/* 2026-12 프로 정리: 큰 「9 일」 숫자가 무슨 수인지 안 읽혔다(오늘 날짜) — 날짜는 이 줄에, 절기 카운트다운은 그날만 */}
+        {Number(book.day.slice(5, 7))}월 {Number(book.day.slice(8))}일 · {날.음력} · {날.일진}
+        {날.절기 ? ` · ${날.절기}` : ""}
       </p>
       {날.재일 && (
         // 형: 「한 줄로 쓰다 꺾이지 말고 차라리 두 줄로」 — 첫 문장과 나머지를 두 줄로 나눠 박는다
@@ -182,25 +183,9 @@ export default function DrawPage() {
         </p>
       )}
 
-      {open ? (
-        <>
-          <p className="rise rise-d1 mt-1 font-serif text-[46px] font-light leading-none tracking-tight text-hanji tabular-nums sm:text-[58px]">
-            {fmtLeft(waiting)}
-          </p>
-          <p className="rise rise-d1 mt-2.5 text-[12.5px] text-hanji-faint">다음 운세까지</p>
-        </>
-      ) : (
-        <>
-          <p className="rise rise-d1 mt-1 font-serif text-[68px] font-light leading-none text-hanji">
-            {Number(book.day.slice(8))}
-            <span className="ml-1 align-middle text-[20px] text-hanji-faint">일</span>
-          </p>
-          {/* 검수(2026-11-24): 안내 줄 「패를 누르면 오늘이 열려요」를 뗐다 — 문구는 최소로 */}
-        </>
-      )}
 
       {/* ── 패 ── */}
-      <div className="draw-stage rise rise-d2 mt-7 w-full max-w-[284px]">
+      <div className="draw-stage rise rise-d2 mt-6 w-full max-w-[236px]">
         <button
           type="button"
           onClick={flip}
@@ -216,6 +201,8 @@ export default function DrawPage() {
           </span>
         </button>
       </div>
+      {/* 큰 카운트다운이 뽑은 패보다 먼저 눈에 들어왔다 — 패 밑 작은 한 줄로 */}
+      {open && <p className="mt-4 text-[13px] tabular-nums text-hanji-faint">다음 운세까지 {fmtLeft(waiting)}</p>}
 
       {/* ── 얹힌 것 ── */}
       {/* 「이어서 N일」 칩을 뗐다 — 오늘 한 번 뽑으면 그만인 자리에
