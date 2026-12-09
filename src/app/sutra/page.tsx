@@ -82,13 +82,9 @@ function Picker({
 
   return (
     <>
-      <p className="rise font-serif text-[15px] text-hanji-faint">誦</p>
-      <p className="rise rise-d1 mt-1 font-serif text-[68px] font-light leading-none text-hanji">
-        {done}
-        <span className="ml-1 align-middle text-[20px] text-hanji-faint">/ {SUTRAS.length}</span>
-      </p>
+      <h1 className="pro-title self-stretch" style={{ marginTop: -20 }}><Link href="/settings" aria-label="뒤로">‹</Link>외우기<span className="pro-title-em">{done} / {SUTRAS.length}</span></h1>
       {/* 형(2026-11-19): 「눈에 넘 안 들어와 선이 많아서인가」 — 테두리·설명 줄·자간을 걷고, 판은 흰 칸 하나, 단추는 면으로 */}
-      <ul className="rise rise-d2 mt-7 flex w-full flex-col gap-3">
+      <ul className="rise rise-d2 mt-2 flex w-full flex-col gap-3">
         {SUTRAS.map((s) => {
           const r = book[s.id] ?? {};
           return (

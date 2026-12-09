@@ -128,22 +128,8 @@ export default function ArchivePage() {
   const shown = tab === "done" ? sorted.filter((h) => h.journal?.trim()) : sorted;
 
   return (
-    <div className="mx-auto w-full max-w-xl flex-1 px-6 py-14">
-      {/* 머리는 두 겹까지 — 한자 눈금과 큰 숫자. 설명문은 두지 않는다 */}
-      <header className="rise">
-        {/* 검수(2026-11-24): 書庫 → 庫 — 서고(書)는 이제 /goods 이름이라 메뉴의 「지난 화두」 庫 와 맞춘다 */}
-        <p className="text-[11px] tracking-[0.5em] text-gold-soft">庫</p>
-        {history.length > 0 && (
-          <div className="mt-3 flex items-baseline gap-3">
-            <span className="font-serif text-[68px] font-light leading-none text-hanji">
-              {history.length}
-            </span>
-            <span className="pb-1 text-[12.5px] tracking-widest text-hanji-dim">
-              지난 화두
-            </span>
-          </div>
-        )}
-      </header>
+    <div className="pro-page flex-1">
+      <h1 className="pro-title"><Link href="/" aria-label="뒤로">‹</Link>지난 화두</h1>
 
       {history.length === 0 ? (
         <div className="rise rise-d1 mt-24 text-center">
@@ -173,17 +159,17 @@ export default function ArchivePage() {
       ) : (
         <>
           {/* 알약 세그먼트 — 고른 쪽만 먹으로 채운다 */}
-          <div className="rise rise-d1 mt-7 inline-flex rounded-full border border-ink-3 bg-ink-2/50 p-1">
+          <div className="mt-2 flex gap-6 border-b border-[#e4ddd2]">
             {TABS.map((t) => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
                 aria-pressed={tab === t.id}
-                className={`rounded-full px-5 py-2 text-[11.5px] tracking-widest transition-colors ${
+                className={`-mb-px border-b-2 px-0.5 py-2.5 text-[14px] tracking-[0.04em] ${
                   tab === t.id
-                    ? "bg-hanji text-ink"
-                    : "text-hanji-faint hover:text-hanji-dim"
+                    ? "border-[#1c1a17] font-bold text-[#17140f]"
+                    : "border-transparent text-[#8a8278]"
                 }`}
               >
                 {t.label} {t.id === "all" ? history.length : doneCount}

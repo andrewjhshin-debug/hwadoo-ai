@@ -1407,8 +1407,9 @@ html[data-theme="light"] {
 
   /* ── 빛깔 — 금 자리에 분홍, 알림 자리에 민트 ──
      금은 먹빛 위의 색이다. 흰 위에서는 힘이 없다. 이 판의 점은 분홍이다. */
-  html [class~="text-gold"],
-  html [class~="text-gold-soft"] { color: #d9628d; }
+  html [class~="text-gold"] { color: #d9628d; }
+  /* 작은 머리말(text-gold-soft)까지 분홍이면 앱 전체가 분홍 글씨투성이다 — 분홍은 연꽃 자리만. 머리말은 흰 바탕에서 읽히는 금 */
+  html [class~="text-gold-soft"] { color: #a9792a; }
   html [class~="border-gold"] { border-color: #ef7ba4; }
   html [class~="bg-gold"] { background-color: #ef7ba4; }
   html [class~="bg-gold/10"],
