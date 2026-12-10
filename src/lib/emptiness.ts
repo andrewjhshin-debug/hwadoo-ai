@@ -26,7 +26,7 @@ export const NOTE_MAX = 60;
 
 // 무소유·무집착은 뺐다 — 매일 한 줄씩 적게 하면 아무도 안 적는다.
 // 도장 둘만 남긴다. 누르기만 하면 되는 것이라야 매일 한다.
-export type EmptyKind = "jichul" | "salsaeng";
+export type EmptyKind = "jichul" | "salsaeng" | "jeol";
 
 /** 도장은 누르면 끝, 한 줄은 적어야 남는다 */
 export type EmptyMode = "stamp" | "note";
@@ -64,6 +64,18 @@ export const EMPTINESSES: Emptiness[] = [
     ask: "오늘 고기를 안 먹었나요.",
     act: "안 먹었어요",
     done: "절밥 같은 날",
+    unit: "일 이번 달",
+  },
+  // 형(2026-12-11): 캘린이 도장판을 여기 — 「절 간 날 뭐 이런 게」
+  {
+    id: "jeol",
+    name: "절 간 날",
+    hanja: "寺",
+    mark: "寺",
+    mode: "stamp",
+    ask: "오늘 절에 갔나요.",
+    act: "다녀왔어요",
+    done: "절 간 날",
     unit: "일 이번 달",
   },
 ];

@@ -22,26 +22,32 @@
 
 .emp > .pro-title { align-self: stretch; }
 
-/* 갈래 — 밑줄 탭 */
+/* 갈래 — 알약. 고른 것은 먹 */
 .emp-tabs {
   align-self: stretch;
   display: flex;
-  gap: 22px;
-  margin-top: -6px;
-  border-bottom: 1px solid var(--pro-line);
+  gap: 8px;
+  margin-top: -4px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 .emp-tab {
-  margin-bottom: -1px;
-  padding: 10px 2px;
-  border-bottom: 2px solid transparent;
+  flex: none;
+  height: 36px;
+  padding: 0 15px;
+  border: 1px solid var(--pro-line);
+  border-radius: 18px;
+  background: #fff;
   font-size: 14px;
-  letter-spacing: 0.04em;
-  color: var(--pro-sub);
+  font-weight: 500;
+  color: var(--pro-ink);
+  letter-spacing: 0 !important;
 }
 .emp-tab[aria-selected="true"] {
-  color: var(--pro-ink);
-  font-weight: 700;
-  border-bottom-color: var(--pro-ink);
+  border-color: transparent;
+  background: #1c1a17;
+  color: #fff;
+  font-weight: 600;
 }
 
 /* 판 */
@@ -58,10 +64,8 @@
   justify-content: space-between;
 }
 .emp-title {
-  font-family: var(--font-serif);
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: 0.05em;
+  font-size: 17px;
+  font-weight: 600;
 }
 .emp-arrow {
   display: grid;
@@ -93,30 +97,75 @@
 }
 
 .emp-cell {
+  position: relative;
   aspect-ratio: 1;
-  border-radius: 9px;
-  background: var(--emp-empty);
-  font-size: 11px;
+  border-radius: 50%;
+  font-size: 13px;
   line-height: 1;
-  color: #b4b4ba;
-  transition: background 0.15s, transform 0.1s;
+  color: var(--pro-sub);
+  transition: transform 0.1s;
 }
 .emp-cell:not(:disabled):active {
   transform: scale(0.92);
 }
-.emp-cell[data-level="part"] {
-  background: var(--emp-pink-2);
-  color: #fff;
-}
-.emp-cell[data-level="full"] {
-  background: var(--emp-pink);
-  color: #fff;
-  font-weight: 600;
-}
 .emp-cell[data-today] {
-  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--emp-ink);
-  color: var(--emp-ink);
-  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px #1c1a17;
+  color: #1c1a17;
+  font-weight: 700;
+}
+/* 인주 도장 — 겹 테두리, 살짝 기울여 찍는다 */
+.emp-seal {
+  position: absolute;
+  inset: 2px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #c8402f;
+  border-radius: 50%;
+  background: rgba(200, 64, 47, 0.06);
+  color: #c8402f;
+  font-weight: 700;
+  transform: rotate(var(--r, -10deg));
+  animation: emp-stamp 0.32s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.emp-seal::before {
+  content: "";
+  position: absolute;
+  inset: 2.5px;
+  border: 1px solid #c8402f;
+  border-radius: 50%;
+  opacity: 0.7;
+}
+@keyframes emp-stamp { from { transform: rotate(var(--r)) scale(1.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .emp-seal { animation: none; } }
+
+.emp-prog {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+.emp-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: #efeae2;
+  overflow: hidden;
+}
+.emp-bar b {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #a9792a;
+  transition: width 0.5s;
+}
+.emp-n {
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.emp-n small {
+  font-weight: 500;
+  color: var(--pro-faint, #a49b8f);
 }
 /* 앞날은 흐리게 */
 .emp-cell[data-future] {

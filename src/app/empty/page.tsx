@@ -102,10 +102,16 @@ export default function EmptyPage() {
         <header className="emp-head">
           <Arrow dir="prev" onClick={() => move(-1)} />
           <h2 className="emp-title">
-            {view.y}. {view.m}
+            {view.y !== Number(today.slice(0, 4)) && `${view.y}년 `}{view.m}월
           </h2>
           <Arrow dir="next" onClick={() => move(1)} disabled={thisMonth} />
         </header>
+
+        {/* 캘린이처럼 — 막대 하나와 「찬 날 / 그달 날 수」 */}
+        <div className="emp-prog">
+          <span className="emp-bar"><b style={{ width: `${(filled / marks.length) * 100}%` }} /></span>
+          <span className="emp-n">{filled}<small> / {marks.length}</small></span>
+        </div>
 
         <div className="emp-grid emp-week" aria-hidden>
           {WEEK.map((w) => (
@@ -132,7 +138,8 @@ export default function EmptyPage() {
                 data-today={key === today || undefined}
                 data-future={key > today || undefined}
               >
-                {day}
+                {/* 찬 날은 인주 도장 — 기울기는 날짜로 정해 늘 같은 자리에 */}
+                {c >= full ? <span className="emp-seal" style={{ ["--r" as string]: `${-18 + ((day * 37) % 22)}deg` }}>{day}</span> : day}
               </button>
             );
           })}
