@@ -172,3 +172,7 @@ nav.hip-mala button span { font-size: 11.5px !important; letter-spacing: -0.01em
 /* HipRoom 방에 ‹ 제목을 달면 위에 붙인다 — 방 몸통은 짧은 내용을 세로 가운데로 띄운다(hip.css .hip-screen-mid) */
 .hip-room .hip-room-body:has(> * > .pro-title:first-child) { margin-top: 4px; padding-top: 0; }
 .hip-room .hip-room-body:has(> * > .pro-title:first-child) > :first-child { margin-top: 0; padding-top: 0; }
+
+/* 고른 알약은 앱 어디서나 먹으로 채운다 — hip.css 의 분홍 칠(.hip-chips)·목탁 갈래의 분홍 그림자까지 덮는다 */
+.hip-chips button[data-on="1"],
+.hip-chips button[aria-pressed="true"] { background: #1c1a17 !important; border-color: transparent !important; color: #fff !important; text-shadow: none !important; }
