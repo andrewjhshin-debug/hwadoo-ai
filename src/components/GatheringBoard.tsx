@@ -146,7 +146,7 @@ function RankBadge({ hanja }: { hanja?: string | null }) {
   return (
     <span
       aria-label={`걸음 · ${hanja}`}
-      className="flex h-[14px] w-[14px] shrink-0 items-center justify-center rounded-full border border-gold/50 bg-gold/10 font-serif text-[8.5px] leading-none text-gold"
+      className="flex h-[14px] w-[14px] shrink-0 items-center justify-center rounded-full border border-[#a9792a]/50 font-serif text-[8.5px] leading-none text-[#a9792a]"
     >
       {hanja}
     </span>
@@ -1069,7 +1069,7 @@ export default function GatheringBoard({
           <button
             onClick={() => vote(p, c, "up")}
             className={`transition-colors ${
-              my === "up" ? "font-medium text-gold" : "hover:text-gold-soft"
+              my === "up" ? "font-medium text-[#1c1a17]" : "hover:text-gold-soft"
             }`}
           >
             좋아요{(c.up ?? 0) > 0 ? ` ${c.up}` : ""}
@@ -1348,7 +1348,7 @@ export default function GatheringBoard({
               <button
                 onClick={() => submitComment(p, cBody)}
                 disabled={cBusy || !cBody.trim()}
-                className="shrink-0 rounded-[10px] border border-gold/50 px-4 py-2.5 text-[11px] tracking-[0.15em] text-gold transition-colors enabled:hover:bg-gold/10 disabled:opacity-40"
+                className="shrink-0 rounded-[10px] border border-transparent bg-[#1c1a17] px-4 py-2.5 text-[11px] font-semibold text-white transition-opacity disabled:opacity-40"
               >
                 {cBusy ? "…" : "남기기"}
               </button>
@@ -1362,7 +1362,7 @@ export default function GatheringBoard({
               {!user && (
                 <button
                   onClick={() => loginWithGoogle().catch(() => {})}
-                  className="ml-2 rounded-full border border-gold/45 px-2.5 py-1 text-[11px] text-gold transition-colors hover:bg-gold/10"
+                  className="ml-2 rounded-full border border-transparent bg-[#1c1a17] px-2.5 py-1 text-[11px] font-semibold text-white transition-opacity"
                 >
                   로그인
                 </button>
@@ -1403,14 +1403,14 @@ export default function GatheringBoard({
             {!user ? (
               <button
                 onClick={() => loginWithGoogle().catch(() => {})}
-                className="rounded-full border border-gold/45 px-4 py-2 text-[12px] text-gold transition-colors hover:bg-gold/10"
+                className="rounded-full border border-transparent bg-[#1c1a17] px-4 py-2 text-[12px] font-semibold text-white transition-opacity"
               >
                 로그인
               </button>
             ) : (
               <Link
                 href="/"
-                className="rounded-full border border-gold/45 px-4 py-2 text-[12px] text-gold transition-colors hover:bg-gold/10"
+                className="rounded-full border border-transparent bg-[#1c1a17] px-4 py-2 text-[12px] font-semibold text-white transition-opacity"
               >
                 화두 받으러 가기
               </Link>
@@ -1432,7 +1432,7 @@ export default function GatheringBoard({
                   title={c.hint}
                   className={`rounded-full border px-3.5 py-1.5 text-[12px] tracking-wide transition-colors ${
                     category === c.key
-                      ? "border-gold/60 bg-gold/10 text-gold"
+                      ? "border-transparent bg-[#1c1a17] text-white"
                       : "border-ink-3 text-hanji-faint hover:text-hanji-dim"
                   }`}
                 >
@@ -1629,7 +1629,7 @@ export default function GatheringBoard({
             <span>지금은 연결이 안 되어 지난번에 본 목록을 보이고 있습니다.</span>
             <button
               onClick={refresh}
-              className="shrink-0 rounded-full border border-gold/45 px-2.5 py-1 text-[11px] text-gold transition-colors hover:bg-gold/10"
+              className="shrink-0 rounded-full border border-transparent bg-[#1c1a17] px-2.5 py-1 text-[11px] font-semibold text-white transition-opacity"
             >
               다시
             </button>
@@ -1654,7 +1654,7 @@ export default function GatheringBoard({
             </p>
             <button
               onClick={refresh}
-              className="rounded-full border border-gold/45 px-4 py-2 text-[12px] text-gold transition-colors hover:bg-gold/10"
+              className="rounded-full border border-transparent bg-[#1c1a17] px-4 py-2 text-[12px] font-semibold text-white transition-opacity"
             >
               다시 불러오기
             </button>
@@ -1673,7 +1673,7 @@ export default function GatheringBoard({
             </p>
             <button
               onClick={clearFilters}
-              className="rounded-full border border-gold/50 px-5 py-2 text-[12.5px] text-gold transition-colors hover:bg-gold/12"
+              className="rounded-full border border-transparent bg-[#1c1a17] px-5 py-2 text-[12.5px] font-semibold text-white transition-opacity"
             >
               전체 보기
             </button>

@@ -396,7 +396,7 @@ export default function MyInyeonProfile() {
               me?.photoProof?.state === "pending" ? (
                 <p className="text-[11px] tracking-[0.08em] text-hanji-faint">인증 사진을 심사 중입니다</p>
               ) : me?.photoProof?.state === "ok" ? (
-                <p className="text-[11px] tracking-[0.08em] text-gold">즉석 사진 인증 완료</p>
+                <p className="text-[11px] tracking-[0.08em] text-[#a9792a]">즉석 사진 인증 완료</p>
               ) : (
                 <button type="button" onClick={인증시작} className="text-[11px] tracking-[0.16em] text-hanji-faint underline underline-offset-4">
                   즉석 사진 인증
@@ -410,7 +410,7 @@ export default function MyInyeonProfile() {
                     몸짓만으로는 인쇄한 사진으로도 흉내가 난다. 눈을
                     감았다 뜨는 것은 못 흉내낸다 — 깜박임을 보고 그
                     순간을 찍는다. 갤러리에서 고를 길은 두지 않는다. */}
-                <button type="button" onClick={() => 얼굴판잡기(true)} className="text-gold underline underline-offset-4">얼굴 인증 시작</button>
+                <button type="button" onClick={() => 얼굴판잡기(true)} className="font-semibold text-[#1c1a17] underline underline-offset-4">얼굴 인증 시작</button>
               </div>
             )}
           </div>

@@ -315,13 +315,13 @@ export default function LettersPage() {
         {opened.pair && <HandInHand pair={opened.pair} />}
 
         {/* 연락처 열기 — 둘 다 열어야 서로 보인다 */}
-        <details className="mt-3 rounded-xl border border-ink-3 px-3 py-2 text-xs text-hanji-faint">
-          <summary className="cursor-pointer">연락처 · 읽음 확인</summary>
+        <details className="mt-3 rounded-[14px] border border-[#e4ddd2] bg-white px-4 py-3 text-[13px] text-[#5f574d]">
+          <summary className="cursor-pointer font-medium text-[#1c1a17]">연락처 · 읽음 확인</summary>
         <ContactSwap threadId={opened.id} pair={opened.pair} user={user} />
 
         {/* 읽음 확인 — 🪷2, 이레. 산 사람만 제 쪽지 밑에 「읽음」을 본다 */}
         {!읽음켬(opened) && !isAdminAccount(user) && (
-          <button onClick={() => void 읽음사기(opened)} className="mt-2 self-end text-[12px] text-[#a8804a] underline underline-offset-4">
+          <button onClick={() => void 읽음사기(opened)} className="mt-3 block w-full text-right text-[13px] font-medium text-[#a9792a] underline underline-offset-4">
             읽음 확인 7일 · 🪷{DM_READ_PASS.n}
           </button>
         )}
