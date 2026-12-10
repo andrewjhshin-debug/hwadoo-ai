@@ -1,6 +1,6 @@
 /* 비움 — 잔디 심기 판. 형: 「달력처럼 한눈에, 글은 빼고」 */
 
-.emp {
+.emp, .emp-box {
   --emp-ink: #1a1a1c;
   --emp-dim: #8a8a90;
   --emp-pink: #f2789f;
@@ -21,6 +21,9 @@
 }
 
 .emp > .pro-title { align-self: stretch; }
+/* 신도증 밑에 들어갈 때는 판만 — 바깥 여백·높이는 놓인 자리가 정한다 */
+.emp .emp-box { padding: 0; min-height: 0; max-width: none; }
+.emp-box { flex: none; padding: 0; min-height: 0; max-width: none; gap: 12px; }
 
 /* 갈래 — 알약. 고른 것은 먹 */
 .emp-tabs {

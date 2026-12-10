@@ -21,6 +21,7 @@
 
 import SindoCard, { TempleRow } from "@/components/SindoCard";
 import Osaeksil from "@/components/Osaeksil";
+import EmptyStamps from "@/components/EmptyStamps";
 import { useEffect, useState } from "react";
 import { isAdminAccount } from "@/lib/config";
 import { watchAuth } from "@/lib/sync";
@@ -165,6 +166,7 @@ export default function HipMe({
 
         <SindoCard />
         <Osaeksil />
+        <EmptyStamps />
 
         <div className="pro-rows">
           {editing ? (
