@@ -209,38 +209,23 @@ export default function PilgrimagePage() {
     /* 아래 염주 자리는 성역이다 — pb-16(64px)로는 띠(56)와 그 아래 여백을
        못 비켜서 맨 끝 「함께 가기」가 띠 밑에 깔렸다. 굴려도 안 빠진다.
        형: 「이런 초보적 실수 하지 마」 */
-    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-6 pb-[calc(env(safe-area-inset-bottom,0px)+var(--hip-rail,96px)+24px)] pt-8 md:pb-16 md:pt-12">
+    <div className="pro-page flex flex-1 flex-col pb-[calc(env(safe-area-inset-bottom,0px)+var(--hip-rail,96px)+24px)] md:pb-16">
       {/* ── 머리 ──
              연꽃·공덕 알약을 여기 걸어 뒀는데, 이 방에서 쓰는 셈이 아니다.
              연꽃은 법당과 쪽지에서 쓰고, 여기서 하는 일은 절에 가는 것이다.
              대신 **지금 도량에 몇이 들어와 있는지**를 건다 — 떠 있는 단추
              어깨에 붙은 수보다 여기가 제자리다. 혼자가 아니라는 말이
              「같이 갈 사람」을 찾는 방의 첫 줄에 있어야 한다. */}
-      <div className="rise flex items-center gap-2">
-        <span aria-hidden className="w-0 shrink-0 sm:w-[86px]" />
-        <p className="min-w-0 flex-1 truncate text-center text-[13px] tracking-[0.28em] text-gold-soft sm:tracking-[0.5em]">
-          巡禮 · 손잡고 절로
-        </p>
-        {/* 오른쪽 위 — 손안에서도 보인다. 제목 아래 가운데에 한 줄로 깔았더니
-            제목과 큰 글 사이를 가로막았다. 모서리에 작게 붙는 편이 맞다. */}
-        <span
-          title="지금 도량에 들어와 있는 사람"
-          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-ink-3 px-2.5 py-1 text-[11px] text-hanji-faint sm:w-[86px] sm:justify-center"
-        >
-          {online !== null && online > 0 ? (
-            <>
-              <span aria-hidden className="text-gold-soft">◍</span>
-              <span className="tabular-nums text-gold-soft">{online}</span>명
-            </>
-          ) : (
-            <span aria-hidden className="opacity-0">·</span>
-          )}
-        </span>
-      </div>
+      <h1 className="pro-title">
+        <Link href="/settings" aria-label="뒤로">‹</Link>손잡고 절로
+        {online !== null && online > 0 && (
+          <span className="pro-title-em" title="지금 도량에 들어와 있는 사람">{online}명</span>
+        )}
+      </h1>
       <p className="question-glow rise rise-d1 mt-7 text-center font-serif text-[26px] font-light leading-[1.7] text-hanji">
         가까운 절에,
         <br />
-        <span className="text-gold-grad">한번 직접 가 보세요.</span>
+        한번 직접 가 보세요.
       </p>
 
       {/* ── 인연 — 화면을 열자마자 바로 보이는 들목 ── */}

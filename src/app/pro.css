@@ -176,3 +176,5 @@ nav.hip-mala button span { font-size: 11.5px !important; letter-spacing: -0.01em
 /* 고른 알약은 앱 어디서나 먹으로 채운다 — hip.css 의 분홍 칠(.hip-chips)·목탁 갈래의 분홍 그림자까지 덮는다 */
 .hip-chips button[data-on="1"],
 .hip-chips button[aria-pressed="true"] { background: #1c1a17 !important; border-color: transparent !important; color: #fff !important; text-shadow: none !important; }
+/* 산신각 — saju.css 의 「.saju h1」(큰 붓글씨 제목)이 ‹ 제목을 덮지 않게 */
+.saju h1.pro-title { margin: 0 0 6px -10px; font: 600 17px/1.3 var(--font-sans); letter-spacing: -0.01em; }

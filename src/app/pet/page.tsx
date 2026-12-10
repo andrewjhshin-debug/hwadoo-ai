@@ -18,6 +18,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import HipRoom from "@/components/HipRoom";
 import s from "./pet.module.css";
 import { strikeBell } from "@/lib/sound";
@@ -300,6 +301,7 @@ export default function PetPage() {
   return (
     <HipRoom here="/pet" lanes={false} rail="/settings">
       <div className={s.page}>
+        <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>배웅</h1>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { pickPhoto(e.target.files?.[0], PHOTO, setPhoto); e.target.value = ""; }} />
         <input ref={momentRef} type="file" accept="image/*" hidden onChange={(e) => { pickPhoto(e.target.files?.[0], MOMENT, setMoment); e.target.value = ""; }} />
 
