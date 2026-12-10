@@ -60,7 +60,6 @@ import { visitDayKey } from "@/components/VisitLedger";
 
 /** 목록에 있는 절 이름 — 고른 것인지 직접 적은 것인지 가르는 데 쓴다 */
 const TEMPLE_NAMES: string[] = TEMPLES.map((t) => t.name);
-import Dudu from "@/components/Dudu";
 import { grantCharm } from "@/lib/charm";
 import { addMerit } from "@/lib/merit";
 import { LotusMark, Yeonkkot } from "@/components/icons";
@@ -1681,7 +1680,6 @@ export default function GatheringBoard({
           </li>
         ) : sorted.length === 0 ? (
           <li className="flex flex-col items-center gap-3 px-4 py-12">
-            <Dudu stage={0} mood="tilt" uid="empty" className="h-[112px] w-[112px] opacity-90" />
             {/* 「첫 글을 올리면…」은 뗐다 — 위 머리줄의 「글 쓰기」 단추가
                 이미 그 말이다 */}
             <p className="break-keep text-center text-[13.5px] leading-7 text-hanji-dim">

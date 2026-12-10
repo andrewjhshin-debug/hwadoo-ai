@@ -12,7 +12,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import Dudu from "@/components/Dudu";
 import { FACE_BY_ID, loadMe, ME_EVENT, NAME_MAX, setName } from "@/lib/me";
 import { nextRealm, realmOf, realmProgress } from "@/lib/realm";
 import {
@@ -119,7 +118,7 @@ export default function DailyPractice() {
               className="h-[92px] w-[92px] shrink-0 rounded-full"
             />
           ) : (
-            <Dudu stage={stage} uid="doryang" className="h-[92px] w-[92px] shrink-0" />
+            <span aria-hidden className="h-[92px] w-[92px] shrink-0 rounded-full border border-[#e4ddd2] bg-white" />
           )}
           <div className="min-w-0 flex-1">
             {/* 법명 — 눌러 고친다 */}

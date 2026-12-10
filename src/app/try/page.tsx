@@ -562,7 +562,7 @@ export default function TryPage() {
                       aria-pressed={days === d}
                       className={`rounded-full border px-4 py-1.5 text-[11.5px] tracking-[0.12em] transition-colors ${
                         days === d
-                          ? "border-gold/60 bg-gold/10 text-gold"
+                          ? "border-transparent bg-[#1c1a17] text-white"
                           : "border-ink-3 text-hanji-dim hover:text-hanji"
                       }`}
                     >
@@ -578,8 +578,8 @@ export default function TryPage() {
                   onClick={() => setNotesOpen((v) => !v)}
                   className={`mt-9 flex items-center gap-2.5 rounded-full border px-7 py-3 text-[13px] tracking-[0.18em] transition-colors ${
                     notesOpen
-                      ? "border-gold/60 bg-gold/10 text-gold"
-                      : "border-gold/40 text-hanji hover:bg-gold/10"
+                      ? "border-transparent bg-[#1c1a17] text-white"
+                      : "border-[#e4ddd2] text-[#1c1a17]"
                   }`}
                 >
                   <Banga className="h-[17px] w-[17px] text-gold-soft" />

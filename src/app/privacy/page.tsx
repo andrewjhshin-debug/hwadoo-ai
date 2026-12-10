@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { CONTACT_EMAIL, SITE_NAME } from "@/lib/config";
 
@@ -10,10 +11,8 @@ export const metadata: Metadata = {
 // 계좌이체 주문)를 그대로 적는다. 기능이 바뀌면 반드시 이 문서를 함께 갱신할 것.
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto w-full max-w-xl flex-1 px-6 py-14">
-      <h1 className="rise text-center text-xs tracking-[0.5em] text-gold-soft">
-        개인정보처리방침
-      </h1>
+    <div className="pro-page flex-1">
+      <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>개인정보처리방침</h1>
 
       <div className="rise rise-d1 mt-12 space-y-8 text-sm font-light leading-8 text-hanji-dim">
         <p className="text-hanji">

@@ -14,7 +14,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import Dudu from "@/components/Dudu";
 import { addMerit, loadMerit, MERIT_VALUE, stageOf } from "@/lib/merit";
 import { grantCharm } from "@/lib/charm";
 import { buzz, clickBead, strikeMoktak } from "@/lib/sound";
@@ -223,7 +222,6 @@ function Board({
     const merit = loadMerit().total;
     return (
       <div className="flex w-full flex-1 flex-col items-center pt-10">
-        <Dudu stage={stageOf(merit)} mood="joy" uid="sutra" className="h-[120px] w-[120px]" />
         <p className="mt-4 font-serif text-[22px] leading-none text-hanji">
           {sutra.name}
         </p>

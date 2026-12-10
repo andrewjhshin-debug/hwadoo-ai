@@ -1,3 +1,4 @@
+import Link from "next/link";
 // 청소년보호정책 — 만 19세 이상 서비스라면 반드시 두어야 하는 자리.
 //
 // 없었다. 사진과 1:1 쪽지와 오프라인 동행이 오가는 서비스인데 청소년보호
@@ -63,10 +64,8 @@ const 항목: { h: string; p: string[] }[] = [
 
 export default function YouthPage() {
   return (
-    <div className="mx-auto w-full max-w-2xl flex-1 px-6 py-10 md:py-14">
-      <h1 className="font-serif text-[22px] font-light text-hanji">
-        청소년보호정책
-      </h1>
+    <div className="pro-page flex-1">
+      <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>청소년보호정책</h1>
       <p className="mt-3 break-keep text-[13px] leading-7 text-hanji-dim">
         화두는 만 19세 이상만 이용할 수 있습니다. 청소년이 유해한 정보에
         노출되지 않도록 아래와 같이 조치하고 있습니다.

@@ -867,7 +867,7 @@ function ColorMode({ color, onPick }: { color: string; onPick: (c: string) => vo
           aria-label="원위치(더블탭)"
           title="원위치 — 더블탭으로도 됩니다"
           className={`${TOOL_ICON} ${PRESS} ${
-            zoomed ? "border-gold/60 text-gold" : "border-ink-3 text-hanji-faint"
+            zoomed ? "border-transparent bg-[#1c1a17] text-white" : "border-ink-3 text-hanji-faint"
           }`}
         >
           <Icon d={I_RESET} className="h-3.5 w-3.5" />
@@ -948,7 +948,7 @@ function ColorMode({ color, onPick }: { color: string; onPick: (c: string) => vo
             aria-label="원위치(더블탭)"
             title="원위치 — 더블탭으로도 됩니다"
             className={`${SIDE} ${PRESS} ${
-              zoomed ? "border-gold/60 text-gold" : "border-ink-3 text-hanji-faint hover:text-hanji"
+              zoomed ? "border-transparent bg-[#1c1a17] text-white" : "border-ink-3 text-hanji-faint hover:text-hanji"
             }`}
           >
             <Icon d={I_RESET} />
@@ -1036,7 +1036,7 @@ function ColorMode({ color, onPick }: { color: string; onPick: (c: string) => vo
               }}
               className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] tracking-widest transition-colors ${PRESS} ${
                 tplIdx === i
-                  ? "border-gold/50 bg-gold/10 text-gold"
+                  ? "border-transparent bg-[#1c1a17] text-white"
                   : "border-ink-3 text-hanji-dim hover:text-hanji"
               }`}
             >
@@ -1515,7 +1515,7 @@ function DrawMode({ color, onPick }: { color: string; onPick: (c: string) => voi
           title="손으로 옮기기"
           aria-pressed={panMode}
           className={`${TOOL_ICON} ${PRESS} m-tool sm:hidden ${
-            panMode ? "border-gold/60 text-gold" : "border-ink-3 text-hanji-faint"
+            panMode ? "border-transparent bg-[#1c1a17] text-white" : "border-ink-3 text-hanji-faint"
           }`}
         >
           <Icon d={I_MOVE} className="h-3.5 w-3.5" />
@@ -1605,7 +1605,7 @@ function DrawMode({ color, onPick }: { color: string; onPick: (c: string) => voi
             title="손으로 옮기기"
             aria-pressed={panMode}
             className={`${SIDE} ${PRESS} ${
-              panMode ? "border-gold/60 text-gold" : "border-ink-3 text-hanji-faint hover:text-hanji"
+              panMode ? "border-transparent bg-[#1c1a17] text-white" : "border-ink-3 text-hanji-faint hover:text-hanji"
             }`}
           >
             <Icon d={I_MOVE} />
@@ -1634,7 +1634,7 @@ function DrawMode({ color, onPick }: { color: string; onPick: (c: string) => voi
             aria-label={`${n} 갈래`}
             className={`m-chip rounded-full border px-2.5 py-1 text-[11px] tabular-nums transition-colors ${PRESS} ${
               segments === n
-                ? "border-gold/50 bg-gold/10 text-gold"
+                ? "border-transparent bg-[#1c1a17] text-white"
                 : "border-ink-3 text-hanji-dim hover:text-hanji"
             }`}
           >
@@ -1646,7 +1646,7 @@ function DrawMode({ color, onPick }: { color: string; onPick: (c: string) => voi
           aria-pressed={mirror}
           className={`m-chip rounded-full border px-2.5 py-1 text-[11px] transition-colors ${PRESS} ${
             mirror
-              ? "border-gold/50 bg-gold/10 text-gold"
+              ? "border-transparent bg-[#1c1a17] text-white"
               : "border-ink-3 text-hanji-dim hover:text-hanji"
           }`}
         >

@@ -330,7 +330,7 @@ export default function BaePage() {
               {/* 검수(2026-11-24): 회향은 법당(/candle)에서만 돌린다 — 설정엔 돌릴 자리가 없다(settings 405줄) */}
               <Link
                 href="/candle"
-                className="rounded-[10px] border border-gold/50 px-4 py-2 text-[12px] tracking-[0.15em] text-gold transition-colors hover:bg-gold/10"
+                className="rounded-[10px] bg-[#1c1a17] px-4 py-2.5 text-[13px] font-semibold text-white"
               >
                 회향하러 가기
               </Link>

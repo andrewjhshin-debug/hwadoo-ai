@@ -214,7 +214,7 @@ export default function SambaePage() {
           <div className="mt-4 flex justify-center gap-2">
             <button
               onClick={again}
-              className="rounded-full border border-gold/50 px-5 py-2 text-[12px] tracking-[0.15em] text-gold transition-colors hover:bg-gold/15"
+              className="rounded-full bg-[#1c1a17] px-5 py-2.5 text-[13px] font-semibold text-white"
             >
               한 번 더
             </button>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { CONTACT_EMAIL, SITE_NAME } from "@/lib/config";
 
@@ -9,10 +10,8 @@ export const metadata: Metadata = {
 // 이용약관 — 서비스의 성격과 한계를 정직하게 밝힌다.
 export default function TermsPage() {
   return (
-    <div className="mx-auto w-full max-w-xl flex-1 px-6 py-14">
-      <h1 className="rise text-center text-xs tracking-[0.5em] text-gold-soft">
-        이용약관
-      </h1>
+    <div className="pro-page flex-1">
+      <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>이용약관</h1>
 
       <div className="rise rise-d1 mt-12 space-y-8 text-sm font-light leading-8 text-hanji-dim">
         <section>

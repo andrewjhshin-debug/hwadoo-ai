@@ -24,7 +24,6 @@ import ShareButton from "@/components/ShareButton";
 import { MOKTAK_SVG } from "./moktakSvg";
 import HipMoktak from "./HipMoktak";
 import { KEYCAP_SKINS } from "@/lib/keycap-skins";
-import Dudu from "@/components/Dudu";
 import StoneMalaBead, { STONE_MALA_SYMBOLS, ZODIAC_MALA_SYMBOLS } from "@/components/StoneMalaBead";
 import { JADE_DRAGON, NEW_MALA_SKINS, isNewMala, malaBeadImage, malaBeadScale, malaCharmImage, malaGoldFilter } from '@/lib/practice-collection';
 import JadeDragonTurntable, { dragonKeyFactor, dragonTuck, dragonSpanPerHeight, fitJadeDragon, JadeDragonLinks } from "./JadeDragonTurntable";
@@ -1793,7 +1792,7 @@ const JADE_TONE = " hue-rotate(-8deg) saturate(0.96) brightness(1.04)";
                 }}
                 className={`flex-1 whitespace-nowrap rounded-full border px-1.5 py-2 text-[11px] transition-colors md:px-2 md:py-1.5 md:text-[11.5px] ${
                   geunId === g.id
-                    ? "border-gold/60 bg-gold/15 text-gold"
+                    ? "border-transparent bg-[#1c1a17] text-white"
                     : "border-ink-3 text-hanji-faint hover:text-hanji-dim"
                 }`}
               >
@@ -1815,7 +1814,7 @@ const JADE_TONE = " hue-rotate(-8deg) saturate(0.96) brightness(1.04)";
                 title={v.say}
                 className={`flex-1 whitespace-nowrap rounded-full border px-1.5 py-2 text-[11px] transition-colors md:px-2 md:py-1.5 md:text-[11.5px] ${
                   sfx === v.id
-                    ? "border-gold/60 bg-gold/15 text-gold"
+                    ? "border-transparent bg-[#1c1a17] text-white"
                     : "border-ink-3 text-hanji-faint hover:text-hanji-dim"
                 }`}
               >
@@ -2098,7 +2097,7 @@ const JADE_TONE = " hue-rotate(-8deg) saturate(0.96) brightness(1.04)";
                 aria-pressed={tone === b.id}
                 className={`rounded-full border px-3.5 py-1.5 text-[11.5px] transition-colors ${
                   tone === b.id
-                    ? "border-gold/60 bg-gold/12 text-gold"
+                    ? "border-transparent bg-[#1c1a17] text-white"
                     : "border-ink-3 text-hanji-faint hover:text-hanji-dim"
                 }`}
               >
@@ -2233,7 +2232,6 @@ const JADE_TONE = " hue-rotate(-8deg) saturate(0.96) brightness(1.04)";
           role="status"
           className="rise mt-4 flex items-center gap-3 rounded-[14px] border border-gold/40 bg-gold/10 px-4 py-3"
         >
-          <Dudu stage={stageOf(merit)} mood="joy" uid="round" className="h-14 w-14 shrink-0" />
           <p className="break-keep text-[13px] leading-6 text-hanji">
             백팔 한 바퀴를 돌았어요 — <span className="text-gold">{round}바퀴째</span>
             <br />

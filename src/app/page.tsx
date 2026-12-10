@@ -733,7 +733,7 @@ export default function Home() {
             <div className="flex items-center justify-end gap-4">
               <Link
                 href="/breath"
-                className="shrink-0 rounded-full border border-gold/40 px-4 py-2 text-[11.5px] tracking-[0.15em] text-gold-soft transition-colors hover:bg-gold/10 hover:text-gold"
+                className="shrink-0 rounded-full border border-[#e4ddd2] bg-white px-4 py-2 text-[13px] font-medium text-[#1c1a17]"
               >
                 호흡 명상 →
               </Link>
@@ -989,7 +989,7 @@ export default function Home() {
               setSeenOnce(true);
               setFocusMode(true);
             }}
-            className="tap rounded-full border border-gold/40 px-6 py-2.5 text-[11px] tracking-[0.25em] text-gold-soft transition-colors hover:bg-gold/10 hover:text-gold"
+            className="tap rounded-full border border-[#e4ddd2] bg-white px-6 py-2.5 text-[13px] font-medium text-[#1c1a17]"
           >
             화두만 보기
           </button>
@@ -1113,8 +1113,8 @@ export default function Home() {
           aria-expanded={notesOpen}
           className={`tap mt-8 flex h-[54px] w-full max-w-[20rem] items-center justify-center gap-2.5 rounded-full border px-3 text-[12.5px] tracking-[0.1em] transition-colors ${
             notesOpen
-              ? "border-gold/60 bg-gold/10 text-gold"
-              : "border-gold/40 text-hanji hover:bg-gold/10"
+              ? "border-transparent bg-[#1c1a17] text-white"
+              : "border-[#e4ddd2] text-[#1c1a17]"
           }`}
         >
           <Banga className="h-[17px] w-[17px] shrink-0 text-gold-soft" />
