@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Dudu from "@/components/Dudu";
 
 export const metadata: Metadata = {
   title: "간화선이란? — 화두",
@@ -72,28 +71,19 @@ const SITTING = [
 
 export default function GanhwaseonPage() {
   return (
-    <div className="mx-auto w-full max-w-xl flex-1 px-6 py-12">
-      {/* 머리글은 한자 라벨 한 겹으로 끝낸다. 큰 카피가 곧 부제 노릇을 한다. */}
-      <h1 className="rise text-center text-xs tracking-[0.5em] text-gold-soft">
-        看話禪 · 간화선
-      </h1>
+    <div className="pro-page flex-1">
+      <h1 className="pro-title"><Link href="/" aria-label="뒤로">‹</Link>간화선</h1>
 
-      {/* 첫 화면 — 나무 하나와 한 문장. 여기서는 더 읽히려 하지 않는다. */}
-      <div className="rise rise-d1 mt-10 flex flex-col items-center">
-        <Dudu stage={0} uid="gh" className="h-[112px] w-[112px]" />
-        <p className="question-glow mt-5 break-keep text-center font-serif text-[26px] font-light leading-[1.55] text-hanji">
-          질문 하나를 품고 사는 것.
-          <br />
-          그게 전부입니다.
-        </p>
-      </div>
+      <p className="question-glow mt-8 break-keep text-center font-serif text-[24px] font-light leading-[1.55] text-hanji">
+        질문 하나를 품고 사는 것.
+        <br />
+        그게 전부입니다.
+      </p>
 
       {/* 명상과의 차이는 이 페이지에서 제일 먼저 풀려야 할 오해다.
           '비우는 / 채우는'은 아래 카드가 34px 글자로 말한다 —
           같은 말을 받아쓰던 본문 두 문장은 지웠다. 그림으로 본 것은 또 적지 않는다. */}
-      <h2 className="rise rise-d2 mt-12 text-[11px] tracking-[0.3em] text-hanji-faint">
-        명상과 무엇이 다른가
-      </h2>
+      <h2 className="pro-sec mt-10">명상과 무엇이 다른가</h2>
       <div className="rise rise-d2 mt-3 grid grid-cols-2 overflow-hidden rounded-[14px] border border-ink-3 bg-ink-2/50">
         <div className="border-r border-ink-3 px-4 py-7 text-center">
           <p className="text-[11px] tracking-[0.25em] text-hanji-faint">명상</p>
@@ -103,7 +93,7 @@ export default function GanhwaseonPage() {
         </div>
         <div className="px-4 py-7 text-center">
           <p className="text-[11px] tracking-[0.25em] text-gold-soft">간화선</p>
-          <p className="mt-2.5 font-serif text-[34px] font-light leading-none text-gold">
+          <p className="mt-2.5 font-serif text-[34px] font-light leading-none" style={{ color: "var(--pro-gold)" }}>
             채움
           </p>
         </div>
@@ -152,9 +142,7 @@ export default function GanhwaseonPage() {
       {/* 여섯 걸음 — 카드 여섯 장은 테두리가 여섯 겹이라 시끄러웠다.
           금색 한자 뱃지와 세로 실선 하나로 꿰어 '순서'가 보이게 했다.
           「여섯 걸음」 라벨도 지웠다 — 一二三四五六 뱃지가 몇 걸음인지 스스로 센다. */}
-      <h2 className="rise rise-d3 mt-12 text-[11px] tracking-[0.3em] text-hanji-faint">
-        하는 법
-      </h2>
+      <h2 className="pro-sec mt-10">하는 법</h2>
 
       <ol className="rise rise-d3 mt-5">
         {STEPS.map((s, i) => (
@@ -209,14 +197,9 @@ export default function GanhwaseonPage() {
         </div>
       </details>
 
-      <p className="rise rise-d4 mt-10 text-center">
-        <Link
-          href="/"
-          className="btn-obang inline-block px-9 py-3.5 text-[13px] tracking-[0.3em] text-hanji transition-opacity hover:opacity-90"
-        >
-          화두 받으러 가기
-        </Link>
-      </p>
+      <Link href="/" className="pro-btn mt-10">
+        화두 받으러 가기
+      </Link>
     </div>
   );
 }

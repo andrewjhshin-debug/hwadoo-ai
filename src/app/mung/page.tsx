@@ -182,21 +182,15 @@ export default function MungPage() {
                   : "잘 앉으셨습니다."}
             </p>
             {last.gained > 0 && (
-              <p className="rise rise-d2 mt-4 inline-block rounded-full border border-gold/45 px-3.5 py-1.5 text-[11.5px] text-gold">
+              <p className="rise rise-d2 mt-4 text-[13px] font-semibold" style={{ color: "var(--pro-gold)" }}>
                 공덕 +{last.gained.toLocaleString("ko-KR")}
               </p>
             )}
             <div className="rise rise-d2 mt-8 flex w-full max-w-[280px] flex-col gap-2.5">
-              <button
-                onClick={begin}
-                className="rounded-full border border-gold/55 bg-gold/[0.07] px-6 py-3.5 text-[13.5px] tracking-[0.18em] text-gold-soft transition-colors hover:bg-gold/15"
-              >
+              <button onClick={begin} className="pro-btn">
                 한 번 더
               </button>
-              <Link
-                href="/moktak"
-                className="rounded-full border border-ink-3 px-6 py-2.5 text-[11.5px] tracking-[0.25em] text-hanji-faint transition-colors hover:text-hanji"
-              >
+              <Link href="/moktak" className="pro-btn" data-look="quiet">
                 돌아가기
               </Link>
             </div>
@@ -210,7 +204,7 @@ export default function MungPage() {
                   role="radio"
                   aria-checked={amb === a.id}
                   onClick={() => pickAmb(a.id)}
-                  className={`rounded-full border px-3.5 py-1.5 text-[12px] transition-colors ${amb === a.id ? "border-gold/70 text-gold" : "border-ink-3 text-hanji-faint hover:text-hanji-dim"}`}
+                  className={`rounded-full border px-3.5 py-1.5 text-[13px] transition-colors ${amb === a.id ? "border-transparent bg-[#1c1a17] text-white" : "border-[#e4ddd2] text-[#5f574d]"}`}
                 >
                   {a.label}
                 </button>
@@ -218,7 +212,7 @@ export default function MungPage() {
             </div>
             <button
               onClick={begin}
-              className="rise rise-d2 mt-5 w-full max-w-[280px] rounded-full border border-gold/55 bg-gold/[0.07] px-6 py-4 text-[14px] tracking-[0.18em] text-gold-soft transition-colors hover:border-gold/75 hover:bg-gold/15 hover:text-gold"
+              className="pro-btn rise rise-d2 mt-5 max-w-[280px]"
             >
               시작
             </button>
@@ -227,7 +221,7 @@ export default function MungPage() {
               <div className="rise rise-d3 mt-10 w-full max-w-[280px] border-t border-ink-3 pt-4">
                 <dl className="flex items-baseline justify-between text-[12px]">
                   <dt className="text-hanji-faint">가장 오래</dt>
-                  <dd className="font-serif text-gold-soft">
+                  <dd className="font-serif" style={{ color: "var(--pro-gold)" }}>
                     {sayDuration(book.best)}
                   </dd>
                 </dl>
