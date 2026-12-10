@@ -260,7 +260,7 @@ export default function ThoughtRoom({
         {question && (
           <div className="tr-say flex justify-start">
             <div className="max-w-[85%]">
-              <p className="mb-1.5 text-left text-[10px] tracking-[0.3em] text-gold-soft">
+              <p className="mb-1.5 text-left text-[10px] tracking-[0.06em] text-gold-soft">
                 話頭
               </p>
               <div className="rounded-[16px] rounded-tl-[4px] border border-gold/35 bg-gold/[0.08] px-4 py-3.5">
@@ -388,7 +388,7 @@ export default function ThoughtRoom({
         {zen && (
           <div className="tr-say flex justify-start">
             <div className="max-w-[85%]">
-              <p className="mb-1.5 text-left text-[10px] tracking-[0.3em] text-gold-soft">善知識</p>
+              <p className="mb-1.5 text-left text-[10px] tracking-[0.06em] text-gold-soft">善知識</p>
               <div className="rounded-[16px] rounded-tl-[4px] border border-gold/35 bg-gold/[0.06] px-4 py-3">
                 <p className="break-keep font-serif text-[14.5px] leading-7 text-hanji">{zen.say}</p>
               </div>
@@ -438,7 +438,7 @@ export default function ThoughtRoom({
               onClick={askZen}
               disabled={zenBusy || !(draft.trim() || list.length)}
               aria-label="선지식에게 묻기"
-              className="mb-0.5 shrink-0 rounded-full border border-gold/35 px-3 py-1.5 text-[11.5px] tracking-wide text-gold-soft transition-colors hover:bg-gold/10 disabled:opacity-40"
+              className="mb-0.5 shrink-0 rounded-full border border-[#e4ddd2] bg-white px-3 py-1.5 text-[12.5px] font-medium text-[#1c1a17] disabled:opacity-40"
             >
               {zenBusy ? "…" : "묻기"}
             </button>
@@ -447,7 +447,7 @@ export default function ThoughtRoom({
             onClick={send}
             disabled={!draft.trim()}
             aria-label="적다"
-            className="mb-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/45 text-gold transition-all hover:bg-gold/15 disabled:border-ink-3 disabled:text-hanji-faint"
+            className="mb-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-transparent bg-[#1c1a17] text-white transition-all disabled:bg-transparent disabled:border-ink-3 disabled:text-hanji-faint"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4">
               <path d="M12 19V5M5 12l7-7 7 7" strokeLinecap="round" strokeLinejoin="round" />

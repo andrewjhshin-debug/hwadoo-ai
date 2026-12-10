@@ -8,7 +8,7 @@ export default function NotFound() {
       <div className="rise opacity-70">
         <Enso size={110} />
       </div>
-      <p className="rise rise-d1 mt-8 text-xs tracking-[0.5em] text-gold-soft">
+      <p className="rise rise-d1 mt-8 text-xs tracking-[0.06em] text-gold-soft">
         404 · 길이 끊긴 곳
       </p>
       <p className="rise rise-d1 mt-6 font-serif text-lg font-light leading-9 text-hanji">

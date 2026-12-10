@@ -138,7 +138,7 @@ export default function DailyPractice() {
                 />
                 <button
                   onClick={saveName}
-                  className="shrink-0 rounded-full border border-gold/50 px-3 py-1.5 text-[11.5px] text-gold transition-colors hover:bg-gold/15"
+                  className="shrink-0 rounded-full bg-[#1c1a17] font-semibold text-white px-3 py-1.5 text-[12.5px]"
                 >
                   확인
                 </button>
@@ -203,7 +203,7 @@ export default function DailyPractice() {
               className={`grid h-12 w-12 place-items-center rounded-full font-serif text-[22px] leading-none transition-colors ${
                 realm.id === "cheonsang"
                   ? "bg-gold text-ink"
-                  : "border border-gold/35 text-gold-soft hover:border-gold/70"
+                  : "border border-[#e4ddd2] text-[#5f574d]"
               }`}
             >
               {rank.hanja}
@@ -332,7 +332,7 @@ export default function DailyPractice() {
               // 글을 뺀 자리의 단추 mt-2.5 도 같이 뗐다(위쪽 빈 틈 방지).
               <button
                 onClick={claim}
-                className="rounded-full border border-gold/60 px-5 py-2 text-[12px] tracking-[0.15em] text-gold transition-colors hover:bg-gold/15"
+                className="rounded-full bg-[#1c1a17] font-semibold text-white px-5 py-2.5 text-[13px]"
               >
                 오늘의 공덕 채우기
               </button>

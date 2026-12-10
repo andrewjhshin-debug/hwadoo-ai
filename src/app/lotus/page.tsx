@@ -305,15 +305,9 @@ function LotusInner() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-xl flex-1 px-6 py-12">
-      {/* ── 머리 — 한자 뱃지 하나와 이름 한 줄. 설명은 아래 안내로 내렸다 ── */}
+    <div className="pro-page flex-1">
+      <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>연꽃 지갑</h1>
       <header className="rise flex flex-col items-center">
-        <span className="flex h-11 w-11 items-center justify-center rounded-full border border-gold/40 bg-gold/10 font-serif text-[17px] text-gold">
-          蓮
-        </span>
-        <h1 className="mt-4 text-xs tracking-[0.5em] text-gold-soft">
-          연꽃
-        </h1>
         {/* 사러 온 자리에서 제일 먼저 궁금한 것은 「지금 내가 몇 송이인가」다.
             아래 지갑 칸까지 내려가야 보이던 것을 머리에 올렸다. */}
         <MyLotus />
@@ -495,7 +489,7 @@ function LotusInner() {
       ) : step === "pay" ? (
         /* ── 입금 안내 — 계좌이체로 직접 받는다 ── */
         <section className="rise mt-8 rounded-[14px] border border-gold/40 bg-gold/5 px-5 py-7 text-center">
-          <p className="text-[11px] tracking-[0.3em] text-gold-soft">
+          <p className="text-[11px] tracking-[0.06em] text-gold-soft">
             입금 안내
           </p>
           {/* 보낼 금액이 이 화면의 주인공이라 숫자를 가장 크게 세운다 */}
@@ -595,7 +589,7 @@ function LotusInner() {
           </p>
           <Link
             href="/gathering"
-            className="mt-7 inline-block rounded-full border border-gold/40 px-6 py-2.5 text-[12px] tracking-[0.2em] text-gold-soft transition-colors hover:bg-gold/10"
+            className="mt-7 inline-block rounded-full bg-[#1c1a17] font-semibold text-white px-6 py-3 text-[13px]"
           >
             인연 게시판으로
           </Link>

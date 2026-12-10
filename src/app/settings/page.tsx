@@ -953,7 +953,7 @@ export default function SettingsPage() {
             ? `화두 ${yearReport.year}년 — 받은 화두 ${yearReport.returned} · 호흡 명상 ${yearReport.meditations} · 함께한 날 ${yearReport.days}일`
             : "화두 내 도량"}
         />
-        <h1 className="min-w-0 flex-1 truncate text-center text-xs tracking-[0.5em] text-gold-soft">
+        <h1 className="min-w-0 flex-1 truncate text-center text-[15px] font-semibold text-[#17140f]">
           道場 · 내 도량
         </h1>
         <LotusCount className="shrink-0" />
@@ -1213,7 +1213,7 @@ export default function SettingsPage() {
                     here
                       ? "border-gold bg-gold text-ink"
                       : got
-                        ? "border-gold/50 bg-gold/5 text-gold"
+                        ? "border-transparent bg-[#1c1a17] text-white"
                         : "border-dashed border-ink-3 text-hanji-faint"
                   }`}
                 >
@@ -1529,7 +1529,7 @@ export default function SettingsPage() {
               <button
                 onClick={handleInstall}
                 disabled={installBusy}
-                className="shrink-0 rounded-[10px] border border-gold/50 px-4 py-2 text-[12px] tracking-[0.15em] text-gold transition-colors hover:bg-gold/10 disabled:opacity-50"
+                className="shrink-0 rounded-[10px] bg-[#1c1a17] font-semibold text-white px-4 py-2 text-[13px] disabled:opacity-50"
               >
                 {installBusy ? "여는 중…" : "담기"}
               </button>

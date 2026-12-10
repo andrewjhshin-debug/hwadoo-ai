@@ -164,7 +164,7 @@ export default function Board({
       {/* 머리말 — 얇게 */}
       <div className="flex items-end justify-between border-b border-gold/30 pb-3">
         <div>
-          <h1 className="text-sm tracking-[0.35em] text-gold-soft">
+          <h1 className="text-sm tracking-[0.06em] text-gold-soft">
             {texts.heading}
           </h1>
           <p className="mt-1 hidden text-[11px] text-hanji-faint sm:block">

@@ -577,7 +577,7 @@ export default function Home() {
                 onClick={() => update((base) => ({ ...base, audience: o.key }))}
                 className={`tap rounded-full px-5 py-2.5 tracking-[0.1em] transition-colors ${
                   active
-                    ? "border border-gold/55 bg-gold/15 font-medium text-gold"
+                    ? "border border-transparent bg-[#1c1a17] font-semibold text-white"
                     : "border border-transparent bg-transparent text-hanji-faint"
                 }`}
               >
@@ -610,7 +610,7 @@ export default function Home() {
               「SjGtg」 넉 자만 남은 화면은 아무 말도 하지 않는다.
               그래서 화두를 위에, 가로줄 하나 긋고, 그 아래 내 답. */}
           {hwadu?.hanja && (
-            <span className="rounded-full border border-gold/25 px-4 py-1 font-serif text-[10px] tracking-[0.42em] text-gold-soft [text-indent:0.42em]">
+            <span className="rounded-full border border-gold/25 px-4 py-1 font-serif text-[10px] tracking-[0.06em] text-gold-soft [text-indent:0.42em]">
               {hwadu.hanja}
             </span>
           )}
@@ -619,7 +619,7 @@ export default function Home() {
           </p>
 
           {/* 물음과 답을 가르는 금 — 붓을 내려놓은 자리 */}
-          <span className="mt-8 flex items-center gap-3 text-[10px] tracking-[0.34em] text-gold-soft">
+          <span className="mt-8 flex items-center gap-3 text-[10px] tracking-[0.06em] text-gold-soft">
             <i className="h-px w-10 bg-gradient-to-r from-transparent to-gold/45" />
             回向 · 나의 답
             <i className="h-px w-10 bg-gradient-to-l from-transparent to-gold/45" />
@@ -958,7 +958,7 @@ export default function Home() {
       >
         {/* 한자 — 금테 알약 하나. 제목·부제로 겹을 늘리지 않는다 */}
         {hwadu?.hanja && (
-          <span className="rounded-full border border-gold/25 px-4 py-1 font-serif text-[10px] tracking-[0.42em] text-gold-soft [text-indent:0.42em]">
+          <span className="rounded-full border border-gold/25 px-4 py-1 font-serif text-[10px] tracking-[0.06em] text-gold-soft [text-indent:0.42em]">
             {hwadu.hanja}
           </span>
         )}
@@ -1097,7 +1097,7 @@ export default function Home() {
         )}
         {!unlocked && (
           <div className="mt-2.5 hidden w-full max-w-md rounded-[16px] border border-ink-3 bg-ink-2/40 px-6 py-5 text-left md:block">
-            <p className="text-[10px] tracking-[0.34em] text-gold-soft">
+            <p className="text-[10px] tracking-[0.06em] text-gold-soft">
               오늘의 참구법 · {dayCount(current)}일째
             </p>
             <p className="mt-2.5 break-keep text-[13px] font-light leading-7 text-hanji-dim">

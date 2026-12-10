@@ -481,7 +481,7 @@ export default function HallSeats() {
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-[320px] rounded-[18px] border border-ink-3 bg-ink-2 px-5 py-5"
           >
-            <p className="text-[11px] tracking-[0.3em] text-gold-soft">{pick.hanja} · 회향</p>
+            <p className="text-[11px] tracking-[0.06em] text-gold-soft">{pick.hanja} · 회향</p>
             <p className="mt-2 break-keep font-serif text-[16px] leading-7 text-hanji">
               {pick.say}
             </p>

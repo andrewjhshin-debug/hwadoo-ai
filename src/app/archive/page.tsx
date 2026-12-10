@@ -210,7 +210,7 @@ export default function ArchivePage() {
                     <div className="flex items-start gap-3">
                       <span
                         aria-hidden="true"
-                        className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold/30 font-serif text-[14px] text-gold"
+                        className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#e4ddd2] bg-white font-serif text-[14px] text-[#a9792a]"
                       >
                         {glyph}
                       </span>
@@ -333,7 +333,7 @@ export default function ArchivePage() {
                     ) : (
                       s.journal && (
                         <div className="mt-5">
-                          <p className="mb-2 text-[10.5px] tracking-[0.3em] text-gold-soft">
+                          <p className="mb-2 text-[10.5px] tracking-[0.06em] text-gold-soft">
                             廻向 · 내가 쓴 답
                           </p>
                           <blockquote className="whitespace-pre-line break-keep border-l-2 border-gold/45 pl-5 text-sm font-light leading-8 text-hanji">

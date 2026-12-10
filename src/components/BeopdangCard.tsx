@@ -107,7 +107,7 @@ export default function BeopdangCard() {
       `}</style>
 
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[11px] tracking-[0.3em] text-gold-soft">燭 · 법당</p>
+        <p className="text-[11px] tracking-[0.06em] text-gold-soft">燭 · 법당</p>
         <span className="text-[11px] text-hanji-faint">
           {hasEcho ? "돌아왔습니다" : "보러 가기 →"}
         </span>

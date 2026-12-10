@@ -231,7 +231,7 @@ export default function TryPage() {
             </span>
           </div>
           <div className="text-left">
-            <p className="text-[10px] tracking-[0.42em] text-gold-soft">體驗</p>
+            <p className="text-[10px] tracking-[0.06em] text-gold-soft">體驗</p>
             <p className="mt-0.5 text-[14px] tracking-[0.12em] text-hanji">
               {STEPS[stepNo - 1]}
             </p>
@@ -310,7 +310,7 @@ export default function TryPage() {
         <section className="rise mt-10 flex w-full max-w-2xl flex-col items-center">
           {/* 화두 — 나의 답 위에. 한자는 금테 뱃지 하나로 */}
           {hwadu.hanja && (
-            <span className="rounded-full border border-gold/35 px-4 py-1 text-[11px] tracking-[0.35em] text-gold-soft [text-indent:0.35em]">
+            <span className="rounded-full border border-gold/35 px-4 py-1 text-[11px] tracking-[0.06em] text-gold-soft [text-indent:0.35em]">
               {hwadu.hanja}
             </span>
           )}
@@ -320,7 +320,7 @@ export default function TryPage() {
 
           {/* 나의 답 — 카드 하나에 하나만 */}
           <div className="mt-10 w-full max-w-xl rounded-[14px] border border-ink-3 bg-ink-2/50 px-6 py-7 text-left">
-            <p className="text-[11px] tracking-[0.4em] text-gold-soft">
+            <p className="text-[11px] tracking-[0.06em] text-gold-soft">
               回向 · 나의 답
             </p>
             <p className="mt-4 whitespace-pre-line break-keep font-serif text-[15px] font-light leading-9 text-hanji">
@@ -422,7 +422,7 @@ export default function TryPage() {
         <section className="rise mt-9 flex w-full max-w-2xl flex-col items-center">
           {/* 한자 뱃지 — 금테 안에 화두의 한자 */}
           {hwadu.hanja && (
-            <span className="rounded-full border border-gold/35 px-4 py-1 text-[11px] tracking-[0.35em] text-gold-soft [text-indent:0.35em]">
+            <span className="rounded-full border border-gold/35 px-4 py-1 text-[11px] tracking-[0.06em] text-gold-soft [text-indent:0.35em]">
               {hwadu.hanja}
             </span>
           )}
@@ -542,7 +542,7 @@ export default function TryPage() {
               {/* 오늘의 참구법 — 사유 단계에서만 */}
               {step === "pondering" && (
                 <div className="mt-9 w-full max-w-md rounded-[14px] border border-ink-3 bg-ink-2/50 px-6 py-5">
-                  <p className="text-[11px] tracking-[0.34em] text-gold-soft">
+                  <p className="text-[11px] tracking-[0.06em] text-gold-soft">
                     오늘의 참구법 · {dayNo}일째
                   </p>
                   <p className="mt-3 break-keep text-[13.5px] font-light leading-7 text-hanji-dim">

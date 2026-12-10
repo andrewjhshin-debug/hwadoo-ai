@@ -410,7 +410,7 @@ export default function BreathPage() {
 
         {/* 머리는 한자 한 줄.
             검수(2026-11-24): 비어 있던 h1 을 걷고 그 여백(mt-2)은 원에 얹었다(mt-4→mt-6) — 원 자리 그대로 */}
-        <p className="rise text-[11px] tracking-[0.5em] text-gold-soft">
+        <p className="rise text-[11px] tracking-[0.06em] text-gold-soft">
           息 · 호흡
         </p>
 

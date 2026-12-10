@@ -334,7 +334,7 @@ function Viewer({
               onClick={bow}
               disabled={!user}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[12px] transition-colors disabled:opacity-45 ${
-                bowed ? "border-gold/55 bg-gold/12 text-gold" : "border-[#e4ddd2] text-[#5f574d]"
+                bowed ? "border-transparent bg-[#1c1a17] text-white" : "border-[#e4ddd2] text-[#5f574d]"
               }`}
             >
               <Hapjang on={bowed} />
@@ -466,7 +466,7 @@ function Composer({
               <p className="text-[13px] text-hanji-dim">시절인연은 로그인한 분만 걸 수 있습니다.</p>
               <button
                 onClick={() => void loginWithGoogle()}
-                className="mt-4 rounded-full border border-gold/45 px-4 py-2 text-[12.5px] text-gold"
+                className="mt-4 rounded-full bg-[#1c1a17] font-semibold text-white px-5 py-2.5 text-[13px]"
               >
                 로그인하고 걸기
               </button>
@@ -585,7 +585,7 @@ function Composer({
                         )
                       }
                       className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
-                        on ? "border-gold/55 bg-gold/12 text-gold" : "border-ink-3 text-hanji-faint hover:text-hanji-dim"
+                        on ? "border-transparent bg-[#1c1a17] text-white" : "border-ink-3 text-hanji-faint hover:text-hanji-dim"
                       }`}
                     >
                       #{t}
@@ -607,7 +607,7 @@ function Composer({
           <button
             onClick={put}
             disabled={!file || !place.trim() || !what.trim() || busy}
-            className="w-full rounded-full border border-gold/45 bg-gold/10 py-3.5 text-[13.5px] text-gold transition-colors disabled:opacity-40 enabled:hover:bg-gold/18"
+            className="w-full rounded-full bg-[#1c1a17] font-semibold text-white py-3.5 text-[14px] disabled:opacity-35"
           >
             {busy ? "거는 중…" : "걸기"}
           </button>

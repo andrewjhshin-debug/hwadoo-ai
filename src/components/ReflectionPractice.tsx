@@ -39,7 +39,7 @@ export default function ReflectionPractice({ onReflect }: { onReflect: (text: st
 
   if (stage === "closed") return null;
   const phase = reflectionPhase(elapsed);
-  const button = "min-h-11 rounded-full border border-gold/35 px-5 py-2 text-[12px] text-gold transition-colors hover:bg-gold/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold";
+  const button = "min-h-11 rounded-full bg-[#1c1a17] px-5 py-2 text-[13px] font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold";
 
   return (
     <section aria-label="글에서 수행으로" className="rounded-2xl border border-gold/20 bg-gold/[0.04] px-4 py-4">

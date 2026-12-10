@@ -125,7 +125,7 @@ export default function InstallBanner() {
               <button
                 onClick={handleInstall}
                 disabled={busy}
-                className="rounded-[10px] border border-gold/50 px-4 py-2 text-[12px] tracking-[0.15em] text-gold transition-colors hover:bg-gold/10 disabled:opacity-50"
+                className="rounded-[10px] bg-[#1c1a17] font-semibold text-white px-4 py-2 text-[13px] disabled:opacity-50"
               >
                 {busy ? "여는 중…" : ready ? "앱 설치" : "설치 방법"}
               </button>
@@ -154,7 +154,7 @@ export default function InstallBanner() {
               )}
             </p>
             {ready && (
-              <button onClick={handleInstall} disabled={busy} className="shrink-0 rounded-[10px] border border-gold/50 px-4 py-2 text-[12px] text-gold">
+              <button onClick={handleInstall} disabled={busy} className="shrink-0 rounded-[10px] bg-[#1c1a17] font-semibold text-white px-4 py-2 text-[13px]">
                 {busy ? "여는 중…" : "앱 설치"}
               </button>
             )}

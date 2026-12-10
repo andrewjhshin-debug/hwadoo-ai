@@ -989,7 +989,7 @@ function ColorMode({ color, onPick }: { color: string; onPick: (c: string) => vo
       {justDone > 0 && (
         <p
           role="status"
-          className="rise mt-2 rounded-full border border-gold/45 bg-gold/10 px-4 py-1.5 text-[12px] tracking-wide text-gold"
+          className="rise mt-2 rounded-full bg-white px-4 py-1.5 text-[13px] font-semibold text-[#a9792a] shadow-[0_0_0_1px_#e4ddd2]"
         >
           공덕 {justDone.toLocaleString("ko-KR")}
         </p>

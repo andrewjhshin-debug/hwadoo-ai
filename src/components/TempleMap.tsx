@@ -265,7 +265,7 @@ export default function TempleMap({ temples, onSelect, onGather }: Props) {
         onClick={locateMe}
         aria-label="내 위치로 가기"
         title="내 위치"
-        className="absolute right-3 top-3 z-[600] flex h-9 w-9 items-center justify-center rounded-full border border-gold/50 bg-ink-2/90 text-gold shadow-[0_4px_14px_rgba(0,0,0,0.35)] backdrop-blur-sm transition-colors hover:border-gold hover:bg-ink-2"
+        className="absolute right-3 top-3 z-[600] flex h-9 w-9 items-center justify-center rounded-full border border-[#e4ddd2] bg-white text-[#1c1a17] shadow-[0_4px_14px_rgba(0,0,0,0.12)]"
       >
         <svg
           viewBox="0 0 24 24"

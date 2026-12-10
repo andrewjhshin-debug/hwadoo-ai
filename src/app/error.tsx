@@ -31,7 +31,7 @@ export default function Error({
       <div className="rise opacity-70">
         <Enso size={110} />
       </div>
-      <p className="rise rise-d1 mt-8 text-xs tracking-[0.5em] text-gold-soft">
+      <p className="rise rise-d1 mt-8 text-xs tracking-[0.06em] text-gold-soft">
         어긋난 자리
       </p>
       <p className="rise rise-d1 mt-6 font-serif text-lg font-light leading-9 text-hanji">

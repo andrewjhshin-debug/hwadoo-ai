@@ -156,7 +156,7 @@ export default function MeritToast() {
               {up.hanja}
             </span>
           </div>
-          <p className="mt-7 text-[11px] tracking-[0.5em] text-gold-soft">
+          <p className="mt-7 text-[11px] tracking-[0.06em] text-gold-soft">
             位 · 자리가 올랐습니다
           </p>
           <p className="mt-2.5 font-serif text-[30px] font-light leading-none text-hanji">

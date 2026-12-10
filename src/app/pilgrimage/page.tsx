@@ -276,7 +276,7 @@ export default function PilgrimagePage() {
             aria-pressed={stayOnly}
             className={`flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13.5px] tracking-wide transition-colors ${
               stayOnly
-                ? "border-gold/60 bg-gold/10 text-gold"
+                ? "border-transparent bg-[#1c1a17] text-white"
                 : "border-ink-3 text-hanji-dim hover:border-gold/40 hover:text-hanji"
             }`}
           >
