@@ -73,7 +73,7 @@ html { word-break: keep-all; overflow-wrap: break-word; }
    ───────────────────────────────────────────────────────────── */
 .me { width: 100%; display: flex; flex-direction: column; gap: 16px; padding-top: 6px; }
 .me > * { width: 100%; margin-top: 0 !important; }
-.me .hip-sil { margin: 0; }
+.me .hip-sil { margin: 0 0 14px; } /* 실 술이 판 밖으로 나와 아래 금에 닿았다(형: 「밑에랑 겹친다」) */
 .me .hip-me-hits { margin: 0; }
 .me .hip-account { margin-top: 10px !important; }
 .me-edit > input { text-align: left; font-family: var(--font-serif); font-size: 17px; }

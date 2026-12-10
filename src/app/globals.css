@@ -1854,6 +1854,8 @@ body:has(.dharma-sheet[data-open="1"]) nav.hip-mala .hip-mala-track { background
 .dharma-rooms { grid-template-columns: repeat(5, 1fr); gap: 4px; }
 .dharma-rooms a { font-size: 11.5px; letter-spacing: -0.04em; }
 .dharma-rooms a span { width: 50px; height: 50px; }
+/* 緣 판 방은 넷 — 다섯 칸이면 오른쪽 한 칸이 빈다(형: 「사유의 방 옆 여백 싫어」) */
+.dharma-sheet .dharma-rooms { grid-template-columns: repeat(4, 1fr); }
 
 /* ── 구성 정리(2026-11-24) — 형: 「디자인 변경 너무 말고 구성만」 「아래 메뉴 작게」 「오른쪽 위 세줄 메뉴 충분히 활용」 ──
    ① 아래 띠: 64 → 52. 글자·동전만 한 치수씩 줄이고 생김새(한지 유리·먹 동전·금 점)는 그대로.
