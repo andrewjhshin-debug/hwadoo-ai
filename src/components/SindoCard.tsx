@@ -51,13 +51,11 @@ export default function SindoCard() {
   const day = since.replaceAll("-", ". ");
   return (
     <section className={c.pass} aria-label="화두 신도증">
-      <div className={c.top}><span>話頭 · 信徒證</span><span>No. {no}</span></div>
-      <span className={c.ghost} aria-hidden>{rank.hanja}</span>
+      <div className={c.top}><span>화두 신도증</span><span>No. {no}</span></div>
       <p className={c.name}><span>{name || "이름 없는 이"}</span><b className={c.badge} aria-label={rank.name}>{rank.hanja}</b></p>
-      <p className={c.meta}>{day && <>{day} 入門</>}{day && returned > 0 && " · "}{returned > 0 && <>回向 {returned}</>}</p>
+      <p className={c.meta}>{day && <>{day} 입문</>}{day && returned > 0 && " · "}{returned > 0 && <>회향 {returned}</>}</p>
       <div className={c.foot}>
-        <span className={c.seal} aria-hidden>{rank.hanja}</span>
-        <span className={c.rank}><small>{rank.name}</small><span>{merit.toLocaleString("ko-KR")}<i>功德</i></span></span>
+        <span className={c.rank}>{merit.toLocaleString("ko-KR")}<i>공덕</i></span>
         <span className={c.qr} aria-label="화두로 오는 QR">
           <QRCodeSVG value="https://www.hwa-du.com" size={64} bgColor="#ffffff" fgColor="#1a1714" />
         </span>

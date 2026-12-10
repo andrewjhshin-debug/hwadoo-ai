@@ -178,3 +178,5 @@ nav.hip-mala button span { font-size: 11.5px !important; letter-spacing: -0.01em
 .hip-chips button[aria-pressed="true"] { background: #1c1a17 !important; border-color: transparent !important; color: #fff !important; text-shadow: none !important; }
 /* 산신각 — saju.css 의 「.saju h1」(큰 붓글씨 제목)이 ‹ 제목을 덮지 않게 */
 .saju h1.pro-title { margin: 0 0 6px -10px; font: 600 17px/1.3 var(--font-sans); letter-spacing: -0.01em; }
+/* 오늘의 공덕 옆 「N일째」 알약은 걷는다(형: 「2일째 하지마」) */
+.hip-daybar:not([data-hoe]) .hip-daybar-label em { display: none; }
