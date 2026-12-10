@@ -10,7 +10,6 @@
 // · 실시간이 아니라 새로고침으로 숨을 고른다 — 서버를 아끼는 뼈대.
 // ─────────────────────────────────────────────────────────────
 
-import Dudu from "@/components/Dudu";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { User } from "firebase/auth";
@@ -271,11 +270,11 @@ export default function LettersPage() {
           <button
             onClick={goBack}
             aria-label="목록으로"
-            className="p-1.5 text-[15px] text-hanji-faint transition-colors hover:text-hanji"
+            className="-ml-2 px-2 py-1 text-[24px] font-light leading-none text-[#1c1a17]"
           >
-            ←
+            ‹
           </button>
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-gold/5 font-serif text-[15px] text-gold">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e4ddd2] bg-white font-sans font-semibold text-[#5f574d] text-[14px]">
             {other(opened).slice(0, 1)}
           </span>
           <div className="min-w-0 flex-1">
@@ -340,8 +339,8 @@ export default function LettersPage() {
                 data-read={읽음켬(opened) && i === 내마지막(msgs) && 읽혔나(opened, m) ? "읽음" : undefined}
                 className={`relative max-w-[82%] break-keep rounded-[14px] border px-4 py-2.5 text-[15px] leading-7 data-[read]:mb-4 data-[read]:after:absolute data-[read]:after:-bottom-5 data-[read]:after:right-1 data-[read]:after:text-[10.5px] data-[read]:after:text-[#a8804a] data-[read]:after:content-[attr(data-read)] ${
                   m.uid === user.uid
-                    ? "self-end rounded-br-[4px] border-gold/30 bg-gold/10 text-hanji"
-                    : "self-start rounded-bl-[4px] border-ink-3 bg-ink-2/60 text-hanji-dim"
+                    ? "self-end rounded-br-[4px] border-transparent bg-[#1c1a17] text-white"
+                    : "self-start rounded-bl-[4px] border-[#e4ddd2] bg-white text-[#1c1a17]"
                 }`}
               >
                 {m.body}
@@ -364,12 +363,12 @@ export default function LettersPage() {
                 if (e.key === "Enter" && !e.nativeEvent.isComposing)
                   void send(opened);
               }}
-              className="min-w-0 flex-1 rounded-full border border-ink-3 bg-transparent px-4 py-3 text-[15px] text-hanji outline-none transition-colors placeholder:text-hanji-faint focus:border-gold/40"
+              className="min-w-0 flex-1 rounded-full border border-ink-3 bg-transparent px-4 py-3 text-[15px] text-hanji outline-none transition-colors placeholder:text-hanji-faint focus:border-[#1c1a17]"
             />
             <button
               onClick={() => send(opened)}
               disabled={busy || !draft.trim()}
-              className="shrink-0 rounded-full border border-gold/50 px-5 py-3 text-[13.5px] tracking-[0.1em] text-gold transition-colors enabled:hover:bg-gold/10 disabled:opacity-40"
+              className="shrink-0 rounded-full bg-[#1c1a17] px-5 py-3 text-[14px] font-semibold text-white transition-opacity disabled:opacity-35"
             >
               {busy ? "…" : "보내기"}
             </button>
@@ -386,7 +385,7 @@ export default function LettersPage() {
       {탈 && <p role="status" className="mb-3 text-xs text-vermilion">{탈}</p>}
       {/* 머리 — 제목과 연꽃·새로고침, 말은 없다 */}
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[15px] font-medium tracking-[0.18em] text-hanji">
+        <h1 className="text-[20px] font-bold text-[#17140f]">
           쪽지
         </h1>
         <div className="flex items-center gap-2">
@@ -418,7 +417,6 @@ export default function LettersPage() {
         ) : talks.length === 0 ? (
           <li className="break-keep px-1 py-5 text-[14px] leading-7 text-hanji-faint">
             <span className="flex flex-col items-center gap-3 py-10">
-              <Dudu stage={0} mood="rest" uid="letters" className="h-[112px] w-[112px] opacity-90" />
               <span className="block break-keep text-center text-[13.5px] leading-7 text-hanji-dim">
                 아직 오간 쪽지가 없어요.
                 <br />
@@ -440,9 +438,9 @@ export default function LettersPage() {
                 <li key={t.id}>
                   <button
                     onClick={() => openThread(t)}
-                    className="flex w-full items-center gap-2.5 px-1 py-2.5 text-left transition-colors hover:bg-gold/5"
+                    className="flex w-full items-center gap-2.5 px-1 py-2.5 text-left transition-colors hover:bg-black/[0.03]"
                   >
-                    <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-gold/5 font-serif text-[14px] text-gold">
+                    <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#e4ddd2] bg-white font-sans font-semibold text-[#5f574d] text-[13px]">
                       {other(t).slice(0, 1)}
                       {/* 안 읽은 방 — 붉은 점 하나 */}
                       {unread && (
