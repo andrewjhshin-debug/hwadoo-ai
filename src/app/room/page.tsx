@@ -9,28 +9,12 @@
 // 지난 화두의 단상은 아래에 접어 둔다.
 // ─────────────────────────────────────────────────────────────
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import ThoughtRoom from "@/components/ThoughtRoom";
 import { sessionTitle } from "@/lib/hwadu";
 import { formatDate, loadStore, type Store } from "@/lib/store";
 import { plainThoughts } from "@/lib/thoughts";
-
-// 방 이름표 — 금빛 원 안의 한자 한 글자 + 짧은 이름 한 줄
-function RoomMark({ className = "" }: { className?: string }) {
-  return (
-    <h1 className={`flex items-center gap-2.5 ${className}`}>
-      <span
-        aria-hidden
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gold/40 font-serif text-[12px] leading-none text-gold"
-      >
-        思
-      </span>
-      <span className="text-[11px] tracking-[0.35em] text-hanji-faint">
-        사유의 방
-      </span>
-    </h1>
-  );
-}
 
 // 접힘 표시 — 이모지 대신 직접 그린 꺾쇠
 function Chevron() {
@@ -66,8 +50,8 @@ export default function RoomPage() {
   const pastNotes = [...store.history].reverse().filter((s) => s.notes);
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 pb-6 pt-5 md:pt-8">
-      <RoomMark className="rise shrink-0 px-2" />
+    <div className="pro-page flex flex-1 flex-col">
+      <h1 className="pro-title"><Link href="/" aria-label="뒤로">‹</Link>사유의 방</h1>
 
       {/* 오간 말 — 오른쪽이 화두, 왼쪽이 나 */}
       <div className="rise rise-d1 mt-4 flex min-h-[62vh] flex-1 flex-col overflow-hidden rounded-[16px] border border-ink-3 bg-ink-2/40">
@@ -78,9 +62,9 @@ export default function RoomPage() {
       {pastNotes.length > 0 && (
         <details className="rise rise-d3 group mt-8 border-t border-ink-3 pt-5">
           <summary className="flex cursor-pointer list-none items-center justify-between text-hanji-faint transition-colors hover:text-hanji-dim [&::-webkit-details-marker]:hidden">
-            <span className="text-[11px] tracking-[0.3em]">지난 단상</span>
+            <span className="text-[13px]">지난 단상</span>
             <span className="flex items-center gap-2">
-              <span className="font-serif text-[13px] text-gold-soft">
+              <span className="text-[13px] tabular-nums">
                 {pastNotes.length}
               </span>
               <Chevron />

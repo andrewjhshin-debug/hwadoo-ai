@@ -50,14 +50,11 @@ function Flow({ className = "" }: { className?: string }) {
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-1 flex-col px-6 pb-16 pt-12 sm:pt-16">
-      {/* ── 머리 — 두 겹으로 끝낸다 ── */}
-      <p className="rise text-center text-[11.5px] tracking-[0.6em] text-gold-soft">
-        話頭
-      </p>
-      <h1 className="question-glow rise rise-d1 mt-5 text-balance text-center font-serif text-[25px] font-light leading-[1.7] text-hanji sm:text-[29px]">
+    <div className="pro-page flex flex-1 flex-col">
+      <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>화두 소개</h1>
+      <p className="question-glow rise rise-d1 mt-8 text-balance text-center font-serif text-[25px] font-light leading-[1.7] text-hanji sm:text-[29px]">
         {SLOGAN}
-      </h1>
+      </p>
 
       {/* ── 묻는 쪽이 뒤집힌다 — 이 서비스의 전부를 두 줄로 ── */}
       {/* 오른쪽 「내가 묻는다 / 내가 답한다」는 지웠다 — 화살표 방향이 곧 그 말이다.
@@ -77,7 +74,7 @@ export default function AboutPage() {
           </span>
         </div>
         <div className="flex items-center gap-3 border-t border-ink-3 px-5 py-4">
-          <span className="w-[52px] shrink-0 text-[11px] tracking-[0.12em] text-gold">
+          <span className="w-[52px] shrink-0 text-[11px] tracking-[0.12em] text-[#a9792a]">
             화두
           </span>
           <span
@@ -85,7 +82,7 @@ export default function AboutPage() {
             className="flex items-center gap-2.5 font-serif text-[15px] text-hanji"
           >
             <span>화두</span>
-            <Flow className="text-gold" />
+            <Flow className="text-[#a9792a]" />
             <span>사람</span>
           </span>
         </div>
@@ -100,7 +97,7 @@ export default function AboutPage() {
               i > 0 ? "border-t border-ink-3" : ""
             }`}
           >
-            <span className="grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full border border-ink-3 font-serif text-[11.5px] text-gold">
+            <span className="grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full border border-ink-3 font-serif text-[11.5px] text-[#a9792a]">
               {s.n}
             </span>
             <span className="break-keep font-serif text-[15.5px] font-light leading-8 text-hanji">
@@ -201,14 +198,9 @@ export default function AboutPage() {
         </a>
       </p>
 
-      <p className="mt-9 text-center">
-        <Link
-          href="/"
-          className="btn-obang inline-block px-9 py-3 text-xs tracking-[0.3em] text-hanji transition-opacity hover:opacity-90"
-        >
-          새 화두 받기
-        </Link>
-      </p>
+      <Link href="/" className="pro-btn mt-9">
+        새 화두 받기
+      </Link>
     </div>
   );
 }
