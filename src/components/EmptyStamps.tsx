@@ -120,8 +120,9 @@ export default function EmptyStamps() {
               <button
                 key={key}
                 onClick={kind ? () => stamp(kind, key) : undefined}
-                // 형: 「달력에 표기만, 하루 지나면 못 고침」 — 오늘 칸만 눌린다
-                disabled={key !== today || !kind}
+                // 형: 「달력에 표기만, 하루 지나면 못 고침」 — 무지출·무살생은 오늘 칸만.
+                // 절 간 날은 다녀온 뒤에 적는 일이라 지난 날도 찍힌다(형 12-11 「할 수 있게」)
+                disabled={!kind || key > today || (kind !== "jeol" && key !== today)}
                 aria-label={`${view.m}월 ${day}일${c > 0 ? " 비움" : ""}`}
                 className="emp-cell"
                 data-level={level}
