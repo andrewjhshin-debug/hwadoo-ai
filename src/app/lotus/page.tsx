@@ -418,7 +418,7 @@ function LotusInner() {
             </ul>
             <ul className="mt-4 space-y-1.5 border-t border-ink-3/60 pt-4 break-keep text-[12px] leading-6 text-hanji-faint">
               <li>· 제공 시점 — 계좌이체 입금 확인 후 수취 계정에 지급됩니다.</li>
-              <li>· 유효기간 — 제한 없음 (소진 시까지 계정에 남습니다).</li>
+              <li>· 유효기간 — 구매일부터 5년.</li>
               <li>
                 · 환불 — 사용하지 않은 연꽃은 결제일로부터 7일 이내 전액
                 환불됩니다. 일부 사용 시 남은 수량 기준으로 환불합니다. 문의:{" "}
