@@ -35,6 +35,11 @@ export default function PrivacyPage() {
               동기화, 화두 익음·쪽지 도착 등 알림 이메일 발송.
             </li>
             <li>
+              <span className="text-hanji">카카오·네이버 로그인 정보</span> —
+              각 서비스의 회원번호와 별명(닉네임). 이메일·전화번호·성별은 받지
+              않습니다. 목적: 로그인, 기록 동기화.
+            </li>
+            <li>
               <span className="text-hanji">수행 기록</span> — 로그인한 경우
               화두 진행 상황과 회향(답)이 계정에 동기화되어 서버에
               저장됩니다. 목적: 기기 간 기록 동기화.
@@ -194,7 +199,7 @@ export default function PrivacyPage() {
         </section>
 
         <p className="border-t border-ink-3 pt-6 text-xs text-hanji-faint">
-          시행일: 2026년 10월 31일 (산신각 무료 요약·보관 항목 추가. 이전 판: 2026년 10월 28일)
+          시행일: 2026년 12월 12일 (카카오·네이버 로그인 항목 추가. 이전 판: 2026년 10월 31일)
         </p>
       </div>
     </div>
