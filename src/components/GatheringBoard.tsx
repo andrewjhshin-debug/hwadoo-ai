@@ -419,6 +419,9 @@ type Props = {
   onViewChange?: (view: "list" | "post" | "write") => void;
 };
 
+/** 화두가 깐 예시 글쓴이(hwaduSample…) — 작게 「예시」를 달고 쪽지·호감은 막는다 */
+const 예시 = (uid?: string | null) => !!uid && uid.startsWith("hwaduSample");
+
 export default function GatheringBoard({
   initialTemple,
   initialDate,
@@ -895,6 +898,7 @@ export default function GatheringBoard({
 
   // 얼굴 — 이 사람에게 호감 판을 연다
   const openLantern = (p: Post, uid: string, name: string, sex?: "m" | "f" | null) => {
+    if (예시(uid)) return; // 예시 글쓴이에게는 쪽지·호감이 가지 않는다 — 없는 사람에게 연꽃을 쓰게 하지 않는다
     setDmTarget({ postId: p.id, uid, name, sex });
     pushLayer();
   };
@@ -1207,6 +1211,7 @@ export default function GatheringBoard({
         <div className="mt-2 flex items-center gap-2">
           {profileFor(p, p.authorUid, p.authorName, p.gender, "h-9 w-9")}
           <span className="text-[13.5px] text-hanji-dim">{p.authorName}</span>
+          {예시(p.authorUid) && <em className="yA-cat">예시</em>}
           <RankBadge hanja={p.rankHanja} />
           {/* 청실홍실로 이어진 사람이면 — 형: 「밖에서도 매칭됐구나 알 수 있게」 */}
           {matchedPosts.includes(p.id) && p.category !== "together" && <InyeonThreadBadge />}
@@ -1701,6 +1706,7 @@ export default function GatheringBoard({
                         {/* 형: 「음양은 유지」 */}<PostFace p={p} className="h-5 w-5 shrink-0" />
                         {matchedPosts.includes(p.id) && !p.deleted && p.category !== "together" && <InyeonThreadBadge />}
                         {p.authorName || "이름 없는 이"}
+                        {예시(p.authorUid) && <em className="yA-cat">예시</em>}
                         {p.category && p.category !== "free" && <em className="yA-cat">{categoryLabel(p.category)}</em>}
                         <span className="yA-meta-r">{stamp(p.createdAt)} · 댓글 {p.commentCount}</span>
                       </span>
