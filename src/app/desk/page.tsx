@@ -66,7 +66,7 @@ export default function DeskPage() {
         <h1>대시보드</h1>
         <span>{new Date(d.at).toLocaleString("ko-KR")}</span>
       </header>
-      <nav className="desk-links" aria-label="관리 화면"><a href="/admin/saju">산신각 입금 확인</a><a href="/admin">뒷도량 →</a></nav>
+      <nav className="desk-links" aria-label="관리 화면"><a href="/admin/saju">산신각 입금 확인</a><a href="/admin">뒷방 →</a></nav>
 
       {/* ── 머리 셋 ── */}
       <section className="desk-row">

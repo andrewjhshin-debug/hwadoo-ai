@@ -629,7 +629,7 @@ export default function Sidebar() {
                       onClick={go("/admin")}
                       className="hip-admin-content rounded-full px-2 py-1 text-[11px] tracking-widest"
                     >
-                      뒷도량
+                      뒷방
                     </Link>
                     </>
                   )}

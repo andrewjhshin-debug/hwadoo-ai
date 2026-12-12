@@ -250,14 +250,14 @@ export default function HipMe({
           <Link href="/settings/preferences" className="hip-preferences-entry"><span>設</span> 설정 <span aria-hidden>›</span></Link>
         </div>
 
-        {/* 관리자 전용: 대시보드는 매출, 뒷도량은 화두·승인 관리. */}
+        {/* 관리자 전용: 대시보드는 매출, 뒷방은 화두·승인 관리. */}
         {뒷방 && (
           <div className="hip-me-back">
             <a className="hip-me-desk hip-admin-finance" href="/desk">
               <b>대시보드</b>
             </a>
             <a className="hip-me-desk hip-admin-content" href="/admin">
-              <b>뒷도량</b>
+              <b>뒷방</b>
               {pendingCount !== null && pendingCount > 0 && <span>{pendingCount}</span>}
             </a>
           </div>
