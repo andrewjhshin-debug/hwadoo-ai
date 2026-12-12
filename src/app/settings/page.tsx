@@ -854,6 +854,8 @@ export default function SettingsPage() {
               {/* 형(12-12): 「로그아웃 부분 내 도량에서 어우러지게」 — 위 줄들과 같은 줄 판으로.
                   카카오·네이버는 이메일이 없어 「이메일 없음」이 떴다 → 어디로 들어왔는지만 */}
               <div className="me-acc">
+                {/* 형(12-12): 「설정처럼 한자 하나」 — 위아래 줄과 같은 머리 */}
+                <b className="pro-han" aria-hidden>門</b>
                 <span data-via={user.uid.split(":")[0]}>
                   {user.uid.startsWith("kakao:") ? "카카오 계정" : user.uid.startsWith("naver:") ? "네이버 계정" : user.email ?? "구글 계정"}
                 </span>

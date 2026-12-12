@@ -10,6 +10,13 @@ import { realmOf } from "@/lib/realm";
 import { loadStore } from "@/lib/store";
 import { visitDayKey } from "@/components/VisitLedger";
 import { auth } from "@/lib/firebase";
+import { watchAuth } from "@/lib/sync";
+
+// 계정이 있으면 가입한 날(한국 시각), 없으면 이 기기에서 처음 온 날
+const joined = () => {
+  const t = auth.currentUser?.metadata.creationTime;
+  return t ? new Date(Date.parse(t) + 9 * 3600e3).toISOString().slice(0, 10) : loadCard().since;
+};
 
 export const CARD_KEY = "hwadu.card.v1";
 export type CardInfo = { temple: string; since: string };
@@ -33,13 +40,14 @@ export function useSindo() {
       set({
         name: loadMe()?.name || "이름 없는 이",
         rank: isOwner() ? RANKS[RANKS.length - 1] : rankByNeed(realmOf(merit, returned).need),
-        since: loadCard().since, returned, merit,
+        since: joined(), returned, merit,
       });
     };
     read();
     const evs = [ME_EVENT, MERIT_EVENT, "storage"];
     for (const e of evs) window.addEventListener(e, read);
-    return () => { for (const e of evs) window.removeEventListener(e, read); };
+    const off = watchAuth(read);
+    return () => { off(); for (const e of evs) window.removeEventListener(e, read); };
   }, []);
   return v;
 }
