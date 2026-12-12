@@ -14,4 +14,6 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      # LayoutProps 같은 형은 Next 가 만들어 준다 — 새로 받은 저장소엔 없으니 먼저 만든다
+      - run: npx next typegen
       - run: npx tsc --noEmit

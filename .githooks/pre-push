@@ -7,6 +7,7 @@ head=$(git rev-parse HEAD)
 while read -r lref lsha rref rsha; do
   case "$lsha" in *[!0]*) [ "$(git rev-parse "$lsha^{commit}" 2>/dev/null)" = "$head" ] || { echo "[pre-push] $lref 는 지금 꺼낸 HEAD 가 아니다. 그 브랜치를 꺼내 검사·리뷰한 뒤 올려라."; exit 1; } ;; esac
 done
+# ponytail: 커밋 안 한 변경까지 얹은 작업 트리를 검사한다. 올라간 커밋 그대로의 검사는 GitHub check(타입 검사)가 한다
 echo "[pre-push] 검사 중: npx tsc --noEmit"
 ( npx tsc --noEmit ) >/dev/null 2>&1 || { echo "[pre-push] 검사 실패. push 를 막았다. 직접 돌려 확인: npx tsc --noEmit"; exit 1; }
 echo '{"tool_input":{"command":"git push"}}' | node scripts/claude-deploy-gate.cjs || { echo; echo "[pre-push] push 를 막았다."; exit 1; }
