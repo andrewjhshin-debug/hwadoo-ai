@@ -41,6 +41,15 @@ export function pourHoe(n: number) {
   save(h);
 }
 
+// 오늘 몫을 다 보낸 계정은 내일(KST)까지 보내기를 쉰다 — 받기 확인은 계속한다
+const WAIT = "hwadu.hoe.wait";
+export const hoeWaiting = (uid: string, day: string) => {
+  try { return localStorage.getItem(WAIT) === `${uid}:${day}`; } catch { return false; }
+};
+export const hoeWait = (uid: string, day: string) => {
+  try { localStorage.setItem(WAIT, `${uid}:${day}`); } catch { /* 막혀도 그만 */ }
+};
+
 export function takeQueued() {
   const h = loadHoe();
   if (h.queue > 0) { h.queue -= 1; save(h); }

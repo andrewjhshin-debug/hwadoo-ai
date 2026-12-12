@@ -4,66 +4,77 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { auth } from "@/lib/firebase";
 import { watchAuth } from "@/lib/sync";
-import { HOE_EVENT, loadHoe, takeQueued } from "@/lib/hoehyang";
+import { HOE_EVENT, hoeWait, hoeWaiting, loadHoe, takeQueued } from "@/lib/hoehyang";
 import { pingLotus } from "@/components/LotusCount";
 import { Yeonkkot } from "@/components/icons";
 import "./HoehyangPop.css";
 
-type Kind = "sent" | "got";
+type Delivery = { sent: number; received: number };
+// 서버 dayKey 와 같은 날(KST)
+const kstDay = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 
 export default function HoehyangPop() {
-  const [shown, setShown] = useState<Kind | null>(null);
+  const [notice, setNotice] = useState<Delivery | null>(null);
   const busy = useRef(false);
-  const btn = useRef<HTMLButtonElement>(null);
-  const queue = useRef<Kind[]>([]);
-
-  const show = useCallback((k: Kind) => {
-    setShown((cur) => { if (cur) { queue.current.push(k); return cur; } return k; });
-  }, []);
-  const close = () => setShown(queue.current.shift() ?? null);
 
   const sync = useCallback(async () => {
     const user = auth.currentUser;
     if (!user || busy.current) return;
     busy.current = true;
+    const delivered: Delivery = { sent: 0, received: 0 };
     try {
       const token = await user.getIdToken();
       const h = { authorization: `Bearer ${token}` };
       // 보낼 것이 있으면 보낸다
-      while (loadHoe().queue > 0) {
+      while (auth.currentUser === user && loadHoe().queue > 0 && !hoeWaiting(user.uid, kstDay())) {
         const res = await fetch("/api/hoehyang", { method: "POST", headers: { ...h, "content-type": "application/json" }, body: "{}" });
         if (!res.ok) break;
+        const result = await res.json();
+        if (result.reason === "cap") { hoeWait(user.uid, String(result.day ?? kstDay())); break; }
+        if (result.delivered !== true) break;
+        // 서버가 이미 보냈다 — 그 사이 계정이 바뀌어도 줄에서는 뺀다(안 빼면 다음에 또 보낸다)
         takeQueued();
-        show("sent");
+        if (auth.currentUser !== user) break;
+        delivered.sent += 1;
       }
       // 받은 것이 있나
+      if (auth.currentUser !== user) return;
       const r = await fetch("/api/hoehyang", { headers: h, cache: "no-store" });
       const d = r.ok ? await r.json() : null;
-      if (d?.got > 0) { pingLotus(); show("got"); }
-    } catch { /* 다음 차례에 다시 */ } finally { busy.current = false; }
-  }, [show]);
+      if (auth.currentUser === user && d?.got > 0) { pingLotus(); delivered.received = d.got; }
+    } catch { /* 다음 차례에 다시 */ } finally {
+      busy.current = false;
+      if (auth.currentUser === user && (delivered.sent || delivered.received)) {
+        setNotice(delivered);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     const run = () => { void sync(); };
     const vis = () => { if (!document.hidden) run(); };
-    const off = watchAuth(() => queueMicrotask(run));
+    const off = watchAuth(() => { setNotice(null); queueMicrotask(run); });
     const t = window.setInterval(run, 60000);
     window.addEventListener(HOE_EVENT, run);
     document.addEventListener("visibilitychange", vis);
     return () => { off(); clearInterval(t); window.removeEventListener(HOE_EVENT, run); document.removeEventListener("visibilitychange", vis); };
   }, [sync]);
 
-  useEffect(() => { if (shown) btn.current?.focus(); }, [shown]);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 5200);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
-  if (!shown) return null;
   return (
-    <div className="hoe-veil" onClick={close}>
-      <section className="hoe-card" data-kind={shown} role="dialog" aria-modal="true" aria-labelledby="hoe-t" onClick={(e) => e.stopPropagation()}>
-        <div className="hoe-ring" aria-hidden><Yeonkkot className="hoe-flower" /></div>
-        <h2 id="hoe-t">{shown === "sent" ? "회향했습니다" : "회향받았습니다"}</h2>
-        <p>廻向</p>
-        <button ref={btn} type="button" onClick={close}>{shown === "sent" ? "닫기" : "합장"}</button>
-      </section>
+    <div className="hoe-status" role="status">
+      {notice && <div className="hoe-toast">
+        <Yeonkkot className="hoe-flower" />
+        <div>
+          {notice.sent > 0 && <p>도반에게 연꽃 {notice.sent}송이를 회향했어요</p>}
+          {notice.received > 0 && <p>도반이 회향한 연꽃 {notice.received}송이가 도착했어요</p>}
+        </div>
+      </div>}
     </div>
   );
 }

@@ -6,7 +6,7 @@
 // GET           · Bearer — 받은 송이 수를 돌려주고 0 으로 비운다(팝업 한 번).
 //
 // 받는 사람 = 오늘 rank-daily 에 줄이 있는 사람(나 빼고) 중 무작위.
-// 오늘 아무도 없으면 어제 줄에서. 그래도 없으면 보낸 것으로만 센다.
+// 오늘 아무도 없으면 어제 줄에서. 그래도 없으면 다음에 다시 보낸다.
 // ─────────────────────────────────────────────────────────────
 
 import { getAuth } from "firebase-admin/auth";
@@ -48,24 +48,29 @@ export async function POST(req: Request) {
   if (body.day !== undefined && body.day !== day) return Response.json({ error: "day-changed" }, { status: 409 });
 
   const db = getFirestore(adminApp()!);
-  const to = await pick(db, uid);
   const mark = db.doc(`hoehyang-sent/${uid}_${day}`);
   try {
+    // 오늘 몫을 다 보냈으면 받는 사람을 찾지 않는다(줄 읽기가 비싸다). 「없음」과 갈라 돌려준다
+    const before = await mark.get();
+    if (before.exists && Number(before.get("n") ?? 0) >= SEND_CAP) {
+      return Response.json({ ok: true, day, sent: SEND_CAP, delivered: false, reason: "cap" }, { headers: { "Cache-Control": "no-store" } });
+    }
+    const to = await pick(db, uid);
     const sent = await db.runTransaction(async (tx) => {
       const seen = await tx.get(mark);
       const n = seen.exists ? Number(seen.get("n") ?? 0) : 0;
-      if (n >= SEND_CAP) return n;
-      if (to) {
-        const wallet = db.doc(`wallets/${to}`);
-        const box = db.doc(`hoehyang-inbox/${to}`);
-        const { 지갑: bal } = await 지갑열기(tx, wallet);
-        tx.set(wallet, { lotus: bal.lotus + 1, paid: bal.paid, free: bal.free + 1, freeUntil: 무상기한() }, { merge: true });
-        tx.set(box, { unseen: FieldValue.increment(1), total: FieldValue.increment(1) }, { merge: true });
-      }
+      if (n >= SEND_CAP) return { sent: n, delivered: false, reason: "cap" };
+      if (!to) return { sent: n, delivered: false, reason: "none" };
+      const wallet = db.doc(`wallets/${to}`);
+      const box = db.doc(`hoehyang-inbox/${to}`);
+      const { 지갑: bal } = await 지갑열기(tx, wallet);
+      tx.set(wallet, { lotus: bal.lotus + 1, paid: bal.paid, free: bal.free + 1, freeUntil: 무상기한() }, { merge: true });
+      tx.set(box, { unseen: FieldValue.increment(1), total: FieldValue.increment(1) }, { merge: true });
       tx.set(mark, { uid, day, n: n + 1, at: FieldValue.serverTimestamp() }, { merge: true });
-      return n + 1;
+      return { sent: n + 1, delivered: true, reason: "" };
     });
-    return Response.json({ ok: true, day, sent }, { headers: { "Cache-Control": "no-store" } });
+    // cap 은 오늘 끝난 일(200), none 은 잠시 받을 사람이 없는 것(409, 다음에 다시)
+    return Response.json({ ok: true, day, ...sent }, { status: sent.delivered || sent.reason === "cap" ? 200 : 409, headers: { "Cache-Control": "no-store" } });
   } catch {
     return Response.json({ error: "write-failed" }, { status: 500 });
   }

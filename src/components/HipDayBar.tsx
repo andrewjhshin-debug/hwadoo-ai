@@ -18,7 +18,7 @@ import { useEffect, useRef, useState } from "react";
 import { MERIT_EVENT, todayRoom, yesterdayShare } from "@/lib/merit";
 import { DAILY_EVENT, streakOf } from "@/lib/daily";
 import MeritLotus from "./MeritLotus";
-import { HOE_EVENT, loadHoe } from "@/lib/hoehyang";
+import { HOE_CAP, HOE_EVENT, loadHoe } from "@/lib/hoehyang";
 
 export default function HipDayBar() {
   const [찬만큼, 찬만큼잡기] = useState(0);
@@ -27,7 +27,7 @@ export default function HipDayBar() {
   // 방금 쌓였다 — 잠깐 밝아진다. 한 타에 0.003% 라 색만으로는 안 보인다
   const [막쌓임, 막쌓임잡기] = useState(false);
   // 오늘 몫이 다 차면 줄이 회향 게이지로 바뀐다 — 넘친 공덕이 금빛으로 차고, 한 송이 보내면 0
-  const [회향, 회향잡기] = useState<{ fill: number; made: number } | null>(null);
+  const [회향, 회향잡기] = useState<{ fill: number; made: number; queue: number } | null>(null);
   const 앞값 = useRef(0);
 
   useEffect(() => {
@@ -46,7 +46,7 @@ export default function HipDayBar() {
       앞값.current = v;
       찬만큼잡기(v);
       const h = loadHoe();
-      회향잡기(v >= 1 ? { fill: h.fill / cap, made: h.made } : null);
+      회향잡기(v >= 1 ? { fill: h.made >= HOE_CAP ? 1 : h.fill / cap, made: h.made, queue: h.queue } : null);
     };
     const initial = window.setTimeout(읽기, 0);
     window.addEventListener(MERIT_EVENT, 읽기);
@@ -65,7 +65,7 @@ export default function HipDayBar() {
       data-hoe={회향 ? "1" : undefined}
     >
       <span className="hip-daybar-label">
-        {회향 && 셈 ? <>회향 <b>{Math.floor(회향.fill * 셈.cap).toLocaleString()}</b> / {셈.cap.toLocaleString()}{회향.made > 0 && <em>{회향.made}송이</em>}</> : <>
+        {회향 && 셈 ? <>회향 <b>{회향.made} / {HOE_CAP}송이</b>{회향.queue > 0 && <small> · {회향.queue}송이 전달 대기</small>}</> : <>
         오늘의 공덕
         {셈 && 셈.cap > 0 && <> <b>{Math.floor(셈.earned).toLocaleString()}</b> / {셈.cap.toLocaleString()}</>}
         {/* 하루치는 자정에 0 으로 돌아간다(하루 한 송이). 오늘 첫 획 전엔 어제 얼마나 채웠는지 한 마디 */}
@@ -73,7 +73,7 @@ export default function HipDayBar() {
         {셈 && 셈.days > 1 && <em>{셈.days}일째</em>}</>}
       </span>
       <div className="hip-daybar-row">
-      <span className="hip-daybar-track" role="progressbar" aria-label="오늘의 공덕" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(찬만큼 * 100)} aria-valuetext={찬만큼 >= 1 ? "오늘의 공덕을 모두 채웠어요" : `${Math.round(찬만큼 * 100)}%`}>
+      <span className="hip-daybar-track" role="progressbar" aria-label={회향 ? "다음 회향 연꽃" : "오늘의 공덕"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((회향?.fill ?? 찬만큼) * 100)} aria-valuetext={회향 ? (회향.made >= HOE_CAP ? "오늘 회향 한도를 채웠어요" : `다음 연꽃까지 진행률 ${Math.round(회향.fill * 100)}%`) : 찬만큼 >= 1 ? "오늘의 공덕을 모두 채웠어요" : `${Math.round(찬만큼 * 100)}%`}>
       {/* 하루 천장이 32,400(= 연꽃 한 송이)이라 목탁 한 타는 0.003% 다.
           그대로 그리면 하루 종일 쳐도 줄이 안 움직이는 것처럼 보인다 —
           형: 「왜 안 해」. 안 한 게 아니라 **안 보였다.**
