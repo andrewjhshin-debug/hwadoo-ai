@@ -53,13 +53,13 @@ export async function POST(req: Request) {
   if (body.test === true) {
     if (!isAdminAccount({ uid, email: t?.email, emailVerified: t?.email_verified })) return Response.json({ error: "not-admin" }, { status: 403 });
     const db = getFirestore(adminApp()!);
+    const people = await pick(db, uid); // 읽기 먼저 — 실패하면 아무것도 안 바뀐다
     await db.runTransaction(async (tx) => {
       const wallet = db.doc(`wallets/${uid}`);
       const { 지갑: bal } = await 지갑열기(tx, wallet);
       tx.set(wallet, { lotus: bal.lotus + 1, paid: bal.paid, free: bal.free + 1, freeUntil: 무상기한() }, { merge: true });
       tx.set(db.doc(`hoehyang-inbox/${uid}`), { unseen: FieldValue.increment(1), total: FieldValue.increment(1) }, { merge: true });
     });
-    const people = await pick(db, uid);
     return Response.json({ ok: true, test: true, delivered: true, recipientFound: !!people }, { headers: { "Cache-Control": "no-store" } });
   }
   if (body.day !== undefined && body.day !== day) return Response.json({ error: "day-changed" }, { status: 409 });
