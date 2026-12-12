@@ -25,7 +25,8 @@ process.stdin.on('data', d => (input += d)).on('end', () => {
   if (r.status === 0) { fs.writeFileSync(stamp, fp); return; }
   const out = (r.stdout + r.stderr).split('\n').filter(l => /error TS|not ok|실패|Error/.test(l)).slice(0, 30).join('\n');
   // 한 번 고치게 했는데도 실패하면 무한 반복을 막고 끝내게 두되, 사용자에게 경고를 띄운다.
-  if (ev.stop_hook_active) {
+  // 두 번째여도 막는다(Codex 리뷰). 소유자가 일부러 끝내게 하려면 HWADU_ALLOW_TSC_FAIL=1
+  if (ev.stop_hook_active && process.env.HWADU_ALLOW_TSC_FAIL === '1') {
     process.stdout.write(JSON.stringify({ systemMessage: '⚠ 타입 검사가 실패한 상태로 끝났습니다. 배포하지 마세요.\n' + out }));
     return;
   }

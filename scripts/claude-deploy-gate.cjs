@@ -8,7 +8,8 @@ const root = path.resolve(__dirname, '..');
 // HEAD + 커밋 안 한 변경(.claude·.firebase 제외) 지문. 리뷰 뒤 무엇이든 바뀌면 다시 리뷰받아야 한다.
 function treeFingerprint() {
   const git = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }).stdout;
-  const skip = [':(exclude).claude', ':(exclude).firebase'];
+  // 만들어지는 기록만 뺀다. .claude/settings.json(훅 설정)은 지문에 넣는다
+  const skip = [':(exclude).claude/codex-review.txt', ':(exclude).claude/.last-checked', ':(exclude).claude/worktrees', ':(exclude).claude/settings.local.json', ':(exclude).firebase'];
   return require('crypto').createHash('sha1')
     .update(git('rev-parse', 'HEAD') + git('status', '--porcelain', '--', ...skip) + git('diff', 'HEAD', '--', ...skip) +
       spawnSync('git', ['hash-object', '--stdin-paths'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28, input: git('ls-files', '-o', '--exclude-standard', '--', ...skip) }).stdout)
