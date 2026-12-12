@@ -180,3 +180,13 @@ nav.hip-mala button span { font-size: 11.5px !important; letter-spacing: -0.01em
 .saju h1.pro-title { margin: 0 0 6px -10px; font: 600 17px/1.3 var(--font-sans); letter-spacing: -0.01em; }
 /* 오늘의 공덕 옆 「N일째」 알약은 걷는다(형: 「2일째 하지마」) */
 .hip-daybar:not([data-hoe]) .hip-daybar-label em { display: none; }
+
+/* 내 도량 계정 — 한 줄: 들어온 계정 · 로그아웃. 형(12-12): 「인간 뱃지 필요 없고 네이버냐 이메일이냐만」 */
+.me-acc { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 2px; border-top: 1px solid var(--pro-line); border-bottom: 1px solid var(--pro-line); }
+.me-acc > span { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font: 400 14px/1.3 var(--font-sans); color: var(--pro-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me-acc > span::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #4285f4; }
+.me-acc > span[data-via="kakao"]::before { background: #f5d000; }
+.me-acc > span[data-via="naver"]::before { background: #03c75a; }
+.me-acc-out { flex: none; height: 34px; padding: 0 14px; border: 1px solid var(--pro-line); border-radius: 999px; background: var(--pro-card); font: 500 13px/1 var(--font-sans); letter-spacing: 0; color: var(--pro-ink); cursor: pointer; }
+.me-acc-out:active { background: rgba(26, 23, 20, 0.04); }
+.me .hip-acc-erase { margin-top: 12px; }

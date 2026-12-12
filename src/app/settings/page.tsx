@@ -851,24 +851,19 @@ export default function SettingsPage() {
             <>
               {/* 들어와 있는 사람 — 얼굴 한 자리와 이메일 한 줄.
                   형: 「내 도량에서 로그인 부분도 디자인 좀 더 주고」 */}
-              <div className="hip-acc-card">
-                <i aria-hidden>{isAdminAccount(user) ? "牛" : "人"}</i>
-                <div>
-                  <p className="hip-acc-name">
-                    {user.displayName ?? "수행자"}
-                  </p>
-                  <p className="hip-acc-who">{user.email ?? "이메일 없음"}</p>
-                </div>
+              {/* 형(12-12): 「로그아웃 부분 내 도량에서 어우러지게」 — 위 줄들과 같은 줄 판으로.
+                  카카오·네이버는 이메일이 없어 「이메일 없음」이 떴다 → 어디로 들어왔는지만 */}
+              <div className="me-acc">
+                <span data-via={user.uid.split(":")[0]}>
+                  {user.uid.startsWith("kakao:") ? "카카오 계정" : user.uid.startsWith("naver:") ? "네이버 계정" : user.email ?? "구글 계정"}
+                </span>
+                <button onClick={() => logout().catch(() => {})} className="me-acc-out">
+                  로그아웃
+                </button>
               </div>
 
               {/* 뒷방 들머리는 맨 아래 狀況板 옆으로 갔다(HipMe) — 형: 「대시보드라고 이름 고치고 저 아래로」 */}
 
-              <button
-                onClick={() => logout().catch(() => {})}
-                className="hip-acc-out"
-              >
-                로그아웃
-              </button>
               {/* 검수(2026-11-24): 계정 삭제는 옛 넓은 판에만 있어서 폰에서는 길이 없었다 —
                   구글 플레이는 앱 안에서 지우는 길을 요구한다. 로그아웃 밑에 옅게 한 줄 */}
               <button
