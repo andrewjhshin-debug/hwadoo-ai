@@ -23,6 +23,11 @@ const nextConfig: NextConfig = {
   // 파이어베이스가 일러 준 길이 이것이다 — 손잡이만 우리 집 주소로
   // 끌어온다. /__/auth/* 를 그대로 넘겨 주고, authDomain 을 hwa-du.com 으로
   // 바꾸면 팝업도 리다이렉트도 **한 집 안**에서 끝난다. 막힐 3자가 없다.
+  // 폰에서 새 앱 받는 짧은 길 — 형이 긴 깃허브 주소를 치지 않게
+  async redirects() {
+    return [{ source: "/apk", destination: "https://github.com/andrewjhshin-debug/hwadoo-ai/releases/download/app-latest/hwadu.apk", permanent: false }];
+  },
+
   async rewrites() {
     return [
       {
