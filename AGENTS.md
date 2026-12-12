@@ -7,3 +7,34 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+# 화두 (hwadoo-ai)
+
+> Claude·Codex·Gemini 공통 규칙 파일. 위 Next.js 블록은 `next dev`가 다시 써 넣으므로 지우지 않는다.
+
+## 기술 스택
+- Next.js 16 (App Router, `src/app`) + React 19 + TypeScript + Tailwind 4
+- Firebase(`hwadu-9dc7b`): Auth·Firestore·Storage·Realtime DB. 규칙은 `firestore.rules`, `storage.rules`, `database.rules.json`
+- Android 앱: Capacitor (`android/`, `capacitor.config.ts`), CI는 `.github/workflows/android.yml`
+- 배포: Vercel(`hwa-du.com`). 매일 0시 푸시 cron(`vercel.json`). 오류 수집: Sentry
+
+## 명령
+- 개발: `npm run dev` / 타입 검사: `npx tsc --noEmit` / 린트: `npm run lint` / 빌드: `npm run build`
+- 규칙 배포: `npm run rules:deploy` (콘솔에 손으로 붙여넣지 않는다. 블록이 통째로 빠진 사고가 있었다)
+- 화면별 검사 스크립트: `scripts/*-test.mjs`, `scripts/*-check.mjs`
+
+## 폴더
+- `src/app` 화면·API(`src/app/api`), `src/components` 공용 컴포넌트, `src/lib` 로직·firebase
+- `docs/` 기획·브랜드·출시 점검표(`RELEASE-CHECKLIST.md`)·인수인계(`AI-HANDOFF.md`)
+
+## 금지
+- `.env*` 등 키·비밀을 커밋하거나 `public/`에 두지 않는다.
+- 운영 배포(git push, vercel 배포, 규칙 배포)와 운영 DB 변경은 소유자 승인 전에 하지 않는다.
+- 바탕화면 `화두 서명키 (지우지 마)` 폴더는 앱 서명키다. 건드리지 않는다.
+- 출처 모르는 미커밋 변경은 다른 작업자의 것이다. 되돌리거나 내 커밋에 섞지 않는다.
+
+## 자동 검사와 배포 전 리뷰 (Claude Code 훅, `.claude/settings.json`)
+- 코드(.md 제외)가 바뀐 채 턴이 끝나면 `npx tsc --noEmit`이 자동으로 돈다. 실패하면 고칠 때까지 끝낼 수 없다.
+- `git push`·`vercel`·`firebase deploy`·`rules:deploy`는 지금 작업 트리에 대한 Codex 리뷰 기록이 없으면 막힌다.
+  배포 전에 `node scripts/codex-review.cjs`로 리뷰받고, 지적 사항을 소유자에게 보고한 뒤 승인을 받는다.
+- Codex·Gemini가 직접 작업할 때도 같은 순서(검사 통과 → 다른 AI 리뷰 → 소유자 승인 → 배포)를 따른다.

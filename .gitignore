@@ -60,3 +60,7 @@ _*.mjs
 .chromeprof*/
 walk.png
 *.png.tmp
+
+# Claude Code 훅 상태
+.claude/.last-checked
+.claude/codex-review.txt
