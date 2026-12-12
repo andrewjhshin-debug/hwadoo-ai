@@ -53,7 +53,7 @@ export async function POST(req: Request) {
     // 오늘 몫을 다 보냈으면 받는 사람을 찾지 않는다(줄 읽기가 비싸다). 「없음」과 갈라 돌려준다
     const before = await mark.get();
     if (before.exists && Number(before.get("n") ?? 0) >= SEND_CAP) {
-      return Response.json({ ok: true, day, sent: SEND_CAP, delivered: false, reason: "cap" }, { headers: { "Cache-Control": "no-store" } });
+      return Response.json({ ok: false, day, sent: SEND_CAP, delivered: false, reason: "cap" }, { status: 429, headers: { "Cache-Control": "no-store" } });
     }
     const to = await pick(db, uid);
     const sent = await db.runTransaction(async (tx) => {
@@ -69,8 +69,8 @@ export async function POST(req: Request) {
       tx.set(mark, { uid, day, n: n + 1, at: FieldValue.serverTimestamp() }, { merge: true });
       return { sent: n + 1, delivered: true, reason: "" };
     });
-    // cap 은 오늘 끝난 일(200), none 은 잠시 받을 사람이 없는 것(409, 다음에 다시)
-    return Response.json({ ok: true, day, ...sent }, { status: sent.delivered || sent.reason === "cap" ? 200 : 409, headers: { "Cache-Control": "no-store" } });
+    // cap 은 오늘 끝난 일(429), none 은 잠시 받을 사람이 없는 것(409). 둘 다 2xx 가 아니라 옛 화면도 줄을 안 버린다
+    return Response.json({ ok: sent.delivered, day, ...sent }, { status: sent.delivered ? 200 : sent.reason === "cap" ? 429 : 409, headers: { "Cache-Control": "no-store" } });
   } catch {
     return Response.json({ error: "write-failed" }, { status: 500 });
   }

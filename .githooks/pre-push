@@ -5,7 +5,7 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 # 검사·리뷰는 지금 꺼낸 작업 트리를 본다 — 올라가는 커밋이 그 HEAD 가 아니면 막는다(Codex 리뷰)
 head=$(git rev-parse HEAD)
 while read -r lref lsha rref rsha; do
-  case "$lsha" in *[!0]*) [ "$lsha" = "$head" ] || { echo "[pre-push] $lref 는 지금 꺼낸 HEAD 가 아니다. 그 브랜치를 꺼내 검사·리뷰한 뒤 올려라."; exit 1; } ;; esac
+  case "$lsha" in *[!0]*) [ "$(git rev-parse "$lsha^{commit}" 2>/dev/null)" = "$head" ] || { echo "[pre-push] $lref 는 지금 꺼낸 HEAD 가 아니다. 그 브랜치를 꺼내 검사·리뷰한 뒤 올려라."; exit 1; } ;; esac
 done
 echo "[pre-push] 검사 중: npx tsc --noEmit"
 ( npx tsc --noEmit ) >/dev/null 2>&1 || { echo "[pre-push] 검사 실패. push 를 막았다. 직접 돌려 확인: npx tsc --noEmit"; exit 1; }

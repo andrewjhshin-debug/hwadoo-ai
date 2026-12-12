@@ -16,6 +16,8 @@ const kstDay = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 1
 export default function HoehyangPop() {
   const [notice, setNotice] = useState<Delivery | null>(null);
   const busy = useRef(false);
+  // 받을 사람이 없으면(none) 5분 쉰다 — 목탁 칠 때마다 줄을 읽지 않게
+  const restUntil = useRef(0);
 
   const sync = useCallback(async () => {
     const user = auth.currentUser;
@@ -26,12 +28,12 @@ export default function HoehyangPop() {
       const token = await user.getIdToken();
       const h = { authorization: `Bearer ${token}` };
       // 보낼 것이 있으면 보낸다
-      while (auth.currentUser === user && loadHoe().queue > 0 && !hoeWaiting(user.uid, kstDay())) {
+      while (auth.currentUser === user && loadHoe().queue > 0 && Date.now() >= restUntil.current && !hoeWaiting(user.uid, kstDay())) {
         const res = await fetch("/api/hoehyang", { method: "POST", headers: { ...h, "content-type": "application/json" }, body: "{}" });
-        if (!res.ok) break;
-        const result = await res.json();
+        const result = await res.json().catch(() => ({}));
         if (result.reason === "cap") { hoeWait(user.uid, String(result.day ?? kstDay())); break; }
-        if (result.delivered !== true) break;
+        if (result.reason === "none") { restUntil.current = Date.now() + 5 * 60000; break; }
+        if (!res.ok || result.delivered !== true) break;
         // 서버가 이미 보냈다 — 그 사이 계정이 바뀌어도 줄에서는 뺀다(안 빼면 다음에 또 보낸다)
         takeQueued();
         if (auth.currentUser !== user) break;
