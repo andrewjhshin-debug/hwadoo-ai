@@ -22,6 +22,7 @@ import {
 import type { User } from "firebase/auth";
 import { isAdminAccount } from "@/lib/config";
 import { auth } from "@/lib/firebase";
+import { HOE_EVENT } from "@/lib/hoehyang";
 import { loginWithGoogle, watchAuth } from "@/lib/sync";
 import { useConfirm } from "@/components/Confirm";
 import {
@@ -1867,6 +1868,32 @@ export default function AdminPage() {
                   {lotusMsg}
                 </p>
               )}
+              {/* 회향 시험 — 나에게 한 송이. 보내기·지갑·받은 함·도착 알림까지 한 번에 지나간다 */}
+              <button
+                type="button"
+                disabled={busy === "hoe"}
+                onClick={() =>
+                  act("hoe", async () => {
+                    const me = auth.currentUser;
+                    if (!me) return;
+                    const res = await fetch("/api/hoehyang", {
+                      method: "POST",
+                      headers: { authorization: `Bearer ${await me.getIdToken()}`, "content-type": "application/json" },
+                      body: JSON.stringify({ test: true }),
+                    });
+                    const d = (await res.json().catch(() => ({}))) as { delivered?: boolean; recipientFound?: boolean };
+                    setLotusMsg(
+                      !res.ok || !d.delivered
+                        ? `회향 시험 실패 (${res.status})`
+                        : `회향 시험: 나에게 한 송이. 받을 도반 ${d.recipientFound ? "있음" : "없음(이레 안에 수행한 사람 0)"}`
+                    );
+                    window.dispatchEvent(new CustomEvent(HOE_EVENT));
+                  })
+                }
+                className={`${smallBtn} mt-3 border-gold/50 text-gold hover:bg-gold/10`}
+              >
+                {busy === "hoe" ? "…" : "회향 시험"}
+              </button>
             </div>
           </section>
         )}

@@ -6,13 +6,15 @@
 // GET           · Bearer — 받은 송이 수를 돌려주고 0 으로 비운다(팝업 한 번).
 //
 // 받는 사람 = 오늘 rank-daily 에 줄이 있는 사람(나 빼고) 중 무작위.
-// 오늘 아무도 없으면 어제 줄에서. 그래도 없으면 다음에 다시 보낸다.
+// 오늘 아무도 없으면 지난 이레 줄에서 차례로. 그래도 없으면 다음에 다시 보낸다.
+// POST { test: true } — 뒷방 주인만. 자기에게 한 송이 보내 길 전체를 시험한다(하루 몫에 안 센다).
 // ─────────────────────────────────────────────────────────────
 
 import { getAuth } from "firebase-admin/auth";
 import { FieldPath, FieldValue, getFirestore, type Firestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
 import { 지갑열기, 무상기한 } from "@/lib/wallet";
+import { isAdminAccount } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -21,16 +23,18 @@ const SEND_CAP = 5;
 const KST = 9 * 3600000;
 const dayKey = (back = 0) => new Date(Date.now() + KST - back * 86400000).toISOString().slice(0, 10);
 
-async function who(req: Request): Promise<string | null> {
+async function token(req: Request) {
   const app = adminApp();
   const h = req.headers.get("authorization") ?? "";
   if (!app || !h.startsWith("Bearer ")) return null;
-  try { return (await getAuth(app).verifyIdToken(h.slice(7))).uid; } catch { return null; }
+  try { return await getAuth(app).verifyIdToken(h.slice(7)); } catch { return null; }
 }
+const who = async (req: Request) => (await token(req))?.uid ?? null;
 
 // ponytail: 하루 줄 전체(최대 5000)를 읽어 고른다. 사람이 늘면 무작위 키 색인으로.
 async function pick(db: Firestore, me: string): Promise<string | null> {
-  for (const day of [dayKey(), dayKey(1)]) {
+  // 사람이 적을 때는 오늘 줄이 비어 있기 쉽다 — 이레 안에서 가까운 날부터
+  for (const day of Array.from({ length: 7 }, (_, i) => dayKey(i))) {
     const snap = await db.collection("rank-daily").orderBy(FieldPath.documentId())
       .startAt(`${day}_`).endAt(`${day}_`).select("uid").limit(5000).get();
     const uids = snap.docs.map((d) => String(d.get("uid") ?? "")).filter((u) => u && u !== me);
@@ -40,11 +44,24 @@ async function pick(db: Firestore, me: string): Promise<string | null> {
 }
 
 export async function POST(req: Request) {
-  const uid = await who(req);
+  const t = await token(req);
+  const uid = t?.uid ?? null;
   if (!uid) return Response.json({ error: "no-auth" }, { status: 401 });
-  let body: { day?: unknown } = {};
+  let body: { day?: unknown; test?: unknown } = {};
   try { body = await req.json(); } catch { /* 빈 몸통 */ }
   const day = dayKey();
+  if (body.test === true) {
+    if (!isAdminAccount({ uid, email: t?.email, emailVerified: t?.email_verified })) return Response.json({ error: "not-admin" }, { status: 403 });
+    const db = getFirestore(adminApp()!);
+    await db.runTransaction(async (tx) => {
+      const wallet = db.doc(`wallets/${uid}`);
+      const { 지갑: bal } = await 지갑열기(tx, wallet);
+      tx.set(wallet, { lotus: bal.lotus + 1, paid: bal.paid, free: bal.free + 1, freeUntil: 무상기한() }, { merge: true });
+      tx.set(db.doc(`hoehyang-inbox/${uid}`), { unseen: FieldValue.increment(1), total: FieldValue.increment(1) }, { merge: true });
+    });
+    const people = await pick(db, uid);
+    return Response.json({ ok: true, test: true, delivered: true, recipientFound: !!people }, { headers: { "Cache-Control": "no-store" } });
+  }
   if (body.day !== undefined && body.day !== day) return Response.json({ error: "day-changed" }, { status: 409 });
 
   const db = getFirestore(adminApp()!);
