@@ -53,7 +53,7 @@ try {
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 if (require('./claude-deploy-gate.cjs').treeFingerprint() !== head) { console.error('Gemini 리뷰 중 작업 트리가 바뀌었다. 변경을 확인하고 다시 돌려라.'); process.exit(1); }
 const gout = g.status === 0 ? g.stdout : `(Gemini 리뷰 실패 — 배포는 막지 않음)\n${(g.stderr || g.stdout || '').slice(-500)}`;
-if ((codexLimited || !useCodex) && useGemini && g.status !== 0) { console.error('Codex는 한도, Gemini도 실패 — 리뷰 없이는 배포 못 함:\n' + gout); process.exit(1); }
+if ((codexLimited || !useCodex) && useGemini && g.status !== 0) { console.error((useCodex ? 'Codex는 한도, ' : '') + 'Gemini 리뷰 실패 — 리뷰 없이는 배포 못 함. 사장님이 --with-codex 또는 --claude-only 중 고른다:\n' + gout); process.exit(1); }
 const both = `===== Codex =====\n${codexLimited ? '(사용 한도로 생략 — 이번엔 Gemini 리뷰만으로 판단)\n' + out.slice(-300) : out}\n\n===== Gemini =====\n${gout}\n\n둘 다 지적한 것 = 꼭 고칠 것, 한쪽만 지적한 것 = 소유자에게 보여줄 것. 최종 판단은 Claude.`;
 fs.writeFileSync(path.join(root, '.claude', 'codex-review.txt'), `HEAD ${head}\n\n${both}`);
 console.log(both);
