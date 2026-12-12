@@ -44,13 +44,22 @@ export function useSindo() {
   return v;
 }
 
+// 신꾸 — 바탕 넷만. 꾸밈은 색과 뒤에 옅게 깔린 계급 한자 하나로 끝낸다
+const SKINS = [["mug", "#1c1712", "먹"], ["hanji", "#efe6d4", "한지"], ["lotus", "#f1d6da", "연꽃"], ["celadon", "#cfe0d6", "청자"]] as const;
+const SKIN_KEY = "hwadu.card.skin";
+
 export default function SindoCard() {
   const { name, rank, since, returned, merit } = useSindo();
+  const [skin, setSkin] = useState("mug");
+  useEffect(() => { try { setSkin(localStorage.getItem(SKIN_KEY) || "mug"); } catch {} }, []);
+  const pick = (s: string) => { setSkin(s); try { localStorage.setItem(SKIN_KEY, s); } catch {} };
   // 신도 번호 — 계정(없으면 입문일)에서 늘 같은 여섯 자리
   const no = String(([...(auth.currentUser?.uid || since || "hwadu")].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0, 7) % 900000) + 100000);
   const day = since.replaceAll("-", ". ");
   return (
-    <section className={c.pass} aria-label="화두 신도증">
+    <>
+    <section className={c.pass} data-skin={skin} aria-label="화두 신도증">
+      <span className={c.ghost} aria-hidden>{rank.hanja}</span>
       <div className={c.top}><span>화두 신도증</span><span>No. {no}</span></div>
       <p className={c.name}><span>{name || "이름 없는 이"}</span><b className={c.badge} aria-label={rank.name}>{rank.hanja}</b></p>
       <p className={c.meta}>{day && <>{day} 입문</>}{day && returned > 0 && " · "}{returned > 0 && <>회향 {returned}</>}</p>
@@ -61,6 +70,12 @@ export default function SindoCard() {
         </span>
       </div>
     </section>
+    <div className={c.skins} role="radiogroup" aria-label="신도증 바탕">
+      {SKINS.map(([id, bg, ko]) => (
+        <button key={id} type="button" role="radio" aria-checked={skin === id} aria-label={ko} style={{ background: bg }} onClick={() => pick(id)} />
+      ))}
+    </div>
+    </>
   );
 }
 

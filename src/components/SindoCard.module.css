@@ -19,3 +19,18 @@
 .rank i { margin-left: 6px; font-style: normal; font-size: 10px; letter-spacing: .12em; color: #bfa877; }
 .qr { margin-left: auto; padding: 5px; background: #fff; line-height: 0; border-radius: 8px; }
 .qr svg { width: 60px; height: 60px; }
+
+/* 신꾸 — 밝은 바탕 셋. 글씨는 먹, 테두리는 금 대신 그 바탕의 짙은 빛 */
+.pass[data-skin="hanji"] { --ink: #3a2f24; --line: rgba(120,92,52,.45); background: radial-gradient(120% 90% at 20% 0%, #fbf6ea 0%, #efe6d4 60%, #e6dac2 100%); }
+.pass[data-skin="lotus"] { --ink: #5a2f3a; --line: rgba(176,96,116,.45); background: radial-gradient(120% 90% at 20% 0%, #fdf0f1 0%, #f1d6da 60%, #e9c3c9 100%); }
+.pass[data-skin="celadon"] { --ink: #2c4a40; --line: rgba(70,118,100,.45); background: radial-gradient(120% 90% at 20% 0%, #eef6f1 0%, #cfe0d6 60%, #bcd3c6 100%); }
+.pass[data-skin]:not([data-skin="mug"]) { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line), 0 12px 22px -14px rgba(0,0,0,.25); }
+.pass[data-skin]:not([data-skin="mug"]) .top,
+.pass[data-skin]:not([data-skin="mug"]) .meta,
+.pass[data-skin]:not([data-skin="mug"]) .rank,
+.pass[data-skin]:not([data-skin="mug"]) .rank i { color: var(--ink); }
+.pass[data-skin]:not([data-skin="mug"]) .name > span { background: none; color: var(--ink); }
+.pass[data-skin]:not([data-skin="mug"]) .ghost { color: var(--ink); opacity: .07; }
+.skins { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+.skins button { width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); cursor: pointer; }
+.skins button[aria-checked="true"] { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #b8954a; }
