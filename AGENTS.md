@@ -37,8 +37,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - 코드(.md 제외)가 바뀐 채 턴이 끝나면 `npx tsc --noEmit`이 자동으로 돈다. 실패하면 고칠 때까지 끝낼 수 없다.
 - `git push`·`vercel`·`firebase deploy`·`rules:deploy`는 지금 작업 트리에 대한 Codex 리뷰 기록이 없으면 막힌다.
   배포 전에 `node scripts/codex-review.cjs`로 리뷰받고, 지적 사항을 소유자에게 보고한 뒤 승인을 받는다.
-  리뷰어는 사장님이 고른다(챗젬클). **기본값은 `scripts/reviewers.txt`**: `gemini`=클로드+제미나이(지금 기본), `codex+gemini`=클로드+코덱스+제미나이, `claude`=클로드로만.
-  - 사장님이 "이번엔 챗GPT도 같이 검증해" → 그 한 번만 `--with-codex`. "이번엔 클로드로만" → `--claude-only`. "챗 빼" → `--no-codex`.
+  리뷰어는 사장님이 고른다(챗젬클). **기본값은 `scripts/reviewers.txt`**: `claude`=클로드로만(지금 기본, 2026-12-12 사장님 지시), `gemini`=클로드+제미나이, `codex+gemini`=클로드+코덱스+제미나이.
+  - 사장님이 "이번엔 제미나이도 같이" → 그 한 번만 `--with-gemini`. "챗GPT도 같이 검증해" → `--with-codex`(셋 다). "클로드로만" → `--claude-only`.
   - 사장님이 "앞으로 기본은 ~로" 하면 `scripts/reviewers.txt`를 그 값으로 바꾸고 커밋한다. 사장님 말 없이 바꾸지 않는다.
   - Codex를 쓰는 리뷰에서 Codex가 사용 한도에 걸리면 자동으로 Gemini만으로 진행하고 그 사실을 보고한다.
 - **git 목줄(`.githooks/pre-push`)은 도구와 상관없이 걸린다.** 누가 push 하든 검사 통과와 Codex 리뷰 기록이 없으면 막힌다. 새로 클론했으면 `git config core.hooksPath .githooks`로 켠다.

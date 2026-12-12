@@ -11,12 +11,12 @@ const root = path.resolve(__dirname, '..');
 const git = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8' }).stdout.trim();
 // firebase deploy 는 작업 트리를 그대로 올리므로, 기록은 HEAD 가 아니라 작업 트리 지문에 묶는다.
 const head = require('./claude-deploy-gate.cjs').treeFingerprint();
-// 리뷰어 선택(소유자가 고름). 기본값은 scripts/reviewers.txt 한 줄: gemini(클로드+제미나이, 기본) | codex+gemini(셋 다) | claude(클로드로만).
-// 이번 한 번만 바꿀 땐: --with-codex(셋 다) | --no-codex(클로드+제미나이) | --claude-only(클로드로만).
-let mode = 'gemini';
+// 리뷰어 선택(소유자가 고름). 기본값은 scripts/reviewers.txt 한 줄: claude(클로드로만, 기본) | gemini(클로드+제미나이) | codex+gemini(셋 다).
+// 이번 한 번만 바꿀 땐: --with-gemini 또는 --no-codex(클로드+제미나이) | --with-codex(셋 다) | --claude-only(클로드로만).
+let mode = 'claude';
 try { mode = fs.readFileSync(path.join(__dirname, 'reviewers.txt'), 'utf8').trim() || mode; } catch {}
 if (process.argv.includes('--with-codex')) mode = 'codex+gemini';
-if (process.argv.includes('--no-codex')) mode = 'gemini';
+if (process.argv.includes('--no-codex') || process.argv.includes('--with-gemini')) mode = 'gemini';
 if (process.argv.includes('--claude-only')) mode = 'claude';
 if (!['gemini', 'codex+gemini', 'claude'].includes(mode)) { console.error(`reviewers.txt 값이 이상하다: "${mode}" (gemini | codex+gemini | claude)`); process.exit(1); }
 const useCodex = mode === 'codex+gemini';
