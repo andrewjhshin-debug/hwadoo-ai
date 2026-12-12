@@ -1019,7 +1019,7 @@ export default function AdminPage() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-3xl flex-1 px-6 py-12">
+    <div className="mx-auto w-full max-w-3xl flex-1 px-6 py-12 md:pt-36">
       <h1 className="text-center text-xs tracking-[0.5em] text-gold-soft">
         뒷방
       </h1>
