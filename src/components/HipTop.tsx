@@ -60,7 +60,7 @@ export default function HipTop({
         </svg>
       </Link>
       {/* 형(12-12): 「로그인 안 됐을 때도 我 넣어, 그걸 눌러야 로그인되게」 — 내 도량으로. 안 들어왔으면 거기 로그인 단추가 있다 */}
-      <Link href="/settings" aria-label="내 도량 · 로그인" className="hip-top-ico"><b>我</b></Link>
+      <Link href="/settings" aria-label="내 도량" className="hip-top-ico"><b>我</b></Link>
       {/* 형(2026-11-24): 「오른쪽 위 세줄 메뉴 같은거 충분히 활용」.
           我 는 아래 띠 我 와 같은 길이라 겹쳤다 — 그 자리에 ☰(전체 메뉴, DoryangMenu) */}
       <button type="button" className="hip-top-ico hip-menu-btn" aria-label="전체 메뉴" aria-haspopup="dialog" onClick={openMenu}>
