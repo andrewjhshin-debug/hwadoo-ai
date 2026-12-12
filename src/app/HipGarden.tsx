@@ -1,4 +1,5 @@
 "use client";
+import SocialLogin from "@/components/SocialLogin";
 
 // ─────────────────────────────────────────────────────────────
 // 뜰 — 폰 판. 한지 활자.
@@ -276,6 +277,7 @@ export function HipGardenEmpty({
               >
                 {join.busy ? "여는 중" : "구글로 시작하기"}
               </button>
+              <SocialLogin />
               {join.error && <p className="hip-gate-bad">{join.error}</p>}
               <button onClick={join.onClose} className="hip-gate-later">
                 다음에

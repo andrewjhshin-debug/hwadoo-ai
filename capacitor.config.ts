@@ -19,7 +19,7 @@ const config: CapacitorConfig = {
     url: "https://www.hwa-du.com",
     cleartext: false,
     // 도량 밖 주소는 앱 안에서 열지 않고 바깥 브라우저로 넘긴다
-    allowNavigation: ["www.hwa-du.com", "hwa-du.com"],
+    allowNavigation: ["www.hwa-du.com", "hwa-du.com", "*.kakao.com", "nid.naver.com"], // 카카오·네이버 로그인은 앱 안에서 다녀온다
   },
   android: {
     backgroundColor: "#ECEEF1",

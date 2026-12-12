@@ -20,6 +20,7 @@ import {
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithCredential,
+  signInWithCustomToken,
   signInWithPopup,
   signInWithRedirect,
   getRedirectResult,
@@ -658,6 +659,12 @@ export async function loginWithGoogle() {
 export async function reauthGoogle() {
   const u = auth.currentUser;
   if (!u) throw new Error("로그인이 필요해요");
+  // 카카오·네이버 계정은 그쪽에 한 번 더 다녀온다 — 돌아오면 로그인이 새것이 되어 지우기가 통한다
+  const via = u.uid.split(":")[0];
+  if (via === "kakao" || via === "naver") {
+    loginWith(via);
+    return new Promise<never>(() => {}); // 창이 떠나는 중
+  }
   const 다리 = 앱다리();
   if (다리) {
     const r = await 다리.signInWithGoogle({ skipNativeAuth: true });
@@ -675,6 +682,25 @@ export function resumeRedirectLogin() {
   getRedirectResult(auth).then(recordSignIn).catch(() => {
     /* 돌아온 길이 없으면 그만이다 */
   });
+  // 카카오·네이버에서 돌아오면 서버(/api/auth/[provider])가 맞춤 토큰을 주소 # 에 얹어 보낸다
+  if (typeof window === "undefined") return;
+  const h = window.location.hash;
+  const m = h.match(/hwadu-ct=([^&]+)/);
+  if (!m && !h.includes("hwadu-login-error")) return;
+  history.replaceState(null, "", window.location.pathname + window.location.search);
+  // 이 탭이 떠난 길인지 — 남이 보낸 링크로 남의 계정에 앉히지 못하게(로그인 CSRF)
+  const n = h.match(/[#&]n=([^&]+)/)?.[1];
+  const mine = sessionStorage.getItem(OAUTH_N);
+  sessionStorage.removeItem(OAUTH_N);
+  if (m && n && mine && n === mine) signInWithCustomToken(auth, decodeURIComponent(m[1])).then(recordSignIn).catch(() => {});
+}
+
+/** 카카오·네이버 — 같은 창으로 다녀온다(설치 앱 WebView 도 그대로) */
+const OAUTH_N = "hwadu-oauth-n";
+export function loginWith(provider: "kakao" | "naver") {
+  const n = crypto.randomUUID();
+  sessionStorage.setItem(OAUTH_N, n);
+  window.location.href = `/api/auth/${provider}?n=${n}`;
 }
 
 export async function logout(flush = true) {
