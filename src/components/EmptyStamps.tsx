@@ -30,7 +30,8 @@ export default function EmptyStamps() {
   const [log, setLog] = useState<EmptyEntry[] | null>(null);
   const [today, setToday] = useState("");
   const [view, setView] = useState<{ y: number; m: number } | null>(null);
-  const [tab, setTab] = useState<Tab>(EMPTINESSES[0].id);
+  // 형(12-13): 「무지출 등 눌리면 달력 떠」 — 처음엔 접어 두고, 누른 것만 편다. 다시 누르면 접힌다
+  const [tab, setTab] = useState<Tab | null>(null);
 
   useEffect(() => {
     const now = new Date();
@@ -57,7 +58,7 @@ export default function EmptyStamps() {
     return <div className="emp-box" aria-hidden />;
   }
 
-  const kind: EmptyKind | undefined = tab;
+  const kind: EmptyKind | undefined = tab ?? undefined;
   const full = kind ? 1 : EMPTINESSES.length; // 이만큼 차야 진한 칸
   const marks = monthlyEmptiness(view.y, view.m, kind, log);
   const lead = new Date(view.y, view.m - 1, 1).getDay(); // 1일 앞의 빈 칸
@@ -81,13 +82,14 @@ export default function EmptyStamps() {
             role="tab"
             aria-selected={tab === t}
             className="emp-tab"
-            onClick={() => setTab(t)}
+            onClick={() => setTab(tab === t ? null : t)}
           >
             {EMPTY_BY_ID[t].name}
           </button>
         ))}
       </div>
 
+      {kind && (
       <section className="emp-card rise rise-d2">
         <header className="emp-head">
           <Arrow dir="prev" onClick={() => move(-1)} />
@@ -138,6 +140,7 @@ export default function EmptyStamps() {
 
         {/* 「N일 · N일째」 줄은 걷었다 — 형: 「이딴 말 지우고」 */}
       </section>
+      )}
 
     </div>
   );

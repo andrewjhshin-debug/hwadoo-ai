@@ -17,7 +17,7 @@
 // 숨기지 않고 opacity 로만 다룬다.
 // ─────────────────────────────────────────────────────────────
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { auth } from "@/lib/firebase";
 import { KeepSentence } from "./SavedSentences";
@@ -76,7 +76,9 @@ export default function ThoughtRoom({
   // ── 선지식 — 막히면 묻는다. 형: 「선지식의 도움 이런 느낌, 막히면 묻기 정도로」
   // 열쇠가 서버에 없으면 단추를 아예 안 그린다(/api/zen GET).
   const [zenOn, setZenOn] = useState(false);
-  const [zen, setZen] = useState<{ say: string; left: number } | null>(null);
+  // 형(12-13): 「AI 능동형 느낌으로」 — 묻기 단추를 누를 때만 말하던 것을, 한 줄 적으면
+  // 선지식이 먼저 받아친다. 받은 말은 그 줄의 시각(at)에 매어 기기에 남긴다(kvSync 가 계정으로).
+  const [zen, setZen] = useState<Record<number, string>>({});
   const [zenBusy, setZenBusy] = useState(false);
   const [zenErr, setZenErr] = useState("");
   useEffect(() => {
@@ -90,21 +92,27 @@ export default function ThoughtRoom({
     "「한 손으로 치는 손뼉 소리를 들어 보라.」 — 소리를 찾지 말고, 찾는 놈을 보라.",
     "혜능이 말했다. 「바람도 깃발도 아니다. 그대 마음이 움직인다.」",
   ];
-  const askZen = async () => {
-    const last = list.at(-1)?.text?.trim();
-    const mine = draft.trim() || last || "";
-    if (!mine || zenBusy) return;
+  const zenKey = (k: string) => `hwadu.zen.${k}`;
+  const keepZen = (k: string, at: number, say: string) => {
+    let m: Record<number, string> = {};
+    try { m = JSON.parse(localStorage.getItem(zenKey(k)) ?? "{}"); } catch {}
+    m[at] = say;
+    try { localStorage.setItem(zenKey(k), JSON.stringify(m)); } catch {}
+    setZen(m);
+  };
+  const askZen = async (mine: string, at: number) => {
     const u = auth.currentUser;
-    if (!u) { setZenErr("들어온 뒤에 물을 수 있어요"); return; }
+    if (!u || !sessionKey || zenBusy) return; // 손님은 조용히 — 적은 말은 이미 남았다
+    const k = sessionKey;
     setZenBusy(true); setZenErr("");
+    const 옛말 = () => 옛선문답[at % 옛선문답.length];
     try {
       const r = await fetch("/api/zen", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${await u.getIdToken()}` }, body: JSON.stringify({ question, answer: mine, day }) });
-      const j = (await r.json().catch(() => ({}))) as { say?: string; left?: number; error?: string };
+      const j = (await r.json().catch(() => ({}))) as { say?: string; error?: string };
       // 형: 「자리를 비웠어요 이 말 없애고」 — 답이 못 오면 옛 선문답 한 줄로 받는다. 빈손으로 돌려보내지 않는다
-      if (r.status === 429) setZenErr("오늘 세 번 다 물었어요. 나머진 내 생각으로.");
-      else if (!r.ok || !j.say) setZen({ say: 옛선문답[Math.floor(Math.random() * 옛선문답.length)], left: j.left ?? 0 });
-      else setZen({ say: j.say, left: j.left ?? 0 });
-    } catch { setZen({ say: 옛선문답[Math.floor(Math.random() * 옛선문답.length)], left: 0 }); }
+      if (r.status === 429) setZenErr("오늘 선지식은 여기까지");
+      else keepZen(k, at, r.ok && j.say ? j.say : 옛말());
+    } catch { keepZen(k, at, 옛말()); }
     finally { setZenBusy(false); }
   };
 
@@ -121,6 +129,7 @@ export default function ThoughtRoom({
     setHasHwadu(!!s.current);
     setSessionKey(s.current ? `${s.current.hwaduId}-${s.current.receivedAt}` : "");
     setList(parseThoughts(s.current?.notes));
+    try { setZen(s.current ? JSON.parse(localStorage.getItem(`hwadu.zen.${s.current.hwaduId}-${s.current.receivedAt}`) ?? "{}") : {}); } catch { setZen({}); }
     setQuestion(s.current ? sessionQuestion(s.current) : "");
     if (s.current) {
       const d = dayCount(s.current);
@@ -139,7 +148,7 @@ export default function ThoughtRoom({
   // 말이 늘면 아래로 따라 내려간다
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: "end" });
-  }, [list.length]);
+  }, [list.length, zenBusy]);
 
   /** 지금 저장된 글을 통째로 갈아 끼운다 */
   const write = (next: string): boolean => {
@@ -168,7 +177,11 @@ export default function ThoughtRoom({
       setHasHwadu(false);
       return;
     }
-    if (write(appendThought(s.current.notes, body))) setDraft("");
+    const next = appendThought(s.current.notes, body);
+    if (!write(next)) return;
+    setDraft("");
+    const at = parseThoughts(next).at(-1)?.at;
+    if (zenOn && at) void askZen(body, at);
   };
 
   /** 한 마디를 지운다 — 빈 글로 고치는 것이 곧 삭제다(thoughts.ts) */
@@ -252,6 +265,10 @@ export default function ThoughtRoom({
       <style>{`
         @keyframes tr-in { from{opacity:0; transform:translateY(8px)} to{opacity:1;transform:none} }
         .tr-say { animation: tr-in .28s ease-out both }
+        @keyframes tr-dot { 0%,80%,100%{opacity:.25} 40%{opacity:1} }
+        .tr-dots { display:inline-flex; gap:5px }
+        .tr-dots i { width:6px; height:6px; border-radius:50%; background:#a9792a; animation: tr-dot 1.2s infinite }
+        .tr-dots i:nth-child(2) { animation-delay:.15s } .tr-dots i:nth-child(3) { animation-delay:.3s }
       `}</style>
 
       {/* ── 오간 말 ── */}
@@ -276,11 +293,9 @@ export default function ThoughtRoom({
         {guide && (
           <div className="tr-say flex justify-start">
             <div className="max-w-[85%]">
+              <p className="mb-1.5 text-left text-[10px] tracking-[0.06em] text-gold-soft">善知識 · {day}일째</p>
               <div className="rounded-[16px] rounded-tl-[4px] border border-ink-3 bg-ink-2/60 px-4 py-3">
-                <p className="text-[10px] tracking-[0.28em] text-gold-soft">
-                  {day}일째
-                </p>
-                <p className="mt-1.5 break-keep text-[13px] leading-7 text-hanji-dim">
+                <p className="break-keep text-[13px] leading-7 text-hanji-dim">
                   {guide}
                 </p>
               </div>
@@ -290,7 +305,8 @@ export default function ThoughtRoom({
 
         {/* 오른쪽 — 내가 답한다 */}
         {list.map((t, i) => (
-          <div key={`${t.at}-${i}`} className="tr-say flex justify-end">
+          <Fragment key={`${t.at}-${i}`}>
+          <div className="tr-say flex justify-end">
             <div className="group max-w-[85%]">
               {editing === i ? (
                 <div className="rounded-[16px] rounded-tr-[4px] border border-gold/50 bg-ink/50 p-2">
@@ -383,17 +399,15 @@ export default function ThoughtRoom({
               </div>
             </div>
           </div>
+          {zen[t.at] && <Zen say={zen[t.at]} />}
+          </Fragment>
         ))}
 
-        {zen && (
-          <div className="tr-say flex justify-start">
-            <div className="max-w-[85%]">
-              <p className="mb-1.5 text-left text-[10px] tracking-[0.06em] text-gold-soft">善知識</p>
-              <div className="rounded-[16px] rounded-tl-[4px] border border-gold/35 bg-gold/[0.06] px-4 py-3">
-                <p className="break-keep font-serif text-[14.5px] leading-7 text-hanji">{zen.say}</p>
-              </div>
-              <KeepSentence text={zen.say} source="선지식" />
-              <p className="mt-1 pl-1 text-[10.5px] text-hanji-faint">오늘 {zen.left}번 더</p>
+        {/* 선지식이 받아치는 중 — 점 셋 */}
+        {zenBusy && (
+          <div className="tr-say flex justify-start" aria-label="선지식이 답하는 중">
+            <div className="rounded-[16px] rounded-tl-[4px] border border-gold/35 bg-gold/[0.06] px-4 py-3.5">
+              <span className="tr-dots" aria-hidden><i /><i /><i /></span>
             </div>
           </div>
         )}
@@ -433,16 +447,6 @@ export default function ThoughtRoom({
               el.style.height = `${Math.min(160, el.scrollHeight)}px`;
             }}
           />
-          {zenOn && hasHwadu && (
-            <button
-              onClick={askZen}
-              disabled={zenBusy || !(draft.trim() || list.length)}
-              aria-label="선지식에게 묻기"
-              className="mb-0.5 shrink-0 rounded-full border border-[#e4ddd2] bg-white px-3 py-1.5 text-[12.5px] font-medium text-[#1c1a17] disabled:opacity-40"
-            >
-              {zenBusy ? "…" : "묻기"}
-            </button>
-          )}
           <button
             onClick={send}
             disabled={!draft.trim()}
@@ -454,6 +458,21 @@ export default function ThoughtRoom({
             </svg>
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** 선지식의 한 마디 — 왼쪽, 화두와 같은 금빛 */
+function Zen({ say }: { say: string }) {
+  return (
+    <div className="tr-say flex justify-start">
+      <div className="max-w-[85%]">
+        <p className="mb-1.5 text-left text-[10px] tracking-[0.06em] text-gold-soft">善知識</p>
+        <div className="rounded-[16px] rounded-tl-[4px] border border-gold/35 bg-gold/[0.06] px-4 py-3">
+          <p className="break-keep font-serif text-[14.5px] leading-7 text-hanji">{say}</p>
+        </div>
+        <KeepSentence text={say} source="선지식" />
       </div>
     </div>
   );

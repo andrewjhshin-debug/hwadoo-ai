@@ -371,16 +371,20 @@ export function HipGardenHolding({
           <HipTop />
         </HipHeader>
 
-        <div className="hip-screen-mid">
+        <div className="hip-screen-mid hip-home-mid">
           {/* 큰 것 하나 — 오브제가 아니라 **물음**이다 */}
-          <Q question={question} source={source} tail={<KeepSentence text={saveText ?? question} source={source} />} />
-          {/* 형: 「내려」 — ○ 를 머리에서 물음 바로 아래로.
-              머리 오른쪽에는 이미 넷(연꽃·음소거·쪽지·我)이 서 있어서
-              ○ 가 다섯째로 묻혔다. 「물음만 보기」는 **물음에 딸린 일**이니
-              물음 밑에 두는 것이 맞다 — 손도 거기서 가깝다. */}
-          <button type="button" onClick={onFocus} className="hip-only-go">
-            집중하기
-          </button>
+          {/* 형(12-13): 「집중하기는 저장 옆에 작게」 — ○ 는 간직 표 옆에 붙는다.
+              물음 밑에 따로 서 있으니 물음이 위로 밀려 가운데를 잃었다. */}
+          <Q
+            question={question}
+            source={source}
+            tail={
+              <>
+                <KeepSentence text={saveText ?? question} source={source} />
+                <button type="button" onClick={onFocus} aria-label="집중하기" className="hip-q-focus" />
+              </>
+            }
+          />
         </div>
 
         {/* ── 바닥 ──
