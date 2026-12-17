@@ -169,7 +169,7 @@ export function HipGardenEmpty({
             {(
               [
                 ["adult", "성인"],
-                ["student", "어린이"],
+                ["student", "쉬운"],
               ] as const
             ).map(([k, l]) => (
               <button

@@ -33,4 +33,6 @@
 .pass[data-skin]:not([data-skin="mug"]) .ghost { color: var(--ink); opacity: .07; }
 .skins { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
 .skins button { width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); cursor: pointer; }
+.skins button { position: relative; }
+.skins button::before { content: ""; position: absolute; inset: -8px -4px; } /* 점은 18px, 누름 자리는 34px */
 .skins button[aria-checked="true"] { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #b8954a; }

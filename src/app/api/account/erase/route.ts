@@ -84,6 +84,20 @@ export async function POST(req: Request) {
   const sent = await db.collection("hoehyang-sent").where("uid", "==", uid).limit(400).get();
   if (!sent.empty) { const sb = db.batch(); sent.docs.forEach((d) => sb.delete(d.ref)); await sb.commit(); }
 
+  // 12-17 출시 점검: 방침은 「탈퇴 시 지체 없이 파기」인데 걷지 않던 칸들.
+  // 내 글(댓글 줄기째)·시절인연·초·알림·알림 낱말·우리 절·선지식 횟수.
+  // 연꽃 지갑·주문은 위 주석대로 결제 장부라 남긴다.
+  for (const [col, field] of [["posts", "authorUid"], ["moments", "uid"], ["candles", "uid"]] as const) {
+    for (;;) {
+      const own = await db.collection(col).where(field, "==", uid).limit(100).get();
+      if (own.empty) break;
+      await Promise.all(own.docs.map((d) => db.recursiveDelete(d.ref)));
+      if (own.size < 100) break;
+    }
+  }
+  await db.recursiveDelete(db.doc(`alerts/${uid}`)).catch(() => {});
+  await Promise.all([`alert-keywords/${uid}`, `temple-members/${uid}`, `zen-asks/${uid}`].map((p) => db.doc(p).delete().catch(() => {})));
+
   await getAuth(app).deleteUser(uid);
   return Response.json({ ok: true });
 }

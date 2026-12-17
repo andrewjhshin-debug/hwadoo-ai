@@ -101,11 +101,16 @@ export default function ThoughtRoom({
     setZen(m);
   };
   const askZen = async (mine: string, at: number) => {
+    if (!sessionKey || zenBusy) return;
     const u = auth.currentUser;
-    if (!u || !sessionKey || zenBusy) return; // 손님은 조용히 — 적은 말은 이미 남았다
     const k = sessionKey;
     setZenBusy(true); setZenErr("");
     const 옛말 = () => 옛선문답[at % 옛선문답.length];
+    // 손님·열쇠 없는 서버 — 빈손으로 두지 않는다. 옛 선문답 한 줄로 받아친다(12-17: 「AI 대기」만 떠 있던 것)
+    if (!u || !zenOn) {
+      window.setTimeout(() => { keepZen(k, at, 옛말()); setZenBusy(false); }, 900);
+      return;
+    }
     try {
       const r = await fetch("/api/zen", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${await u.getIdToken()}` }, body: JSON.stringify({ question, answer: mine, day }) });
       const j = (await r.json().catch(() => ({}))) as { say?: string; error?: string };
@@ -181,7 +186,7 @@ export default function ThoughtRoom({
     if (!write(next)) return;
     setDraft("");
     const at = parseThoughts(next).at(-1)?.at;
-    if (zenOn && at) void askZen(body, at);
+    if (at) void askZen(body, at);
   };
 
   /** 한 마디를 지운다 — 빈 글로 고치는 것이 곧 삭제다(thoughts.ts) */

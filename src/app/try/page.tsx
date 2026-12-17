@@ -273,7 +273,7 @@ export default function TryPage() {
             {(
               [
                 { key: "adult", label: "성인의 화두" },
-                { key: "student", label: "학생·어린이" },
+                { key: "student", label: "쉬운 화두" },
               ] as const
             ).map((o) => {
               const active = audience === o.key;

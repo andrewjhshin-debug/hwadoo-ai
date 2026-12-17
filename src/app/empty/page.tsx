@@ -19,7 +19,7 @@ export default function EmptyPage() {
   return (
     <div className="emp">
       <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>비움</h1>
-      <EmptyStamps />
+      <EmptyStamps open="jichul" />
     </div>
   );
 }

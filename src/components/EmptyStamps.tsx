@@ -25,13 +25,14 @@ import {
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 type Tab = EmptyKind;
 
-export default function EmptyStamps() {
+/** open — 처음부터 펼칠 갈래. 비움 화면(/empty)은 달력 보러 오는 곳이라 무지출을 펴서 연다 */
+export default function EmptyStamps({ open }: { open?: EmptyKind } = {}) {
   // 서랍은 붙고 난 뒤에 연다 — 서버 그림과 어긋나면 하이드레이션이 깨진다
   const [log, setLog] = useState<EmptyEntry[] | null>(null);
   const [today, setToday] = useState("");
   const [view, setView] = useState<{ y: number; m: number } | null>(null);
   // 형(12-13): 「무지출 등 눌리면 달력 떠」 — 처음엔 접어 두고, 누른 것만 편다. 다시 누르면 접힌다
-  const [tab, setTab] = useState<Tab | null>(null);
+  const [tab, setTab] = useState<Tab | null>(open ?? null);
 
   useEffect(() => {
     const now = new Date();

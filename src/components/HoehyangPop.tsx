@@ -64,8 +64,12 @@ export default function HoehyangPop() {
 
   useEffect(() => {
     if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(null), 5200);
-    return () => window.clearTimeout(timer);
+    // 숨은 화면에서 뜬 알림은 본 적이 없다 — 화면이 다시 보일 때부터 센다
+    let timer = 0;
+    const start = () => { if (!document.hidden && !timer) timer = window.setTimeout(() => setNotice(null), 5200); };
+    start();
+    document.addEventListener("visibilitychange", start);
+    return () => { window.clearTimeout(timer); document.removeEventListener("visibilitychange", start); };
   }, [notice]);
 
   return (

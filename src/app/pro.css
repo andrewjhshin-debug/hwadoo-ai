@@ -187,3 +187,8 @@ nav.hip-mala button span { font-size: 11.5px !important; letter-spacing: -0.01em
 .me-acc-out { flex: none; height: 34px; padding: 0 14px; border: 1px solid var(--pro-line); border-radius: 999px; background: var(--pro-card); font: 500 13px/1 var(--font-sans); letter-spacing: 0; color: var(--pro-ink); cursor: pointer; }
 .me-acc-out:active { background: rgba(26, 23, 20, 0.04); }
 .me .hip-acc-erase { margin-top: 12px; }
+
+/* 누름 자리 — 그림은 작아도 손가락은 크다(12-17 전 화면 점검: 18~28px 단추들).
+   모양은 그대로 두고 보이지 않는 테두리로만 넓힌다 */
+.yA-me, .yA-tabs > a, .hip-lane-arrow, .hip-alerts > header > a { position: relative; }
+.yA-me::before, .yA-tabs > a::before, .hip-lane-arrow::before, .hip-alerts > header > a::before { content: ""; position: absolute; inset: -10px -6px; }

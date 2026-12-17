@@ -54,7 +54,7 @@ export default function RoomPage() {
       <h1 className="pro-title"><Link href="/" aria-label="뒤로">‹</Link>사유의 방</h1>
 
       {/* 오간 말 — 오른쪽이 화두, 왼쪽이 나 */}
-      <div className="rise rise-d1 mt-4 flex min-h-[62vh] flex-1 flex-col overflow-hidden rounded-[16px] border border-ink-3 bg-ink-2/40">
+      <div className="rise rise-d1 mt-4 flex h-[calc(100dvh-300px)] min-h-[360px] flex-col overflow-hidden rounded-[16px] border border-ink-3 bg-ink-2/40">
         <ThoughtRoom />
       </div>
 
