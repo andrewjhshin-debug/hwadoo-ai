@@ -152,6 +152,11 @@ export default function PrivacyPage() {
             <li>네이버 애널리틱스 — 방문 통계(익명)</li>
             <li>Sentry — 오류 기록. 사용자가 쓴 글은 보내지 않습니다</li>
             <li>Resend — 알림 이메일 발송</li>
+            <li>
+              Google Gemini API — 사유의 방에서 로그인한 이용자가 적은 한 줄과
+              지금 화두·품은 날수를 보내 선지식의 한 마디를 받습니다. 계정 식별자·
+              이메일은 보내지 않으며, 하루 세 번까지입니다
+            </li>
           </ul>
           <p className="mt-3">
             산신각의 상세 AI 풀이와 판매는 현재 준비 중으로, 산신각 정보를 Gemini에
@@ -199,7 +204,7 @@ export default function PrivacyPage() {
         </section>
 
         <p className="border-t border-ink-3 pt-6 text-xs text-hanji-faint">
-          시행일: 2026년 12월 12일 (카카오·네이버 로그인 항목 추가. 이전 판: 2026년 10월 31일)
+          시행일: 2026년 12월 17일 (선지식 AI 위탁 추가. 이전 판: 2026년 12월 12일)
         </p>
       </div>
     </div>
