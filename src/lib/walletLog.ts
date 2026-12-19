@@ -40,6 +40,7 @@ export function 쓰임말(why: string): string {
     giwa: "기와 불사",
     deung: "연등 공양",
     zen: "선지식 묻기",
+    "zen-refund": "선지식 묻기 돌려받음",
   };
   return 표[why] ?? (why || "사용");
 }

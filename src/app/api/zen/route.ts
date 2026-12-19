@@ -64,13 +64,16 @@ export async function POST(req: Request) {
   const ref = db.doc(`zen-asks/${uid}`);
   // 하루몫을 넘기면 한 번에 연꽃 한 송이(형 12-19). 주인은 늘 무료
   const 주인 = isAdminAccount({ uid, email, emailVerified: !!email });
+  let 갈래: "free" | "paid" = "free"; // 거둔 송이가 어느 쪽이었나 — 돌려줄 때 그대로
   const left = await db.runTransaction(async (tx) => {
     const d = (await tx.get(ref)).data() as { day?: string; n?: number } | undefined;
     const n = d?.day === 오늘 ? d.n ?? 0 : 0;
     if (n >= 하루몫 && !주인) {
       if (!pay) return -1;
+      // 확인과 거두기를 한 트랜잭션에서 — 마지막 한 송이로 여러 번 묻지 못하게
       const w = await tx.get(db.doc(`wallets/${uid}`));
-      return (w.exists ? 갖춘지갑(w.data()).lotus : FIRST_GRANT) >= 1 ? -3 : -2;
+      갈래 = (w.exists ? 갖춘지갑(w.data()).free : FIRST_GRANT) >= 1 ? "free" : "paid";
+      return (await 연꽃쓰기(tx, db, uid, 1, "zen")) ? -3 : -2;
     }
     tx.set(ref, { day: 오늘, n: n + 1, at: FieldValue.serverTimestamp() });
     return Math.max(0, 하루몫 - (n + 1));
@@ -94,15 +97,22 @@ export async function POST(req: Request) {
   // 앞의 것이 열쇠 문제(401/403)로 막히면 다른 꼴로 한 번 더 두드린다
   let r = await 부르기({ "x-goog-api-key": key });
   if (r && (r.status === 401 || r.status === 403)) r = await 부르기({ authorization: `Bearer ${key}` });
+  // 답을 못 받았으면 거둔 송이를 돌려준다
+  const 돌려주기 = async () => {
+    if (left !== -3) return;
+    const 지갑 = db.doc(`wallets/${uid}`);
+    await db.runTransaction(async (tx) => {
+      tx.set(지갑, { lotus: FieldValue.increment(1), [갈래]: FieldValue.increment(1) }, { merge: true });
+      tx.set(db.collection(`wallet-log/${uid}/list`).doc(), { n: 1, free: 갈래 === "free" ? 1 : 0, paid: 갈래 === "paid" ? 1 : 0, why: "zen-refund", at: FieldValue.serverTimestamp() });
+    }).catch((e) => console.error("zen refund", uid, e));
+  };
   if (!r || !r.ok) {
+    await 돌려주기();
     console.error("zen upstream", r?.status, (await r?.text().catch(() => ""))?.slice(0, 300));
     return Response.json({ error: "upstream", left: Math.max(0, left) }, { status: 502 });
   }
   const j = (await r.json().catch(() => null)) as { candidates?: { content?: { parts?: { text?: string }[] } }[] } | null;
   const text = (j?.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("").trim().replace(/[*_`"“”]/g, "").slice(0, 140);
-  if (!text) return Response.json({ error: "empty", left: Math.max(0, left) }, { status: 502 });
-  // 답이 온 뒤에야 거둔다 — 실패한 물음에 값을 받지 않는다
-  // ponytail: 확인과 차감 사이에 다른 데서 마지막 송이를 쓰면 한 번은 공짜로 나간다. 감수
-  if (값치를것) await db.runTransaction((tx) => 연꽃쓰기(tx, db, uid, 1, "zen")).catch(() => false);
+  if (!text) { await 돌려주기(); return Response.json({ error: "empty", left: 0 }, { status: 502 }); }
   return Response.json({ say: text, left: 값치를것 ? 0 : left });
 }
