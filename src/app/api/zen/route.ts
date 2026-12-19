@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// 선지식(善知識) — 막히면 묻는다. 하루 세 번.
+// 선지식(善知識) — 막히면 묻는다. 하루 세 번 무료, 그 뒤엔 한 번에 연꽃 한 송이.
 //
 // 형: 「선문답? 선지식의 도움 이런 느낌으로. 막히면 묻기 정도로」
 //     「AI 시대 엣지 — 논술·논리까지 높일 수 있어」
@@ -12,6 +12,9 @@
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
+import { FIRST_GRANT, isAdminAccount } from "@/lib/config";
+import { 연꽃쓰기 } from "@/lib/walletSpend";
+import { 갖춘지갑 } from "@/lib/wallet";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -41,9 +44,15 @@ export async function POST(req: Request) {
   const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/, "");
   if (!token) return Response.json({ error: "no-token" }, { status: 401 });
   let uid = "";
-  try { uid = (await getAuth(app).verifyIdToken(token)).uid; } catch { return Response.json({ error: "bad-token" }, { status: 401 }); }
+  let email: string | undefined;
+  try {
+    const t = await getAuth(app).verifyIdToken(token);
+    uid = t.uid;
+    email = t.email_verified ? (t.email ?? undefined) : undefined;
+  } catch { return Response.json({ error: "bad-token" }, { status: 401 }); }
 
-  const body = (await req.json().catch(() => null)) as { question?: unknown; answer?: unknown; day?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as { question?: unknown; answer?: unknown; day?: unknown; pay?: unknown } | null;
+  const pay = body?.pay === true;
   const question = typeof body?.question === "string" ? body.question.trim().slice(0, 300) : "";
   const answer = typeof body?.answer === "string" ? body.answer.trim().slice(0, 500) : "";
   const day = typeof body?.day === "number" && Number.isFinite(body.day) ? Math.max(1, Math.floor(body.day)) : 1;
@@ -53,14 +62,22 @@ export async function POST(req: Request) {
   const 오늘 = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
   const db = getFirestore(app);
   const ref = db.doc(`zen-asks/${uid}`);
+  // 하루몫을 넘기면 한 번에 연꽃 한 송이(형 12-19). 주인은 늘 무료
+  const 주인 = isAdminAccount({ uid, email, emailVerified: !!email });
   const left = await db.runTransaction(async (tx) => {
     const d = (await tx.get(ref)).data() as { day?: string; n?: number } | undefined;
     const n = d?.day === 오늘 ? d.n ?? 0 : 0;
-    if (n >= 하루몫) return -1;
+    if (n >= 하루몫 && !주인) {
+      if (!pay) return -1;
+      const w = await tx.get(db.doc(`wallets/${uid}`));
+      return (w.exists ? 갖춘지갑(w.data()).lotus : FIRST_GRANT) >= 1 ? -3 : -2;
+    }
     tx.set(ref, { day: 오늘, n: n + 1, at: FieldValue.serverTimestamp() });
-    return 하루몫 - (n + 1);
+    return Math.max(0, 하루몫 - (n + 1));
   });
-  if (left < 0) return Response.json({ error: "quota", left: 0 }, { status: 429 });
+  if (left === -1) return Response.json({ error: "need-lotus", left: 0 }, { status: 402 });
+  if (left === -2) return Response.json({ error: "no-lotus", left: 0 }, { status: 402 });
+  const 값치를것 = left === -3;
 
   const 보낼것 = JSON.stringify({
     system_instruction: { parts: [{ text: 선지식 }] },
@@ -79,10 +96,13 @@ export async function POST(req: Request) {
   if (r && (r.status === 401 || r.status === 403)) r = await 부르기({ authorization: `Bearer ${key}` });
   if (!r || !r.ok) {
     console.error("zen upstream", r?.status, (await r?.text().catch(() => ""))?.slice(0, 300));
-    return Response.json({ error: "upstream", left }, { status: 502 });
+    return Response.json({ error: "upstream", left: Math.max(0, left) }, { status: 502 });
   }
   const j = (await r.json().catch(() => null)) as { candidates?: { content?: { parts?: { text?: string }[] } }[] } | null;
   const text = (j?.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("").trim().replace(/[*_`"“”]/g, "").slice(0, 140);
-  if (!text) return Response.json({ error: "empty", left }, { status: 502 });
-  return Response.json({ say: text, left });
+  if (!text) return Response.json({ error: "empty", left: Math.max(0, left) }, { status: 502 });
+  // 답이 온 뒤에야 거둔다 — 실패한 물음에 값을 받지 않는다
+  // ponytail: 확인과 차감 사이에 다른 데서 마지막 송이를 쓰면 한 번은 공짜로 나간다. 감수
+  if (값치를것) await db.runTransaction((tx) => 연꽃쓰기(tx, db, uid, 1, "zen")).catch(() => false);
+  return Response.json({ say: text, left: 값치를것 ? 0 : left });
 }

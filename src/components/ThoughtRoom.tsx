@@ -18,6 +18,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { auth } from "@/lib/firebase";
 import { KeepSentence } from "./SavedSentences";
@@ -81,6 +82,9 @@ export default function ThoughtRoom({
   const [zen, setZen] = useState<Record<number, string>>({});
   const [zenBusy, setZenBusy] = useState(false);
   const [zenErr, setZenErr] = useState("");
+  // 하루 세 번 다 쓴 뒤 — 연꽃 한 송이로 한 번 더 물을지(형 12-19)
+  const [zenPay, setZenPay] = useState<{ mine: string; at: number } | null>(null);
+  const [noLotus, setNoLotus] = useState(false);
   useEffect(() => {
     fetch("/api/zen").then((r) => r.json()).then((j: { ok?: boolean }) => setZenOn(!!j.ok)).catch(() => setZenOn(false));
   }, []);
@@ -100,11 +104,11 @@ export default function ThoughtRoom({
     try { localStorage.setItem(zenKey(k), JSON.stringify(m)); } catch {}
     setZen(m);
   };
-  const askZen = async (mine: string, at: number) => {
+  const askZen = async (mine: string, at: number, pay = false) => {
     if (!sessionKey || zenBusy) return;
     const u = auth.currentUser;
     const k = sessionKey;
-    setZenBusy(true); setZenErr("");
+    setZenBusy(true); setZenErr(""); setZenPay(null); setNoLotus(false);
     const 옛말 = () => 옛선문답[at % 옛선문답.length];
     // 손님·열쇠 없는 서버 — 빈손으로 두지 않는다. 옛 선문답 한 줄로 받아친다(12-17: 「AI 대기」만 떠 있던 것)
     if (!u || !zenOn) {
@@ -112,10 +116,11 @@ export default function ThoughtRoom({
       return;
     }
     try {
-      const r = await fetch("/api/zen", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${await u.getIdToken()}` }, body: JSON.stringify({ question, answer: mine, day }) });
+      const r = await fetch("/api/zen", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${await u.getIdToken()}` }, body: JSON.stringify({ question, answer: mine, day, pay }) });
       const j = (await r.json().catch(() => ({}))) as { say?: string; error?: string };
       // 형: 「자리를 비웠어요 이 말 없애고」 — 답이 못 오면 옛 선문답 한 줄로 받는다. 빈손으로 돌려보내지 않는다
-      if (r.status === 429) setZenErr("오늘 선지식은 여기까지");
+      if (j.error === "need-lotus") setZenPay({ mine, at });
+      else if (j.error === "no-lotus") setNoLotus(true);
       else keepZen(k, at, r.ok && j.say ? j.say : 옛말());
     } catch { keepZen(k, at, 옛말()); }
     finally { setZenBusy(false); }
@@ -417,6 +422,19 @@ export default function ThoughtRoom({
           </div>
         )}
         {zenErr && <p className="text-center text-[11px] text-hanji-faint">{zenErr}</p>}
+        {zenPay && (
+          <div className="flex justify-start">
+            <button type="button" onClick={() => void askZen(zenPay.mine, zenPay.at, true)}
+              className="rounded-full border border-gold/40 px-4 py-2 text-[12px] text-gold-soft">
+              善知識 · 연꽃 1송이
+            </button>
+          </div>
+        )}
+        {noLotus && (
+          <div className="flex justify-start">
+            <Link href="/lotus" className="rounded-full border border-ink-3 px-4 py-2 text-[12px] text-hanji-faint">연꽃 채우기</Link>
+          </div>
+        )}
         <div ref={bottom} />
       </div>
 

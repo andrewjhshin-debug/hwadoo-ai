@@ -39,6 +39,7 @@ export function 쓰임말(why: string): string {
     "candle-extend": "공양 하루 더",
     giwa: "기와 불사",
     deung: "연등 공양",
+    zen: "선지식 묻기",
   };
   return 표[why] ?? (why || "사용");
 }

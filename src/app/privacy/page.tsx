@@ -155,7 +155,7 @@ export default function PrivacyPage() {
             <li>
               Google Gemini API — 사유의 방에서 로그인한 이용자가 적은 한 줄과
               지금 화두·품은 날수를 보내 선지식의 한 마디를 받습니다. 계정 식별자·
-              이메일은 보내지 않으며, 하루 세 번까지입니다
+              이메일은 보내지 않습니다
             </li>
           </ul>
           <p className="mt-3">
