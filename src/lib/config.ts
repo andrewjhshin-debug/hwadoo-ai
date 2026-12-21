@@ -36,7 +36,7 @@ export const BIZ_OWNER = "신준혁"; // 대표자
 export const BIZ_REG_NO = "265-68-00422"; // 사업자등록번호
 export const BIZ_MAIL_ORDER_NO = "제2026-고양덕양구-2084호"; // 통신판매업신고번호
 export const BIZ_ADDRESS = "경기도 고양시 덕양구 안진6길 23, 201호 (지축동)"; // 소재지
-export const BIZ_PHONE: string | null = null; // 준비되면 "0XX-XXXX-XXXX" 로 채운다
+export const BIZ_PHONE: string | null = "070-7954-1449"; // 2026-12-21 개통
 
 // 계좌이체(무통장입금) 수납 계좌 — PG 승인 전까지 연꽃 공양이 이 계좌로 받는다.
 // null 이면 /lotus 결제 단계가 "준비 중" 안내로 표시된다.
