@@ -111,6 +111,9 @@ export async function POST(req: Request) {
   const report = db.collection("reports").doc();
   const outcome = await db.runTransaction(async (tx) => {
     const prior = await tx.get(guard);
+    // 한 사람이 하루에 열 건까지 — 계정 하나로 댓글을 줄줄이 가리는 걸 막는다
+    const 하루 = db.doc(`report-limits/${uid}_${new Date(now + 9 * 3_600_000).toISOString().slice(0, 10)}`);
+    const 쓴수 = Number((await tx.get(하루)).data()?.n ?? 0);
     // 읽기는 쓰기보다 먼저(트랜잭션 규칙)
     const 원문 = kind === "comment" ? (await tx.get(db.doc(`posts/${postId}/comments/${commentId}`))).data()?.body : undefined;
     const old = prior.data() ?? {};
@@ -119,6 +122,8 @@ export async function POST(req: Request) {
       ? old.reporters.filter((x): x is string => typeof x === "string").slice(0, 20)
       : [];
     if (reporters.includes(uid)) return { again: true, count: reporters.length };
+    if (쓴수 >= 10) return { limited: true };
+    tx.set(하루, { n: 쓴수 + 1 }, { merge: true });
     const next = [...reporters, uid];
     tx.set(guard, { from: fresh ? old.from : now, reporters: next, count: next.length, updatedAt: now }, { merge: true });
     tx.set(report, {
@@ -170,5 +175,6 @@ export async function POST(req: Request) {
     }
     return { again: false, count: next.length, held: next.length >= HOLD_AT };
   });
+  if ("limited" in outcome) return Response.json({ error: "too-many" }, { status: 429 });
   return Response.json({ ok: true, ...outcome });
 }

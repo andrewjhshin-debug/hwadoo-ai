@@ -282,7 +282,7 @@ function GoPanel({ p }: { p: Post }) {
   );
 }
 
-/** 같이 가요 단체방 — 손 든 사람끼리. 5초마다 새 말을 읽는다 */
+/** 같이 가요 단체방 — 손 든 사람끼리. 10초마다 새 말을 읽는다 */
 type 방말 = { id: string; uid: string; name: string; text: string; at: number };
 function GoRoom({ postId, 날, onClose, onLeave }: { postId: string; 날: string; onClose: () => void; onLeave?: () => void }) {
   const [판, 판잡기] = useState<{ title: string; me: string; author: { uid: string; name: string }; people: Record<string, 가는사람>; msgs: 방말[] } | null>(null);
@@ -294,7 +294,14 @@ function GoRoom({ postId, 날, onClose, onLeave }: { postId: string; 날: string
     const r = await fetch(`/api/go/room?post=${postId}`, { headers: { authorization: `Bearer ${await u.getIdToken()}` }, cache: "no-store" });
     if (r.ok) 판잡기(await r.json());
   }, [postId]);
-  useEffect(() => { void 읽기(); const t = window.setInterval(() => void 읽기(), 5000); return () => window.clearInterval(t); }, [읽기]);
+  // 숨은 화면에선 쉬고, 돌아오면 바로 한 번 — 사람이 몰려도 열어 둔 방만 읽는다
+  useEffect(() => {
+    const 볼때 = () => { if (!document.hidden) void 읽기(); };
+    볼때();
+    const t = window.setInterval(볼때, 10000);
+    document.addEventListener("visibilitychange", 볼때);
+    return () => { window.clearInterval(t); document.removeEventListener("visibilitychange", 볼때); };
+  }, [읽기]);
   useEffect(() => { 끝.current?.scrollIntoView({ block: "end" }); }, [판?.msgs.length]);
   const 보내기 = async () => {
     const u = auth.currentUser, text = 글.trim();
@@ -463,9 +470,10 @@ export default function GatheringBoard({
       } catch { if (!controller.signal.aborted) setMatchedPosts([]); }
     };
     void read();
-    const interval = setInterval(() => void read(), 60000);
-    document.addEventListener("visibilitychange", read);
-    return () => { controller.abort(); clearInterval(interval); document.removeEventListener("visibilitychange", read); };
+    const 볼때 = () => { if (!document.hidden) void read(); };
+    const interval = setInterval(볼때, 300000);
+    document.addEventListener("visibilitychange", 볼때);
+    return () => { controller.abort(); clearInterval(interval); document.removeEventListener("visibilitychange", 볼때); };
   }, [matchIds, selectedId]);
   // 형: 「게시글 눌렀을 때 왜 댓글이 보이냐 — 제목부터」. 목록에서 내려온 자리 그대로 글이 열려
   // 아랫부분(댓글)이 먼저 보였다. 글을 열면 맨 위로, 닫으면 목록 보던 자리로 돌아간다

@@ -173,7 +173,7 @@ export default function Sidebar() {
         .catch(() => {});
     };
     look();
-    const timer = window.setInterval(look, 90_000);
+    const timer = window.setInterval(() => { if (!document.hidden) look(); }, 300_000);
     window.addEventListener("focus", look);
     window.addEventListener(DM_SEEN_EVENT, look);
     return () => {

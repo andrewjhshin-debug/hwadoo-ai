@@ -92,6 +92,7 @@ export async function POST(req: Request) {
       method: "POST",
       headers: { ...headers, "content-type": "application/json" },
       body: 보낼것,
+      signal: AbortSignal.timeout(15000),
     }).catch(() => null);
   // 키 꼴이 둘이다 — 옛 「AIza…」는 x-goog-api-key, 새 「AQ.…」는 Bearer 로 받는 일이 있다.
   // 앞의 것이 열쇠 문제(401/403)로 막히면 다른 꼴로 한 번 더 두드린다

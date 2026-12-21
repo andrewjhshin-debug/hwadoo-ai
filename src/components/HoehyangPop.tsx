@@ -56,7 +56,7 @@ export default function HoehyangPop() {
     const run = () => { void sync(); };
     const vis = () => { if (!document.hidden) run(); };
     const off = watchAuth(() => { setNotice(null); queueMicrotask(run); });
-    const t = window.setInterval(run, 60000);
+    const t = window.setInterval(vis, 600000); // 사람이 몰려도 서버가 버티게 — 10분, 숨은 화면은 쉼
     window.addEventListener(HOE_EVENT, run);
     document.addEventListener("visibilitychange", vis);
     return () => { off(); clearInterval(t); window.removeEventListener(HOE_EVENT, run); document.removeEventListener("visibilitychange", vis); };

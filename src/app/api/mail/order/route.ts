@@ -63,17 +63,20 @@ export async function POST(request: Request) {
     .limit(20)
     .get();
   const cutoff = Date.now() / 1000 - 15 * 60;
-  const matched = recent.docs.some((d) => {
+  // 주문 하나에 메일 한 통 — 같은 주문으로 거듭 불러 메일함을 채우지 못하게
+  const matched = recent.docs.find((d) => {
     const o = d.data();
     return (
       o.n === n &&
       o.price === price &&
+      !o.mailed &&
       (o.createdAt?.seconds ?? 0) >= cutoff
     );
   });
   if (!matched) {
     return Response.json({ error: "no matching order" }, { status: 400 });
   }
+  await matched.ref.set({ mailed: true }, { merge: true });
 
   const result = await sendMail(
     CONTACT_EMAIL,
