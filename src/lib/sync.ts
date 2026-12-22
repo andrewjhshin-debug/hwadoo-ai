@@ -727,6 +727,7 @@ export async function logout(flush = true) {
   setMeritAccount("", false);
   setDailyAccount("", false);
   // 이 기기 알림도 내린다 — 남겨 두면 다음 사람에게 앞사람 쪽지 알림이 간다
-  await import("./push").then((m) => m.disablePush()).catch(() => {});
+  // 망이 느려도 로그아웃은 3초 안에 — 알림 정리가 로그아웃을 붙잡지 않게
+  await Promise.race([import("./push").then((m) => m.disablePush()).catch(() => {}), new Promise((r) => setTimeout(r, 3000))]);
   await signOut(auth);
 }
