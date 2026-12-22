@@ -13,7 +13,7 @@
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { getMessaging, type TokenMessage } from "firebase-admin/messaging";
-import { adminApp, BATCH, cleanDeadTokens } from "@/lib/firebaseAdmin";
+import { adminApp, BATCH, cleanDeadTokens, pushMessage } from "@/lib/firebaseAdmin";
 import { ADMIN_UID, ADMIN_EMAILS, SITE_URL } from "@/lib/config";
 import { dmRequestMail, sendMail } from "@/lib/mail";
 
@@ -218,11 +218,7 @@ export async function POST(request: Request) {
     body: notice.body,
     url: SITE_URL + ((kind === "dm" || kind === "dm-request") && typeof payload.threadId === "string" ? `/letters?thread=${encodeURIComponent(payload.threadId)}` : notice.path),
   };
-  const messages: TokenMessage[] = tokens.map((token) => ({
-    token,
-    data,
-    webpush: { fcmOptions: { link: data.url } },
-  }));
+  const messages: TokenMessage[] = tokens.map((token) => pushMessage(token, data));
 
   let sent = 0;
   const dead: string[] = [];

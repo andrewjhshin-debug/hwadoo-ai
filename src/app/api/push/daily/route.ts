@@ -14,7 +14,7 @@ import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { getMessaging, type TokenMessage } from "firebase-admin/messaging";
 import { getStorage } from "firebase-admin/storage";
-import { adminApp, BATCH, cleanDeadTokens } from "@/lib/firebaseAdmin";
+import { adminApp, BATCH, cleanDeadTokens, pushMessage } from "@/lib/firebaseAdmin";
 import { SITE_URL } from "@/lib/config";
 import { milestoneMail, sendMail } from "@/lib/mail";
 
@@ -273,11 +273,7 @@ export async function GET(request: Request) {
       e.uid ? (sessions.get(e.uid) ?? null) : null,
       now
     );
-    return {
-      token: e.token,
-      data,
-      webpush: { fcmOptions: { link: data.url } },
-    };
+    return pushMessage(e.token, data);
   });
 
   let sent = 0;

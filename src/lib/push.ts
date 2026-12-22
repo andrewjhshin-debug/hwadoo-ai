@@ -24,6 +24,33 @@ import { loadBellsLocal } from "./bells";
 // 이 브라우저가 받은 토큰의 서랍 열쇠
 const TOKEN_KEY = "hwadu.push.v1";
 
+// ── 안드로이드 앱 — 웹뷰는 웹푸시를 못 받는다. 앱에 든 네이티브 알림 다리를 쓴다.
+// 다리가 없는 옛 앱(2026-12-22 이전 빌드)이면 null → 「지원 안 함」으로 접힌다.
+type 알림다리 = {
+  checkPermissions(): Promise<{ receive: string }>;
+  requestPermissions(): Promise<{ receive: string }>;
+  register(): Promise<void>;
+  unregister(): Promise<void>;
+  addListener(ev: string, fn: (x: { value?: string; notification?: { data?: Record<string, string> } }) => void): Promise<{ remove(): Promise<void> }>;
+};
+function nativePush(): 알림다리 | null {
+  const cap = (globalThis as { Capacitor?: { isNativePlatform?: () => boolean; isPluginAvailable?: (n: string) => boolean; Plugins?: { PushNotifications?: 알림다리 } } }).Capacitor;
+  if (!cap?.isNativePlatform?.() || !cap.isPluginAvailable?.("PushNotifications")) return null;
+  return cap.Plugins?.PushNotifications ?? null;
+}
+
+// 앱에서 토큰 하나 받기 — register 뒤 registration 사건으로 온다
+async function nativeToken(np: 알림다리): Promise<string | null> {
+  return new Promise((done) => {
+    let settled = false;
+    const finish = (t: string | null) => { if (!settled) { settled = true; done(t); } };
+    void np.addListener("registration", (x) => finish(x.value ?? null));
+    void np.addListener("registrationError", () => finish(null));
+    window.setTimeout(() => finish(null), 15000);
+    void np.register().catch(() => finish(null));
+  });
+}
+
 export type PushResult = "granted" | "denied" | "unsupported" | "error";
 export type PushState = "on" | "off" | "denied" | "unsupported";
 
@@ -42,6 +69,7 @@ export async function isPushBrowserSupported(): Promise<boolean> {
 
 // 지금 이 자리에서 구독까지 갈 수 있는가 — 기기 능력 + VAPID 키 존재
 export async function isPushSupported(): Promise<boolean> {
+  if (nativePush()) return true;
   if (!PUSH_VAPID_KEY) return false;
   return isPushBrowserSupported();
 }
@@ -49,6 +77,27 @@ export async function isPushSupported(): Promise<boolean> {
 // 아침 문안 받기 — 허락을 구하고, 토큰을 받아 도량 장부에 올린다
 export async function enablePush(): Promise<PushResult> {
   if (!(await isPushSupported())) return "unsupported";
+  const np = nativePush();
+  if (np) {
+    try {
+      let p = await np.checkPermissions();
+      if (p.receive !== "granted") p = await np.requestPermissions();
+      if (p.receive !== "granted") return "denied";
+      const token = await nativeToken(np);
+      if (!token) return "error";
+      await deleteDoc(doc(db, "push-tokens", token)).catch(() => {});
+      await setDoc(doc(db, "push-tokens", token), {
+        createdAt: Date.now(),
+        uid: auth.currentUser?.uid ?? null,
+        ua: navigator.userAgent.slice(0, 200),
+        bells: loadBellsLocal(),
+      });
+      window.localStorage.setItem(TOKEN_KEY, token);
+      return "granted";
+    } catch {
+      return "error";
+    }
+  }
   try {
     const permission = await Notification.requestPermission();
     if (permission !== "granted") return "denied";
@@ -94,7 +143,9 @@ export async function disablePush(): Promise<void> {
     if (token) {
       await deleteDoc(doc(db, "push-tokens", token)).catch(() => {});
     }
-    if (await isPushBrowserSupported()) {
+    const np = nativePush();
+    if (np) await np.unregister().catch(() => {});
+    else if (await isPushBrowserSupported()) {
       await deleteToken(getMessaging(auth.app)).catch(() => {});
     }
   } catch {
@@ -124,6 +175,12 @@ export async function updateBells(ids: string[]): Promise<boolean> {
 // 지금 상태 — 화면이 무엇을 보여줄지 판별하는 헬퍼
 export async function pushState(): Promise<PushState> {
   if (!(await isPushSupported())) return "unsupported";
+  const np = nativePush();
+  if (np) {
+    const p = await np.checkPermissions().catch(() => ({ receive: "prompt" }));
+    if (p.receive === "denied") return "denied";
+    return p.receive === "granted" && window.localStorage.getItem(TOKEN_KEY) ? "on" : "off";
+  }
   if (Notification.permission === "denied") return "denied";
   const token = window.localStorage.getItem(TOKEN_KEY);
   return token && Notification.permission === "granted" ? "on" : "off";
@@ -134,6 +191,16 @@ export async function pushState(): Promise<PushState> {
 let foregroundReady = false;
 export async function initPushForeground(): Promise<void> {
   if (foregroundReady) return;
+  const np = nativePush();
+  if (np) {
+    // 앱 — 알림을 눌러 들어오면 그 문안의 자리로 간다
+    foregroundReady = true;
+    void np.addListener("pushNotificationActionPerformed", (x) => {
+      const url = x.notification?.data?.url;
+      if (url && url.startsWith(window.location.origin)) window.location.href = url;
+    }).catch(() => { foregroundReady = false; });
+    return;
+  }
   try {
     if (!(await isPushSupported())) return;
     if (Notification.permission !== "granted") return;

@@ -10,7 +10,7 @@
 
 import { getFirestore } from "firebase-admin/firestore";
 import { getMessaging, type TokenMessage } from "firebase-admin/messaging";
-import { adminApp, BATCH, cleanDeadTokens } from "@/lib/firebaseAdmin";
+import { adminApp, BATCH, cleanDeadTokens, pushMessage } from "@/lib/firebaseAdmin";
 import { SITE_URL } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
@@ -79,11 +79,7 @@ export async function GET(request: Request) {
   }
 
   const data = { title: slot.title, body: slot.body, url: SITE_URL };
-  const messages: TokenMessage[] = tokens.map((token) => ({
-    token,
-    data,
-    webpush: { fcmOptions: { link: data.url } },
-  }));
+  const messages: TokenMessage[] = tokens.map((token) => pushMessage(token, data));
 
   let sent = 0;
   const dead: string[] = [];

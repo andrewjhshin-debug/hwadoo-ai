@@ -12,10 +12,25 @@ import {
   type ServiceAccount,
 } from "firebase-admin/app";
 import type { Firestore } from "firebase-admin/firestore";
+import type { TokenMessage } from "firebase-admin/messaging";
 import { PHOTO_BUCKET } from "./storageConfig";
 
 // FCM sendEach 도, Firestore 일괄 쓰기도 한 번에 500개까지
 export const BATCH = 500;
+
+/**
+ * 한 토큰에 보낼 문안. 웹은 data-only(서비스 워커가 한 번만 띄운다),
+ * 안드로이드 앱은 android.notification 이 있어야 꺼진 앱에서도 뜬다.
+ * android 칸은 웹 토큰에는 쓰이지 않으니 둘을 같이 실어도 중복되지 않는다.
+ */
+export function pushMessage(token: string, data: { title: string; body: string; url: string } & Record<string, string>): TokenMessage {
+  return {
+    token,
+    data,
+    webpush: { fcmOptions: { link: data.url } },
+    android: { priority: "high", notification: { title: data.title, body: data.body } },
+  };
+}
 
 export function adminApp(): App | null {
   const existing = getApps()[0];

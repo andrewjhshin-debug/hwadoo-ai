@@ -38,6 +38,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 아침 문안 (Android 13+ 알림 허락) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- 포행 — 화면 꺼져도 걸음 센서를 읽는다(안드로이드 10+) -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <uses-feature android:name="android.hardware.sensor.stepcounter" android:required="false" />
