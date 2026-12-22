@@ -140,14 +140,13 @@ export async function enablePush(): Promise<PushResult> {
 export async function disablePush(): Promise<void> {
   try {
     const token = window.localStorage.getItem(TOKEN_KEY);
-    if (token) {
-      await deleteDoc(doc(db, "push-tokens", token)).catch(() => {});
-    }
+    // 장부 지우기와 토큰 무효화를 따로 — 한쪽이 멈춰도 다른 쪽은 끝난다.
+    // (장부 지우기는 로그아웃 뒤에도 Firestore 가 마저 보낸다 — 규칙이 비로그인 delete 를 연다)
     const np = nativePush();
-    if (np) await np.unregister().catch(() => {});
-    else if (await isPushBrowserSupported()) {
-      await deleteToken(getMessaging(auth.app)).catch(() => {});
-    }
+    await Promise.allSettled([
+      token ? deleteDoc(doc(db, "push-tokens", token)) : Promise.resolve(),
+      np ? np.unregister() : isPushBrowserSupported().then((ok) => (ok ? deleteToken(getMessaging(auth.app)) : false)),
+    ]);
   } catch {
     // 조용히 — 어차피 서버 청소가 죽은 토큰을 걷어낸다
   } finally {
