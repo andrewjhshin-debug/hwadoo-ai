@@ -196,8 +196,11 @@ export async function initPushForeground(): Promise<void> {
     // 앱 — 알림을 눌러 들어오면 그 문안의 자리로 간다
     foregroundReady = true;
     void np.addListener("pushNotificationActionPerformed", (x) => {
-      const url = x.notification?.data?.url;
-      if (url && url.startsWith(window.location.origin)) window.location.href = url;
+      // 같은 사이트 안으로만 — 접두어 비교는 hwa-du.com.evil.com 에 속는다
+      try {
+        const u = new URL(x.notification?.data?.url ?? "/", window.location.origin);
+        if (u.origin === window.location.origin) window.location.href = u.href;
+      } catch { /* 이상한 주소면 그 자리에 둔다 */ }
     }).catch(() => { foregroundReady = false; });
     return;
   }
