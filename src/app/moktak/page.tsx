@@ -160,8 +160,8 @@ const SKINS = {
     // 앞의 둘은 **세로**(고리를 정면에서 본 그림), 뒤의 넷은 **가로**
     // (3D 로 구운, 비스듬히 누운 고리). 살갗을 누르면 세로↔가로가
     // 자연스럽게 넘어간다 — `wide` 가 그 갈림길이다.
-    { id: "wood", name: "나무", src: "/obj/bead.png", dot: "#a8703f" },
-    { id: "jade", name: "먹옥", src: "/obj/bead-jade.png", dot: "#3f5a4a" },
+    { id: "wood", name: "나무", src: "/obj/bead.webp", dot: "#a8703f" },
+    { id: "jade", name: "먹옥", src: "/obj/bead-jade.webp", dot: "#3f5a4a" },
     // 흑요석과 나무아미타불은 **잠시 접어 둔다** — 형: 「가로 염주는 반응형
     // 아니니 나무아미타불 밤티잖아. 일단 하지마, 홀드. 차차 디자인해보자」
     // 그림은 public/obj 에 그대로 있다. 이 두 줄만 되살리면 다시 선다.
@@ -172,18 +172,18 @@ const SKINS = {
     // 제대로 된 그림은 제미나이로 받는다 —
     // `화두 이미지/[오브제] 염주-발바닥-프롬프트.md` 를 그대로 붙이면 된다.
     // 형: 「밑에 색상도 핑크로 바꾸고」 — 알이 분홍인데 점만 미색이었다
-    { id: "paw", name: "발바닥", src: "/obj/bead-paw.png", dot: "#f08ba8", wide: true, one: "/obj/bead-paw-one.png", lit: "/obj/bead-paw-one-gold.png" },
+    { id: "paw", name: "발바닥", src: "/obj/bead-paw.webp", dot: "#f08ba8", wide: true, one: "/obj/bead-paw-one.webp", lit: "/obj/bead-paw-one-gold.webp" },
     // 넷째 청옥은 걷었다 — 형: 「4번째 염주 표출하지 말고 지우라니까」. 그림은 public/obj/mala-stone-v6 에 남아 있다
-    { id: "zodiac", name: "열두 띠 나무", src: "/obj/bead-wood-one-v1.png", dot: "#ae7946", wide: true, one: "/obj/bead-wood-one-v1.png", lit: "/obj/bead-wood-one-gold-v1.png" },
-    { id: "sandalwood", name: "나뭇결", src: "/obj/bead-wood-one-v2.png", dot: "#87512f", wide: true, one: "/obj/bead-wood-one-v2.png", lit: "/obj/bead-wood-one-v2.png" },
+    { id: "zodiac", name: "열두 띠 나무", src: "/obj/bead-wood-one-v1.webp", dot: "#ae7946", wide: true, one: "/obj/bead-wood-one-v1.webp", lit: "/obj/bead-wood-one-gold-v1.webp" },
+    { id: "sandalwood", name: "나뭇결", src: "/obj/bead-wood-one-v2.webp", dot: "#87512f", wide: true, one: "/obj/bead-wood-one-v2.webp", lit: "/obj/bead-wood-one-v2.webp" },
     ...NEW_MALA_SKINS,
   ],
   bowl: [
     // 형: 「얘를 맨 왼쪽으로, 디폴트로 — 처음 쓰는 사람이 더 간지나는 거 보게」
     { id: "hammered", name: "두드린 놋쇠", src: "/obj/bowl-hammered-v2.webp", dot: "#ab824a" },
-    { id: "brass", name: "놋쇠", src: "/obj/bowl.png", dot: "#c69c43" },
-    { id: "indigo", name: "쪽빛", src: "/obj/bowl-indigo.png", dot: "#3b3560" },
-    { id: "verdigris", name: "청동녹", src: "/obj/bowl-verdigris.png", dot: "#5f9a93" },
+    { id: "brass", name: "놋쇠", src: "/obj/bowl.webp", dot: "#c69c43" },
+    { id: "indigo", name: "쪽빛", src: "/obj/bowl-indigo.webp", dot: "#3b3560" },
+    { id: "verdigris", name: "청동녹", src: "/obj/bowl-verdigris.webp", dot: "#5f9a93" },
     { id: "ivory", name: "크림빛", src: "/obj/bowl-ivory-v2.webp", dot: "#e9dfbe" },
   ],
   jing: [
@@ -308,8 +308,8 @@ export default function MoktakPage() {
 const JADE_TONE = " hue-rotate(-8deg) saturate(0.96) brightness(1.04)";
   /** 가로형 살갗의 알 한 장·불 켜진 알·빛깔 돌림 — 살갗마다 다르다 */
   const beadOne = (SKINS.bead as readonly { id: string; one?: string; lit?: string; hues?: number[] }[]).find((k) => k.id === skin.bead);
-  const beadOneSrc = 그림(beadOne?.one ?? "/obj/bead-paw-one.png");
-  const beadLitSrc = 그림(beadOne?.lit ?? "/obj/bead-paw-one-gold.png");
+  const beadOneSrc = 그림(beadOne?.one ?? "/obj/bead-paw-one.webp");
+  const beadLitSrc = 그림(beadOne?.lit ?? "/obj/bead-paw-one-gold.webp");
   const stoneMala = skin.bead === "stone" || skin.bead === "zodiac";
   const jadeDragon = skin.bead === JADE_DRAGON.id;
   // 금룡은 옥알 두 칸에 해당하는 하나의 큰 알이다.

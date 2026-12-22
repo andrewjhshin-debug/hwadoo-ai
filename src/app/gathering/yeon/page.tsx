@@ -89,7 +89,7 @@ const 가안들: 오늘사람[] = [
     vibe: ["상냥", "차분"], like: ["카페", "전시", "차(茶)"],
     care: ["명상", "자기계발"], date: ["절 나들이", "산책"],
     line: "새벽 예불 좋아합니다. 조용히 같이 앉을 사람이면 좋겠어요.",
-    rank: "보살", photos: ["/obj/keycap-dongja.png"],
+    rank: "보살", photos: ["/obj/keycap-dongja.webp"],
   },
   {
     uid: "demo-2", name: "무애", sex: "m", born: new Date().getFullYear() - 38,
@@ -98,7 +98,7 @@ const 가안들: 오늘사람[] = [
     vibe: ["유머", "털털"], like: ["등산", "맛집", "드라이브"],
     care: ["건강", "여행"], date: ["등산", "맛집"],
     line: "주말마다 산에 갑니다. 절이 있으면 더 좋고요.",
-    rank: "居士", photos: ["/obj/buddha.png"],
+    rank: "居士", photos: ["/obj/buddha.webp"],
   },
   {
     uid: "demo-3", name: "청연", sex: "f", born: new Date().getFullYear() - 29,
@@ -107,7 +107,7 @@ const 가안들: 오늘사람[] = [
     vibe: ["다정", "성실"], like: ["요가", "바다", "독서"],
     care: ["결혼", "가족"], date: ["바다", "차 한잔"],
     line: "바다 보이는 절이 좋아요.",
-    rank: "선남", photos: ["/obj/bowl.png"],
+    rank: "선남", photos: ["/obj/bowl.webp"],
   },
 ];
 

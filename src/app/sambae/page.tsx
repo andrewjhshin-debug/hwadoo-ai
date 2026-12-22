@@ -181,7 +181,7 @@ export default function SambaePage() {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/obj/buddha.png"
+            src="/obj/buddha.webp"
             alt=""
             aria-hidden
             className="block h-[232px] w-[232px] object-contain"

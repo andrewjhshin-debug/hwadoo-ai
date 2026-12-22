@@ -1816,7 +1816,7 @@ html[data-focus="1"] .hip-global-header { display: none !important; }
 .hip-q .sentence-keep > button { padding: 4px !important; }
 .hip-q .sentence-error { font-size: 12px; }
 .hip-q .sentence-keep > button svg { width: 17px !important; height: 21px !important; flex-basis: 17px !important; }
-.hip-q-focus { display: inline-block; vertical-align: middle; width: 29px; height: 29px; padding: 0; border: 0; border-radius: 50%; background: url("/images/hwadu-focus-enso.png") center / 21px 21px no-repeat; opacity: .7; }
+.hip-q-focus { display: inline-block; vertical-align: middle; width: 29px; height: 29px; padding: 0; border: 0; border-radius: 50%; background: url("/images/hwadu-focus-enso.webp") center / 21px 21px no-repeat; opacity: .7; }
 .hip-q-focus:active { transform: scale(.9); }
 /* 형(12-13): 「화두 딱 가운데 쯤」 — 머리와 바닥 사이 빈자리를 4:1 로 나눠 물음을 화면 가운데께로 내린다 */
 .hip-home-mid::before { content: ""; flex: 4 1 0; }

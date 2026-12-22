@@ -22,7 +22,8 @@ export async function GET(req: Request) {
   const ask = h ? "이 높이, 넘을 수 있어?" : "쌓아 봐";
   const data = await font(u.origin).catch(() => null);
   if (!data) return new Response("font missing", { status: 500 });
-  const atlas = new URL(STONE_ATLAS, u.origin).toString();
+  // 공유 그림(satori)은 webp 를 못 읽는다 — 같은 판의 png 원본을 쓴다
+  const atlas = new URL(STONE_ATLAS.replace(/\.webp$/, ".png"), u.origin).toString();
   const CROPS = TOWER_STONES.map(stone => stone.crop);
   const count = Math.max(2, Math.min(9, Math.round(h / 7)));
   return new ImageResponse(

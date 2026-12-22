@@ -1,5 +1,5 @@
 /** Individual river-rock silhouettes. Crop coordinates refer to the original alpha atlas. */
-export const STONE_ATLAS = "/obj/stone-cairn-atlas-v5.png";
+export const STONE_ATLAS = "/obj/stone-cairn-atlas-v5.webp";
 export const ATLAS_SIZE = 1254;
 export const TOWER_WIDTH = 360;
 export const TOWER_HEIGHT = 640;

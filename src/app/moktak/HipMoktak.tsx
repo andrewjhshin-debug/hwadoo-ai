@@ -413,7 +413,7 @@ export default function HipMoktak({
 
     코드로 그려 봤다. 선으로 그으면 웃는 얼굴이 되고, 채워 그리면 개구리가
     됐다. 목탁은 **깎은 물건**이라 면과 그늘이 있어야 목탁으로 읽힌다 —
-    평면으로는 안 되는 물건이었다. 그래서 원래 목탁(public/obj/moktak.png)을
+    평면으로는 안 되는 물건이었다. 그래서 원래 목탁(public/obj/moktak.webp)을
     레퍼런스로 넣고 같은 각도·같은 짜임으로 다시 렌더했다. 달라진 것은
     셋뿐이다 — 통통하게, 무광 분홍으로, 금붕어는 더 작고 동글게. */
 function Moktak({ spin, src }: { spin: number; src: string }) {

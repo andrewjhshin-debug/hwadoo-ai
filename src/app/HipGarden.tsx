@@ -311,7 +311,7 @@ export function HipGardenOnly({
       <button onClick={onBack} className="hip-back" aria-label="되돌아가기">
         {/* 실제 붓결 엔소 — CSS 선이 아니라 먹이 마른 결을 그대로 쓴다. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="hip-only-enso" src="/images/hwadu-focus-enso.png" alt="" />
+        <img className="hip-only-enso" src="/images/hwadu-focus-enso.webp" alt="" />
       </button>
     </div>
   );
