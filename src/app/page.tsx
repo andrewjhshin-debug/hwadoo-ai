@@ -46,6 +46,7 @@ import {
   type Store,
 } from "@/lib/store";
 import { DONATION_URL, SLOGAN } from "@/lib/config";
+import { flowEvent } from "@/lib/flow-events";
 import {
   shareAnswer,
   fetchSharedAnswers,
@@ -380,6 +381,7 @@ export default function Home() {
       received: latest.received + 1,
     }));
     incrementHolding(session.hwaduId); // 함께 들고 있는 수 +1
+    flowEvent("hwadu_received");
     setWriting(false);
     setDraft("");
   };
@@ -403,6 +405,7 @@ export default function Home() {
     );
     // 브라우저에 적지 못했다 — 화면에는 남아 있으니, 사정을 알린다
     setSaveError(saved ? "" : "저장하지 못했습니다 — 저장 공간을 확인해 주세요.");
+    if (saved) flowEvent("journal_saved");
     dropDraft(hwaduId);
     setDraft("");
     setWriting(false);

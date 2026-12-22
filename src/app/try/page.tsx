@@ -29,6 +29,7 @@ import { durationLabel, loadStore, saveStore } from "@/lib/store";
 import { useConfirm } from "@/components/Confirm";
 import { SLOGAN } from "@/lib/config";
 import { shareAnswer } from "@/lib/community";
+import { flowEvent } from "@/lib/flow-events";
 
 const MAX_ANSWER = 500;
 
@@ -159,6 +160,7 @@ export default function TryPage() {
       });
     }
     setKept(!alreadyTried);
+    flowEvent("try_done");
     setShareDone(false);
     setShareError("");
     setStep("done");

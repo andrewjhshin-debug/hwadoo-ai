@@ -34,6 +34,7 @@ import {
   type Thought,
 } from "@/lib/thoughts";
 import { Banga } from "./icons";
+import { flowEvent } from "@/lib/flow-events";
 
 // 화두가 없을 때 쓴 글을 잠시 맡아 두는 자리 — 어떤 경우에도 글이 사라지지 않게
 const DRAFT_KEY = "hwadoo-notes-draft";
@@ -189,6 +190,7 @@ export default function ThoughtRoom({
     }
     const next = appendThought(s.current.notes, body);
     if (!write(next)) return;
+    flowEvent("thought_written");
     setDraft("");
     const at = parseThoughts(next).at(-1)?.at;
     if (at) void askZen(body, at);
