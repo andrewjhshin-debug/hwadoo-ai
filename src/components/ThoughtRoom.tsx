@@ -426,7 +426,7 @@ export default function ThoughtRoom({
           <div className="flex justify-start">
             <button type="button" onClick={() => void askZen(zenPay.mine, zenPay.at, true)}
               className="rounded-full border border-gold/40 px-4 py-2 text-[12px] text-gold-soft">
-              善知識 · 연꽃 1송이
+              善知識 AI · 연꽃 1송이
             </button>
           </div>
         )}
@@ -491,7 +491,7 @@ function Zen({ say }: { say: string }) {
   return (
     <div className="tr-say flex justify-start">
       <div className="max-w-[85%]">
-        <p className="mb-1.5 text-left text-[10px] tracking-[0.06em] text-gold-soft">善知識</p>
+        <p className="mb-1.5 text-left text-[10px] tracking-[0.06em] text-gold-soft">善知識 <span className="ml-1 rounded border border-gold/40 px-1 text-[9px] tracking-normal">AI</span></p>
         <div className="rounded-[16px] rounded-tl-[4px] border border-gold/35 bg-gold/[0.06] px-4 py-3">
           <p className="break-keep font-serif text-[14.5px] leading-7 text-hanji">{say}</p>
         </div>
