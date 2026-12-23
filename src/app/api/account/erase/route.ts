@@ -113,14 +113,25 @@ export async function POST(req: Request) {
   // 남의 글 아래 내 댓글 — 줄기가 끊기지 않게 지우지 않고 비운다
   await 갈래(다(() => db.collectionGroup("comments").where("authorUid", "==", uid),
     (wb, d) => wb.update(d.ref, { body: "삭제된 댓글입니다", authorUid: null, authorName: null, deleted: true })));
+  // 남의 초 아래 내 댓글 — 그쪽은 uid·by 칸을 쓴다
+  await 갈래(다(() => db.collectionGroup("comments").where("uid", "==", uid),
+    (wb, d) => wb.update(d.ref, { body: "삭제된 댓글입니다", uid: "left", by: "탈퇴한 사용자" })));
   // 쪽지 — 상대의 기록과 신고 증거는 남기고 내 말과 이름만 비운다
   await 갈래((async () => {
-    const { FieldValue } = await import("firebase-admin/firestore");
+    const { FieldValue, FieldPath } = await import("firebase-admin/firestore");
     const rooms = await db.collection("dm-threads").where("members", "array-contains", uid).get();
     for (const room of rooms.docs) {
       await 다(() => room.ref.collection("messages").where("uid", "==", uid),
         (wb, d) => wb.update(d.ref, { body: "(탈퇴한 사용자의 쪽지)", uid: "left" }));
-      await room.ref.update({ members: FieldValue.arrayRemove(uid), status: "blocked" }); // 상대 화면에선 닫힌 방으로
+      // 방 문서의 내 이름·한 마디·마지막 말도 비운다(상대가 읽을 수 있는 칸)
+      const t = room.data() as { requesterUid?: string; ownerUid?: string; lastBy?: string };
+      const 고침: Record<string, unknown> = { members: FieldValue.arrayRemove(uid), status: "blocked", pair: FieldValue.delete() };
+      if (t.requesterUid === uid) Object.assign(고침, { requesterUid: "left", requesterName: "탈퇴한 사용자", intro: "" });
+      if (t.ownerUid === uid) Object.assign(고침, { ownerUid: "left", ownerName: "탈퇴한 사용자" });
+      if (t.lastBy === uid) Object.assign(고침, { lastBy: "left", lastText: "" });
+      await room.ref.update(고침);
+      await room.ref.update(new FieldPath("readPassUntil", uid), FieldValue.delete(), new FieldPath("lastRead", uid), FieldValue.delete());
+      await db.doc(`dm-read/${room.id}`).update(new FieldPath(uid), FieldValue.delete()).catch(() => {}); // 없으면 그만
     }
   })());
   // 절 참배 기록·의견
