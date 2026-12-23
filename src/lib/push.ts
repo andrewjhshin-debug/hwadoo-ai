@@ -44,10 +44,10 @@ async function nativeToken(np: 알림다리): Promise<string | null> {
   return new Promise((done) => {
     let settled = false;
     const finish = (t: string | null) => { if (!settled) { settled = true; done(t); } };
-    void np.addListener("registration", (x) => finish(x.value ?? null));
-    void np.addListener("registrationError", () => finish(null));
+    void Promise.resolve().then(() => np.addListener("registration", (x) => finish(x.value ?? null))).catch(() => finish(null));
+    void Promise.resolve().then(() => np.addListener("registrationError", () => finish(null))).catch(() => finish(null));
     window.setTimeout(() => finish(null), 15000);
-    void np.register().catch(() => finish(null));
+    void Promise.resolve().then(() => np.register()).catch(() => finish(null));
   });
 }
 
@@ -194,13 +194,14 @@ export async function initPushForeground(): Promise<void> {
   if (np) {
     // 앱 — 알림을 눌러 들어오면 그 문안의 자리로 간다
     foregroundReady = true;
-    void np.addListener("pushNotificationActionPerformed", (x) => {
+    // 일부 기기의 브리지는 Promise 가 아닌 손잡이를 돌려준다(.catch 없음 — Sentry 12-22). 감싸서 받는다
+    void Promise.resolve().then(() => np.addListener("pushNotificationActionPerformed", (x) => {
       // 같은 사이트 안으로만 — 접두어 비교는 hwa-du.com.evil.com 에 속는다
       try {
         const u = new URL(x.notification?.data?.url ?? "/", window.location.origin);
         if (u.origin === window.location.origin) window.location.href = u.href;
       } catch { /* 이상한 주소면 그 자리에 둔다 */ }
-    }).catch(() => { foregroundReady = false; });
+    })).catch(() => { foregroundReady = false; });
     return;
   }
   try {

@@ -6,6 +6,7 @@ import { SENTRY_DSN } from "./sentry.dsn";
 // 기도문을 올릴 수는 없다.
 Sentry.init({
   dsn: SENTRY_DSN,
+  enabled: process.env.NODE_ENV === "production", // 내 컴퓨터 개발판 오류는 안 올린다(12-22 폰트 건)
   tracesSampleRate: 0.1,
   environment: process.env.NODE_ENV,
 });
