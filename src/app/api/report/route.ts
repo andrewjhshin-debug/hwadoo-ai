@@ -129,7 +129,9 @@ export async function POST(req: Request) {
     const 하루 = db.doc(`report-limits/${uid}_${new Date(now + 9 * 3_600_000).toISOString().slice(0, 10)}`);
     const 쓴수 = Number((await tx.get(하루)).data()?.n ?? 0);
     // 읽기는 쓰기보다 먼저(트랜잭션 규칙)
-    const 원문 = kind === "comment" ? (await tx.get(db.doc(`posts/${postId}/comments/${commentId}`))).data()?.body : undefined;
+    const 원문 = kind === "comment" ? (await tx.get(db.doc(`posts/${postId}/comments/${commentId}`))).data()?.body
+      : kind === "candle-comment" ? (await tx.get(db.doc(`candles/${candleId}/comments/${commentId}`))).data()?.body
+      : undefined;
     const old = prior.data() ?? {};
     const fresh = typeof old.from === "number" && now - old.from < WINDOW;
     const reporters = fresh && Array.isArray(old.reporters)
@@ -147,6 +149,8 @@ export async function POST(req: Request) {
       ...(kind === "post" ? { postId } : {}),
       ...(kind === "candle" ? { candleId } : {}),
       ...(kind === "candle-comment" ? { candleId, commentId } : {}),
+      // 신고 순간의 원문 — 쓴 사람이 탈퇴해 댓글이 비워져도 뒷방이 본다(12-23 보안 리뷰)
+      ...(typeof 원문 === "string" ? { original: 원문.slice(0, 1000) } : {}),
     });
     if (next.length >= HOLD_AT && kind === "yeon") {
       tx.set(db.doc(`yeon-profiles/${targetUid}`), {

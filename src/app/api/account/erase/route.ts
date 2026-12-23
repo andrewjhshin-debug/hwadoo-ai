@@ -138,9 +138,25 @@ export async function POST(req: Request) {
       if (t.requesterUid === uid) Object.assign(고침, { requesterUid: "left", requesterName: "탈퇴한 사용자", intro: "" });
       if (t.ownerUid === uid) Object.assign(고침, { ownerUid: "left", ownerName: "탈퇴한 사용자" });
       if (t.lastBy === uid) Object.assign(고침, { lastBy: "left", lastText: "" });
-      await room.ref.update(고침);
-      await room.ref.update(new FieldPath("readPassUntil", uid), FieldValue.delete(), new FieldPath("lastRead", uid), FieldValue.delete());
-      await db.doc(`dm-read/${room.id}`).update(new FieldPath(uid), FieldValue.delete()).catch(() => {}); // 없으면 그만
+      // 한 묶음으로 — 반쯤 걷히고 멈추면 다음 재시도에서 이 방을 못 찾는다(members 가 먼저 빠지면)
+      const 읽음 = await db.doc(`dm-read/${room.id}`).get();
+      const rb = db.batch();
+      rb.update(room.ref, 고침);
+      rb.update(room.ref, new FieldPath("readPassUntil", uid), FieldValue.delete(), new FieldPath("lastRead", uid), FieldValue.delete());
+      if (읽음.exists) rb.update(읽음.ref, new FieldPath(uid), FieldValue.delete());
+      // 서로 연 연락처(번호·카톡) — 방 열쇠와 짝 열쇠 둘 다
+      rb.delete(db.doc(`dm-contacts/${room.id}`));
+      const 짝 = (room.data() as { pair?: unknown }).pair;
+      if (typeof 짝 === "string" && /^[A-Za-z0-9_:-]{6,200}$/.test(짝)) rb.delete(db.doc(`dm-contacts/${짝}`));
+      await rb.commit();
+    }
+    // 방을 안 연 짝(매칭)과 그 연락처도
+    const 짝들 = await db.collection("yeon-pairs").where("pair", "array-contains", uid).get();
+    for (const p of 짝들.docs) {
+      const pb = db.batch();
+      pb.delete(db.doc(`dm-contacts/${p.id}`));
+      pb.delete(p.ref);
+      await pb.commit();
     }
   })());
   // 절 참배 기록·의견
