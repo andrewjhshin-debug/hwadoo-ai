@@ -132,6 +132,15 @@ export async function POST(req: Request) {
     const 원문 = kind === "comment" ? (await tx.get(db.doc(`posts/${postId}/comments/${commentId}`))).data()?.body
       : kind === "candle-comment" ? (await tx.get(db.doc(`candles/${candleId}/comments/${commentId}`))).data()?.body
       : undefined;
+    // 글·초 신고도 그 순간의 내용을 떠 둔다(글 본문은 4000자까지라 자르지 않게)
+    const 몸 = kind === "post" ? (await tx.get(db.doc(`posts/${postId}`))).data()
+      : kind === "candle" ? (await tx.get(db.doc(`candles/${candleId}`))).data()
+      : undefined;
+    const 떠둠 = 몸 ? {
+      snapshot: kind === "post"
+        ? { title: String(몸.title ?? "").slice(0, 200), body: String(몸.body ?? "").slice(0, 4000), photo: typeof 몸.photo === "string" ? 몸.photo.slice(0, 500) : null }
+        : { wish: String(몸.wish ?? "").slice(0, 1000), forName: String(몸.forName ?? "").slice(0, 100) },
+    } : {};
     const old = prior.data() ?? {};
     const fresh = typeof old.from === "number" && now - old.from < WINDOW;
     const reporters = fresh && Array.isArray(old.reporters)
@@ -151,6 +160,7 @@ export async function POST(req: Request) {
       ...(kind === "candle-comment" ? { candleId, commentId } : {}),
       // 신고 순간의 원문 — 쓴 사람이 탈퇴해 댓글이 비워져도 뒷방이 본다(12-23 보안 리뷰)
       ...(typeof 원문 === "string" ? { original: 원문.slice(0, 1000) } : {}),
+      ...떠둠,
     });
     if (next.length >= HOLD_AT && kind === "yeon") {
       tx.set(db.doc(`yeon-profiles/${targetUid}`), {

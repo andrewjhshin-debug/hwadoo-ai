@@ -157,11 +157,16 @@ export async function POST(req: Request) {
     // 방을 안 연 짝(매칭)과 그 연락처도
     const 짝들 = await db.collection("yeon-pairs").where("pair", "array-contains", uid).get();
     for (const p of 짝들.docs) {
-      const pb = db.batch();
-      pb.delete(db.doc(`dm-contacts/${p.id}`));
-      pb.delete(p.ref);
-      await pb.commit();
+      await db.runTransaction(async (tx) => {
+        const 둘 = ((p.data() as { pair?: string[] }).pair ?? []).filter((u) => typeof u === "string");
+        const 손 = await Promise.all(둘.map((u) => tx.get(db.doc(`yeon-hand/${u}`))));
+        // 이 짝을 쥔 「손잡고 절로」 잠금도 함께 — 남은 사람이 유령 짝에 묶이지 않게
+        손.forEach((h) => { if (h.exists && h.data()?.pair === p.id) tx.delete(h.ref); });
+        tx.delete(db.doc(`dm-contacts/${p.id}`));
+        tx.delete(p.ref);
+      });
     }
+    await db.doc(`yeon-hand/${uid}`).delete();
   })());
   // 절 참배 기록·의견
   for (const col of ["temple-proofs", "feedback"]) {
