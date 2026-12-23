@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 
 const WINDOW = 7 * 86_400_000;
 const HOLD_AT = 3;
-const uidOk = (value: unknown) => typeof value === "string" && /^[A-Za-z0-9_-]{6,128}$/.test(value);
+const uidOk = (value: unknown) => typeof value === "string" && /^(?:(?:kakao|naver):)?[A-Za-z0-9_-]{6,128}$/.test(value) /* 카카오·네이버 uid 는 접두어가 붙는다 */;
 const idOk = (value: unknown) => typeof value === "string" && /^[A-Za-z0-9_-]{6,180}$/.test(value);
 
 export async function POST(req: Request) {

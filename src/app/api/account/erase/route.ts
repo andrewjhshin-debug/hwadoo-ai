@@ -96,45 +96,48 @@ export async function POST(req: Request) {
     }
   }
   // 12-23 2차 점검: 방침의 「댓글·쪽지·방문한 절」과 같이가요·의견도 걷는다.
-  // 하나가 실패해도(색인 없음 등) 탈퇴 전체가 멈추지 않게 갈래마다 따로 받는다.
-  const 조용히 = (p: Promise<unknown>) => p.catch((e) => console.warn("[erase]", e));
-  // 남의 글 아래 내 댓글 — 줄기가 끊기지 않게 지우지 않고 비운다
-  await 조용히((async () => {
+  // 하나라도 실패하면 인증 계정을 지우지 않고 500 — 다시 누르면 남은 것부터 이어 걷는다(12-23 보안 리뷰)
+  let 실패 = false;
+  const 갈래 = (p: Promise<unknown>) => p.catch((e) => { 실패 = true; console.warn("[erase]", e); });
+  /** 질의가 빌 때까지 300개씩 */
+  const 다 = async (q: () => FirebaseFirestore.Query, each: (b: FirebaseFirestore.WriteBatch, d: FirebaseFirestore.QueryDocumentSnapshot) => void) => {
     for (;;) {
-      const mine = await db.collectionGroup("comments").where("authorUid", "==", uid).limit(300).get();
-      if (mine.empty) break;
-      const cb = db.batch();
-      mine.docs.forEach((d) => cb.update(d.ref, { body: "삭제된 댓글입니다", authorUid: null, authorName: null, deleted: true }));
-      await cb.commit();
-      if (mine.size < 300) break;
+      const snap = await q().limit(300).get();
+      if (snap.empty) return;
+      const wb = db.batch();
+      snap.docs.forEach((d) => each(wb, d));
+      await wb.commit();
+      if (snap.size < 300) return;
     }
-  })());
-  // 쪽지방 — 둘이 나눈 말이라 방째로 걷는다
-  await 조용히((async () => {
-    const rooms = await db.collection("dm-threads").where("members", "array-contains", uid).limit(300).get();
-    await Promise.all(rooms.docs.map((d) => db.recursiveDelete(d.ref)));
+  };
+  // 남의 글 아래 내 댓글 — 줄기가 끊기지 않게 지우지 않고 비운다
+  await 갈래(다(() => db.collectionGroup("comments").where("authorUid", "==", uid),
+    (wb, d) => wb.update(d.ref, { body: "삭제된 댓글입니다", authorUid: null, authorName: null, deleted: true })));
+  // 쪽지 — 상대의 기록과 신고 증거는 남기고 내 말과 이름만 비운다
+  await 갈래((async () => {
+    const { FieldValue } = await import("firebase-admin/firestore");
+    const rooms = await db.collection("dm-threads").where("members", "array-contains", uid).get();
+    for (const room of rooms.docs) {
+      await 다(() => room.ref.collection("messages").where("uid", "==", uid),
+        (wb, d) => wb.update(d.ref, { body: "(탈퇴한 사용자의 쪽지)", uid: "left" }));
+      await room.ref.update({ members: FieldValue.arrayRemove(uid), status: "blocked" // 상대 화면에선 닫힌 방으로 });
+    }
   })());
   // 절 참배 기록·의견
   for (const col of ["temple-proofs", "feedback"]) {
-    await 조용히((async () => {
-      const own = await db.collection(col).where("uid", "==", uid).limit(400).get();
-      if (own.empty) return;
-      const b2 = db.batch();
-      own.docs.forEach((d) => b2.delete(d.ref));
-      await b2.commit();
-    })());
+    await 갈래(다(() => db.collection(col).where("uid", "==", uid), (wb, d) => wb.delete(d.ref)));
   }
   // 같이 가요 — 손 든 명단과 대화방의 내 말
-  await 조용히((async () => {
+  await 갈래((async () => {
     const { FieldValue, FieldPath } = await import("firebase-admin/firestore");
-    const 장부 = await db.collection("gogo").get();
-    await Promise.all(장부.docs.map(async (g) => {
+    const 장부 = await db.collection("gogo").get(); // ponytail: 통째 훑기 — 장부가 수천이 되면 people 색인으로
+    for (const g of 장부.docs) {
       const d = g.data() as { people?: Record<string, unknown>; wait?: Record<string, unknown> };
-      if (d.people?.[uid] || d.wait?.[uid]) await g.ref.update(new FieldPath("people", uid), FieldValue.delete(), new FieldPath("wait", uid), FieldValue.delete()); // uid 에 「:」(kakao:…)가 있어 문자열 경로는 못 쓴다
-      const said = await g.ref.collection("msgs").where("uid", "==", uid).limit(300).get();
-      if (!said.empty) { const mb = db.batch(); said.docs.forEach((m) => mb.delete(m.ref)); await mb.commit(); }
-    }));
+      if (d.people?.[uid] || d.wait?.[uid]) await g.ref.update(new FieldPath("people", uid), FieldValue.delete(), new FieldPath("wait", uid), FieldValue.delete()); // uid 에 「:」가 있어 문자열 경로는 못 쓴다
+      await 다(() => g.ref.collection("msgs").where("uid", "==", uid), (wb, m) => wb.delete(m.ref));
+    }
   })());
+  if (실패) return Response.json({ error: "partial", retry: true }, { status: 500 });
 
   await db.recursiveDelete(db.doc(`alerts/${uid}`)).catch(() => {});
   await Promise.all([`alert-keywords/${uid}`, `temple-members/${uid}`, `zen-asks/${uid}`].map((p) => db.doc(p).delete().catch(() => {})));

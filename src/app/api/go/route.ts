@@ -71,7 +71,7 @@ export async function POST(req: Request) {
     // 날 지난 약속엔 새로 손 못 든다(취소·승인은 된다)
     if (on && 글.authorUid !== uid && typeof 글.meetDate === "string" && 글.meetDate < 오늘) return Response.json({ error: "past" }, { status: 400 });
     const 글쓴이 = 글.authorUid === uid;
-    const 누구 = typeof b?.uid === "string" && /^[A-Za-z0-9]{6,64}$/.test(b.uid) ? b.uid : "";
+    const 누구 = typeof b?.uid === "string" && /^(?:(?:kakao|naver):)?[A-Za-z0-9_-]{6,128}$/.test(b.uid) ? b.uid : "";
     const out = await db.runTransaction(async (tx) => {
       const cur = ((await tx.get(ref)).data() ?? {}) as { people?: Record<string, 가는사람>; wait?: Record<string, 가는사람> };
       const people = { ...(cur.people ?? {}) };

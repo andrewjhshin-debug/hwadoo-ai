@@ -16,7 +16,7 @@
 // 한쪽이 진다. 그런 칸이 생기면 merit.ts 처럼 그 칸만 합치기를 따로 둔다.
 // ─────────────────────────────────────────────────────────────
 
-import { setDoc, type DocumentReference } from "firebase/firestore";
+import { deleteField, FieldPath, setDoc, updateDoc, type DocumentReference } from "firebase/firestore";
 
 const STAMP_KEY = "hwadu.kv.stamp";
 const DENY = [
@@ -30,6 +30,17 @@ const DENY = [
   "hwadu.card.v1",
   "hwadu.mytemple.v1", // 우리 절 — 같은 까닭(종교 정보), 12-23 2차 점검
 ];
+/** 기기 전용 개인 칸(종교 정보) — 동기화 안 할 뿐 아니라, 로그아웃·남의 기기 로그인 때 지우고
+ *  예전에 계정에 실려 버린 옛 칸도 걷는다(12-23 보안 리뷰) */
+const PRIVATE = ["hwadu.card.v1", "hwadu.mytemple.v1"];
+let purge: string[] = [];
+function purgeCloud() {
+  if (!ref || !purge.length) return;
+  const args: unknown[] = [];
+  for (const k of purge) args.push(new FieldPath("kv", enc(k)), deleteField());
+  purge = [];
+  void (updateDoc as (...a: unknown[]) => Promise<void>)(ref, ...args).catch(() => {});
+}
 /** 칸 하나가 이보다 크면 싣지 않는다 — 문서 한 장이 1MB 를 넘으면 통째로 안 올라간다 */
 const MAX_VALUE = 60_000;
 
@@ -112,6 +123,8 @@ export function kvAdopt(raw: unknown, mine = true) {
   const s = stamps();
   const changed: string[] = [];
   const seen = new Set<string>();
+  purge = Object.keys(cloud).map(dec).filter((k) => PRIVATE.includes(k));
+  purgeCloud();
   for (const [ek, cell] of Object.entries(cloud)) {
     const k = dec(ek);
     if (!kvSynced(k) || !cell || typeof cell.t !== "number") continue;
@@ -143,6 +156,7 @@ export function kvClear() {
     const k = window.localStorage.key(i);
     if (k && kvSynced(k)) keys.push(k);
   }
+  keys.push(...PRIVATE); // 기기 전용 개인 칸도 — 다음 사람에게 다니는 절이 보이지 않게
   keys.forEach((k) => (origRemove ? origRemove(k) : window.localStorage.removeItem(k)));
   (origRemove ?? ((k: string) => window.localStorage.removeItem(k)))(STAMP_KEY);
   dirty = new Set();
@@ -151,6 +165,7 @@ export function kvClear() {
 export function kvStart(r: DocumentReference) {
   patch();
   ref = r;
+  purgeCloud();
   void push();
 }
 export function kvStop() {
