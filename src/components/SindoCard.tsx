@@ -68,7 +68,7 @@ export default function SindoCard() {
     <>
     <section className={c.pass} data-skin={skin} aria-label="화두 신도증">
       <span className={c.ghost} aria-hidden>{rank.hanja}</span>
-      <div className={c.top}><span>화두 신도증</span><span>No. {no}</span></div>
+      <div className={c.top}><span>화두 신도증</span>{auth.currentUser && <span>No. {no}</span>}</div>
       <p className={c.name}><span>{name || "이름 없는 이"}</span><b className={c.badge} aria-label={rank.name}>{rank.hanja}</b></p>
       <p className={c.meta}>{day && <>{day} 입문</>}{day && returned > 0 && " · "}{returned > 0 && <>회향 {returned}</>}</p>
       <div className={c.foot}>
@@ -99,11 +99,11 @@ export function TempleRow() {
     setEditing(false);
   };
   return (
-    <label className="pro-row" onClick={() => setEditing(true)}>
+    <label className="pro-row" onClick={() => setEditing(true)} style={{ cursor: "pointer" }}>
       <b className="pro-han">寺</b><span>다니는 절</span>
       {editing
         ? <input autoFocus defaultValue={temple} maxLength={20} enterKeyHint="done" aria-label="다니는 절" onBlur={(e) => save(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
-        : <em>{temple}</em>}
+        : <em>{temple || "›"}</em>}
     </label>
   );
 }

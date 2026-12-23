@@ -28,8 +28,17 @@ export async function GET(req: Request) {
   if (!app) return Response.json({ error: "server-not-ready" }, { status: 503 });
   const date = 열쇠(new URL(req.url).searchParams.get("date"));
   if (!date) return Response.json({ error: "bad-date" }, { status: 400 });
-  const d = (await getFirestore(app).doc(`gogo/${date}`).get()).data() as { name?: string; people?: Record<string, 가는사람>; wait?: Record<string, 가는사람> } | undefined;
-  return Response.json({ date, name: d?.name ?? "", people: d?.people ?? {}, wait: d?.wait ?? {} }, { headers: { "cache-control": "no-store" } });
+  const db = getFirestore(app);
+  const d = (await db.doc(`gogo/${date}`).get()).data() as { name?: string; people?: Record<string, 가는사람>; wait?: Record<string, 가는사람> } | undefined;
+  // 대기 명단(승인 전 신청자)은 글쓴이만 본다. 남에게는 제 신청 한 줄만 — 12-23 점검: 누구나 명단을 읽었다
+  const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/, "");
+  let uid = "";
+  if (token) { try { uid = (await getAuth(app).verifyIdToken(token)).uid; } catch { /* 손님으로 본다 */ } }
+  const wait = d?.wait ?? {};
+  let 쓴이 = false;
+  if (uid && 글열쇠.test(date)) 쓴이 = (await db.doc(`posts/${date.slice(2)}`).get()).data()?.authorUid === uid;
+  const 보일대기 = 쓴이 ? wait : uid && wait[uid] ? { [uid]: wait[uid] } : {};
+  return Response.json({ date, name: d?.name ?? "", people: d?.people ?? {}, wait: 보일대기 }, { headers: { "cache-control": "no-store" } });
 }
 
 /** POST { date, eventName, name, sex?, rank?, on } — 손 들기(on) / 내리기 */
@@ -81,7 +90,7 @@ export async function POST(req: Request) {
         else { delete wait[uid]; delete people[uid]; }
       }
       tx.set(ref, { date, name: 글.title ?? eventName, people, wait, at: FieldValue.serverTimestamp() });
-      return { people, wait };
+      return { people, wait: 글쓴이 ? wait : wait[uid] ? { [uid]: wait[uid] } : {} };
     });
     if ("error" in out) return Response.json(out, { status: 409 });
     return Response.json({ ok: true, ...out });

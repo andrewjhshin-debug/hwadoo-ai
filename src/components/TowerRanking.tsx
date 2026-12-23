@@ -28,6 +28,8 @@ export default function TowerRanking({ engine, peak, seed, phase }: { engine: Re
   const pending = useRef<Pending | null>(null), timer = useRef<ReturnType<typeof setTimeout> | null>(null), flight = useRef<Promise<void> | null>(null);
   const alive = useRef(true), sequence = useRef(0);
   const [period, setPeriod] = useState<"week" | "all">("week");
+  // 이번 주가 비었으면 처음 한 번은 전체로 넘긴다 — 빈 동네로 보였다(12-23)
+  const autoAll = useRef(false);
   const [opened, setOpened] = useState(false), [signedIn, setSignedIn] = useState<string | null>(null);
   const [board, setBoard] = useState<TowerBoard | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const flush = useCallback(async () => {
@@ -80,6 +82,7 @@ export default function TowerRanking({ engine, peak, seed, phase }: { engine: Re
       await flush().catch(() => { syncFailed = true; });
       const data = await request(`/api/tower/rank?period=${period}`) as TowerBoard;
       if (alive.current && id === sequence.current) {
+        if (period === "week" && !data.rows.length && !autoAll.current) { autoAll.current = true; setPeriod("all"); return; }
         setBoard(data);
         if (syncFailed) setError("내 기록을 아직 올리지 못했어요. 다시 시도해 주세요.");
       }

@@ -76,6 +76,11 @@ export default function HipMala() {
   const [판, 판잡기] = useState(false);
   const 닫기 = useCallback(() => 판잡기(false), []);
   useEffect(() => 판잡기(false), [path]);
+  // 띠는 Link 가 아니라 단추라 미리 받기가 없었다 — 첫 탭이 0.8~0.9초(12-23). 한가할 때 미리 받아 둔다
+  useEffect(() => {
+    const t = window.setTimeout(() => BEADS.forEach((b, k) => { if (k !== 2) router.prefetch(practiceDestination(b.href)); }), 3000);
+    return () => window.clearTimeout(t);
+  }, [router]);
 
   return (
     <>

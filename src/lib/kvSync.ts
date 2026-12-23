@@ -26,6 +26,8 @@ const DENY = [
   "hwadoo.sound", "hwadoo-sound", "hwadoo.vibe-off", "hwadoo-theme", "hwadu.push.", "hwadu.posts.cache",
   "hwadu.hip.swipe", "hwadoo-presence", "hwadoo-install", "hwadoo-sidebar", "hwadu.walking.",
   "hwadu.invite-ref", "hwadu.freshen", "hwadu.hoe.", "hwadoo-notes-draft", "hwadoo-draft-", "hwadu.kv.",
+  // 다니는 절 = 종교(민감정보) — 따로 동의받기 전엔 계정에 싣지 않는다(개인정보 방침 1-1)
+  "hwadu.card.v1",
 ];
 /** 칸 하나가 이보다 크면 싣지 않는다 — 문서 한 장이 1MB 를 넘으면 통째로 안 올라간다 */
 const MAX_VALUE = 60_000;

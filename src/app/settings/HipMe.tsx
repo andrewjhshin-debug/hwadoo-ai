@@ -75,6 +75,7 @@ export type HipMeProps = {
       단추는 있었다. 동그라미 스물여섯 개 아래, 1,098px 지점에 있었다 —
       찾을 수 없으면 없는 것과 같다 */
   guest: boolean;
+  guestPending?: boolean;
   /** 서비스 전부 — 형: 「서비스 다 넣어주고」. 한자 한 글자와 이름 */
   services: { href: string; mark: string; label: string }[];
   /** 법명 고치기 — 맞으면 null, 어긋나면 까닭을 돌려준다 */
@@ -95,6 +96,7 @@ export default function HipMe({
   account,
   pendingCount = null,
   guest,
+  guestPending,
   onRename,
   onReroll,
   nameProblem,
@@ -162,7 +164,7 @@ export default function HipMe({
             신도증 한 장 · 오색실 · 내 것 석 줄. 방으로 가는 길은 ☰ 가 맡는다. */}
         <div className="me">
         {/* 손님이면 여기 — 맨 위. 들어온 뒤에는 맨 아래로 내린다 */}
-        {guest && <div className="hip-account hip-account-top">{account}</div>}
+        {guest && <div className="hip-account hip-account-top" style={guestPending ? { visibility: "hidden" } : undefined}>{account}</div>}
 
         <SindoCard />
         <Osaeksil />
@@ -219,7 +221,7 @@ export default function HipMe({
               aria-expanded={openHits}
               aria-label={openHits ? "접기" : `나머지 ${hits.length - foldedHits.length}가지 펼치기`}
             >
-              {openHits ? "－" : `＋${hits.length - foldedHits.length}`}
+              {openHits ? "접기" : "더보기"}
             </button>
           )}
         </div>

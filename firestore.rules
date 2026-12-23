@@ -164,9 +164,16 @@ service cloud.firestore {
               || request.resource.data.body in ['함께 기억할게요', '고생 많으셨어요', '좋은 곳에 갔을 거예요', '그 마음 알아요']);
         // 좋아요·싫어요 셈(로그인) 또는
         // 작성자·뒷방의 소프트 삭제('삭제된 댓글입니다'로 바꾸기)
+        // 셈은 한 번에 ±1 까지만 — 키만 보면 숫자를 마음대로 바꿀 수 있었다(12-23 점검)
         allow update: if (request.auth != null
             && request.resource.data.diff(resource.data)
-                 .affectedKeys().hasOnly(['up', 'down']))
+                 .affectedKeys().hasOnly(['up', 'down'])
+            && request.resource.data.get('up', 0) is int
+            && request.resource.data.get('down', 0) is int
+            && request.resource.data.get('up', 0) - resource.data.get('up', 0) <= 1
+            && resource.data.get('up', 0) - request.resource.data.get('up', 0) <= 1
+            && request.resource.data.get('down', 0) - resource.data.get('down', 0) <= 1
+            && resource.data.get('down', 0) - request.resource.data.get('down', 0) <= 1)
           // 작성자는 지우기(deleted=true)만 — 되살리기는 못 한다. 신고로 가려진 글은 손도 못 댄다
           || (isAdmin()
               && request.resource.data.diff(resource.data)
@@ -745,8 +752,9 @@ service cloud.firestore {
     }
 
     // 같이 가요 — 절 가는 날에 손 든 사람들. 누구나 보고, 손 들기는 서버(/api/go)가 쓴다
+    // 읽기는 서버(/api/go)만 — 대기 명단(승인 전 신청자)이 누구에게나 읽혔다(12-23)
     match /gogo/{date} {
-      allow read: if true;
+      allow read: if isAdmin();
       allow write: if isAdmin();
     }
 

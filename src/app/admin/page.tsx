@@ -1660,6 +1660,8 @@ export default function AdminPage() {
                       <p className="mt-1.5 text-[10px] tracking-wider text-hanji-faint">
                         {r.kind === "comment"
                           ? "[댓글 신고]"
+                          : r.kind === "post"
+                            ? "[글 신고]"
                           : r.kind === "yeon"
                             ? "[인연 신고]"
                             : r.kind === "candle"

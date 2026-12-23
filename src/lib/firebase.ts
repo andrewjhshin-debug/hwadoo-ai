@@ -8,7 +8,6 @@ import { getApps, initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import { getDatabase } from "firebase/database";
-import { getStorage } from "firebase/storage";
 import { PHOTO_BUCKET } from "./storageConfig";
 
 const firebaseConfig = {
@@ -25,11 +24,10 @@ const firebaseConfig = {
   appId: "1:107600530616:web:e14ae88f504ee14b93f84d",
 };
 
-const app = getApps()[0] ?? initializeApp(firebaseConfig);
+export const app = getApps()[0] ?? initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const rtdb = getDatabase(app);
-// 인연(도반 찾기)의 사진이 여기 앉는다. 올린 사진은 바로 안 걸리고
-// 뒷방이 통과시킨 뒤에야 남에게 보인다 — src/lib/yeon.ts
-export const storage = getStorage(app);
+// 사진 저장소(Storage)는 여기서 열지 않는다 — 모든 화면 첫 짐에 실렸다(12-23 속도 점검).
+// 쓰는 곳은 인연 사진 올리기 하나뿐이라 yeonUpload.ts 가 제 손으로 연다

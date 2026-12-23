@@ -1835,7 +1835,8 @@ html[data-focus="1"] .hip-global-header { display: none !important; }
 }
 :is(.hip-go-box-btn, .hip-wait-list button, .hip-deung-go, .hip-deck-go, .tower-actions .tower-primary, .saju .saju-primary):disabled { opacity: .45; }
 /* 분홍 테두리 단추(옛 금 단추가 분홍으로 옮겨져 있던 것) → 먹 테 */
-html :is(button, a)[class*="border-gold"][class*="text-gold"] { color: #2a2420 !important; border-color: rgba(42, 36, 32, .32) !important; }
+/* 검은 바탕 단추는 빼 둔다 — active:text-gold 만 달려 있어도 걸려 만다라 칩이 검정 위 검정이 됐다(12-23) */
+html :is(button, a)[class*="border-gold"][class*="text-gold"]:not([class*="bg-[#1c1a17]"]) { color: #2a2420 !important; border-color: rgba(42, 36, 32, .32) !important; }
 
 /* 오늘의 수행 세 칸 — 오른쪽 위 작은 ⓘ, 누르면 보상 한 줄 */
 .today-strip { position: relative; }

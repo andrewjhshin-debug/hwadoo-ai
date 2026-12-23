@@ -832,7 +832,10 @@ export default function SettingsPage() {
         merit={merit.total}
         hits={meHits}
         services={meServices}
-        guest={user === null}
+        // 로그인 여부를 묻는 동안엔 손님 자리를 (보이지 않게) 잡아 둔다 — 로그인 단추가
+        // 늦게 끼어들어 신도증이 160px 밀렸다(12-23 CLS 0.17). 서버 그림과도 같아야 해 기억값은 안 쓴다
+        guest={user !== undefined ? user === null : true}
+        guestPending={user === undefined}
         /* 검수(2026-11-24): settings={<SetRows />} 는 HipMe 가 안 그리는 죽은 칸이라 걷었다 — 친구 초대는 /settings/preferences 로 */
         law={{
           links: [
@@ -842,7 +845,7 @@ export default function SettingsPage() {
             { href: "/youth", label: "청소년보호" },
           ],
           email: CONTACT_EMAIL,
-          biz: `${BIZ_NAME} · 대표 ${BIZ_OWNER} · 사업자등록번호 ${BIZ_REG_NO} · 통신판매업신고 ${BIZ_MAIL_ORDER_NO} · ${BIZ_ADDRESS} · 연락처 ${BIZ_PHONE ?? CONTACT_EMAIL}`,
+          biz: `${BIZ_NAME} · 대표 ${BIZ_OWNER} · 사업자등록번호 ${BIZ_REG_NO} · 통신판매업신고 ${BIZ_MAIL_ORDER_NO} · ${BIZ_ADDRESS} · 연락처 ${BIZ_PHONE ? `${BIZ_PHONE} · ` : ""}${CONTACT_EMAIL}`,
         }}
         account={
           user === undefined ? (
@@ -1835,7 +1838,7 @@ export default function SettingsPage() {
           {BIZ_NAME} · 대표 {BIZ_OWNER} · 사업자등록번호 {BIZ_REG_NO} ·
           통신판매업신고 {BIZ_MAIL_ORDER_NO}
           <br />
-          {BIZ_ADDRESS} · 연락처 {BIZ_PHONE ?? CONTACT_EMAIL}
+          {BIZ_ADDRESS} · 연락처 {BIZ_PHONE ? `${BIZ_PHONE} · ` : ""}{CONTACT_EMAIL}
         </p>
         <p className="mt-2 px-2 text-[10px] tracking-widest text-hanji-faint">
           © {new Date().getFullYear()} 화두 · AI가 묻고, 인간이 답하다

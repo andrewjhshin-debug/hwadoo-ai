@@ -134,13 +134,14 @@ export default function RankPage() {
             <div key={r.id} className="pro-row" data-on={on ? "1" : undefined} aria-label={`${rk.name} · 공덕 ${won(r.need)}`}>
               <span className="pro-han">{rk.hanja}</span>
               <span>{rk.name}</span>
-              {on && <em data-on="1">지금</em>}
+              {on ? <em data-on="1">지금</em> : <em>{won(r.need)}</em>}
             </div>
           );
         })}
       </div>
 
-      <p className="pro-sec">어제 순위{board && board.people > 0 ? ` · ${won(people)}명` : ""}</p>
+      {/* 열 명이 안 되면 머릿수는 적지 않는다 — 「1명」은 빈 동네로 읽혔다(12-23) */}
+      <p className="pro-sec">어제 순위{board && board.people >= 10 ? ` · ${won(people)}명` : ""}</p>
       {busy && !board ? (
         <p className="pro-empty">…</p>
       ) : !board ? (

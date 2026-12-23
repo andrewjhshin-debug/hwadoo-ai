@@ -336,6 +336,7 @@ export default function PetPage() {
             )}
 
             <section className={s.feed}>
+              {live.length === 0 && <p className={s.postBody} style={{ textAlign: "center", color: "#a39a8f", marginTop: 28 }}>아직 올라온 사연이 없어요</p>}
               {live.map((p) => (
                 <article key={p.id} className={s.post}>
                   {p.photo?.startsWith("data:image/jpeg;base64,") && <img className={s.postPic} src={p.photo} alt="" />}

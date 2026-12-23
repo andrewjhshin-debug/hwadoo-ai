@@ -406,6 +406,10 @@ export async function deletePost(id: string) {
     meetTime: null,
     gender: null,
     rankHanja: null,
+    // 내린 글에 오픈채팅 주소·만날 곳이 남아 공개로 읽혔다(12-23 점검)
+    openChatUrl: null,
+    meetPlace: null,
+    capacity: null,
   });
 }
 

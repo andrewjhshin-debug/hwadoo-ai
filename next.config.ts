@@ -82,4 +82,6 @@ export default withSentryConfig(nextConfig, {
   silent: !process.env.CI,
   // 광고 차단기가 센트리로 가는 길을 막는다 — 우리 집을 거쳐 보낸다
   tunnelRoute: "/monitoring",
+  // 12-23 속도 점검: 추적(1%)·디버그 코드가 모든 화면 첫 짐에 실렸다 — 오류 기록만 남기고 턴다
+  bundleSizeOptimizations: { excludeTracing: true, excludeDebugStatements: true },
 });

@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Noto_Sans_KR, Noto_Serif_KR } from "next/font/google";
 import Link from "next/link";
 import { Analytics } from "@vercel/analytics/next";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import Script from "next/script";
 import Sidebar from "@/components/Sidebar";
 import MobileTabBar from "@/components/MobileTabBar";
@@ -220,7 +219,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 {BIZ_NAME} · 대표 {BIZ_OWNER} · 사업자등록번호 {BIZ_REG_NO} ·
                 통신판매업신고 {BIZ_MAIL_ORDER_NO}
                 <br />
-                {BIZ_ADDRESS} · 연락처 {BIZ_PHONE ?? CONTACT_EMAIL}
+                {BIZ_ADDRESS} · 연락처 {BIZ_PHONE ? `${BIZ_PHONE} · ` : ""}{CONTACT_EMAIL}
               </p>
             </details>
             <p className="mt-3 text-center text-[11px] tracking-widest text-hanji-faint">
@@ -257,7 +256,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             GoogleAnalytics 는 next 가 주는 것이라 라우팅이 바뀔 때마다
             페이지뷰를 알아서 다시 쏜다(App Router 는 새로고침이 없다). */}
         <Analytics />
-        <GoogleAnalytics gaId="G-JY8PY4RDD5" />
+        {/* 12-23 속도 점검: 부품째 쓰면 gtag.js 181KB 를 첫 그림과 같이 받아 FCP 가 ~1초 밀렸다.
+            큐(dataLayer)는 먼저 세워 두고 gtag.js 는 한가할 때 받는다 — 그 사이 쌓인 이벤트는 큐에서 나간다.
+            페이지뷰는 GA4 향상된 측정(기록 변경)이 그대로 센다 */}
+        <Script id="ga-init" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-JY8PY4RDD5');" }} />
+        <Script id="ga" src="https://www.googletagmanager.com/gtag/js?id=G-JY8PY4RDD5" strategy="lazyOnload" />
         {/* ── 네이버 애널리틱스 ──
             키는 **hwa-du.com 으로 등록한 것**이어야 한다. 처음 받은
             1d48eb… 은 블로그로 등록한 자리의 것이라 이 집에서는 아무

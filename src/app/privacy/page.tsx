@@ -54,8 +54,9 @@ export default function PrivacyPage() {
               확인과 지급, 환불 처리, 전자상거래법상 거래기록 보존.
             </li>
             <li>
-              <span className="text-hanji">알림 수단</span> — 웹푸시 토큰.
-              목적: 아침 문안 등 브라우저 알림 발송.
+              <span className="text-hanji">알림 수단</span> — 알림 토큰(웹푸시
+              토큰 또는 앱의 FCM 기기 토큰)과 고른 알림 시각. 목적: 아침 문안 등
+              알림 발송. 알림을 끄거나 로그아웃하면 토큰을 지웁니다.
             </li>
             <li>
               <span className="text-hanji">산신각(선택 기능)</span> — 입력한 출생일·시각·
@@ -90,6 +91,13 @@ export default function PrivacyPage() {
               확인에만 쓰고 좌표는 저장하지 않으며, 방문한 절 이름·날짜·시각만
               기록합니다.
             </li>
+            <li>
+              <span className="text-hanji">위치 정보(포행·절 지도)</span> —
+              포행 중 걸음 거리를 셀 때와 절 지도에서 내 위치를 표시할 때 현재
+              위치를 씁니다. 이 위치는 이용자 기기 안에서만 계산에 쓰이고 서버로
+              보내거나 저장하지 않습니다. 위치 권한은 기기 설정에서 언제든 끌 수
+              있습니다.
+            </li>
           </ul>
           <p className="mt-3">
             로그인하지 않고 쓰는 경우, 화두 진행 상황과 단상은 이용자 기기의
@@ -118,6 +126,10 @@ export default function PrivacyPage() {
             계산에서도 제외됩니다. 철회는 인연 프로필에서 체크를 해제하는
             것으로 바로 됩니다.
           </p>
+          <p className="mt-3">
+            내 도량(설정)의 신도증에 적는 「다니는 절」은 이용자 기기에만
+            저장되며 서버로 보내지 않습니다.
+          </p>
         </section>
 
         <section>
@@ -129,8 +141,12 @@ export default function PrivacyPage() {
             삭제합니다.
             다만 전자상거래 등에서의 소비자보호에 관한 법률에 따라 거래기록
             (주문·결제·환불)은 5년간 보존한 뒤 파기하며, 다른 법령이 보존을
-            요구하는 경우 그 기간을 따릅니다. 탈퇴·삭제 요청은 아래 문의처로
-            보내주시면 처리합니다.
+            요구하는 경우 그 기간을 따릅니다.
+          </p>
+          <p className="mt-3">
+            탈퇴는 앱·웹의 내 도량(설정) 맨 아래 「계정 삭제」에서 바로 할 수
+            있고, 아래 문의처로 요청해도 처리합니다. 전자 파일은 복구할 수 없는
+            방법으로 지우고, 종이 문서는 분쇄하거나 소각합니다.
           </p>
         </section>
 
@@ -140,20 +156,25 @@ export default function PrivacyPage() {
           </h2>
           <p className="mt-3">
             서비스는 안정적인 운영을 위해 다음 업체에 정보 처리를 위탁하며,
-            이들 업체의 서버는 국외에 있을 수 있습니다.
+            이에 따라 개인정보가 국외(주로 미국)로 이전됩니다. 이전은 서비스
+            이용 시점에 네트워크를 통해 이루어지며, 각 업체는 위탁 목적 안에서만
+            처리하고 이 방침의 보유 기간이 끝나거나 탈퇴하면 함께 지웁니다.
+            국외 이전을 원하지 않으면 로그인하지 않고(기록이 기기에만 남음)
+            이용하거나 탈퇴할 수 있으나, 이 경우 기록 동기화·게시판·쪽지·알림 등
+            계정이 필요한 기능은 쓸 수 없습니다.
           </p>
           <ul className="mt-3 list-disc space-y-2 pl-5">
             <li>
-              Google Firebase — 로그인 인증, 데이터베이스(기록·게시글·쪽지·
-              주문), 푸시 알림
+              Google Firebase(Google LLC, 미국) — 로그인 인증,
+              데이터베이스(기록·게시글·쪽지·주문), 푸시 알림
             </li>
-            <li>Vercel — 웹사이트 호스팅, 방문 통계(익명)</li>
-            <li>Google Analytics — 방문 통계(익명). 개인을 식별하지 않습니다</li>
+            <li>Vercel(Vercel Inc., 미국) — 웹사이트 호스팅, 방문 통계</li>
+            <li>Google Analytics(Google LLC, 미국) — 방문 통계. 이름·이메일은 보내지 않습니다</li>
             <li>네이버 애널리틱스 — 방문 통계(익명)</li>
-            <li>Sentry — 오류 기록. 사용자가 쓴 글은 보내지 않습니다</li>
-            <li>Resend — 알림 이메일 발송</li>
+            <li>Sentry(Functional Software Inc., 미국) — 오류 기록. 사용자가 쓴 글은 보내지 않습니다</li>
+            <li>Resend(Resend Inc., 미국) — 알림 이메일 발송</li>
             <li>
-              Google Gemini API — 사유의 방에서 로그인한 이용자가 적은 한 줄과
+              Google Gemini API(Google LLC, 미국) — 사유의 방에서 로그인한 이용자가 적은 한 줄과
               지금 화두·품은 날수를 보내 선지식의 한 마디를 받습니다. 계정 식별자·
               이메일은 보내지 않습니다
             </li>
@@ -170,10 +191,21 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-[15px] text-gold-soft">4. 쿠키와 분석 도구</h2>
           <p className="mt-3">
-            서비스는 광고·추적 쿠키를 사용하지 않습니다. 로그인 유지를 위한
-            필수 저장소와, 개인을 식별하지 않는 방문 통계(Vercel Analytics ·
-            Google Analytics · 네이버 애널리틱스), 그리고 오류를 고치기 위한 기록(Sentry)만
-            사용합니다. 오류 기록에는 이용자가 쓴 글을 담지 않습니다.
+            서비스는 광고 쿠키를 사용하지 않습니다. 로그인 유지를 위한 필수
+            저장소와, 방문 통계(Vercel Analytics · Google Analytics · 네이버
+            애널리틱스)용 쿠키·식별자, 그리고 오류를 고치기 위한 기록(Sentry)만
+            사용합니다. 오류 기록에는 이용자가 쓴 글을 담지 않습니다. 브라우저
+            설정에서 쿠키 저장을 거부하거나 지울 수 있으며, 거부해도 서비스는
+            이용할 수 있습니다(로그인 유지는 되지 않을 수 있습니다).
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-[15px] text-gold-soft">4-1. 안전성 확보 조치</h2>
+          <p className="mt-3">
+            전송 구간 암호화(HTTPS), 데이터베이스 접근 규칙으로 본인 외 열람
+            차단, 관리자 계정 최소화와 접근 기록 관리, 인증 사진 등 민감한 자료의
+            운영자 전용 보관과 기한 후 삭제를 시행합니다.
           </p>
         </section>
 
@@ -201,10 +233,15 @@ export default function PrivacyPage() {
             </a>
             로 보내주십시오.
           </p>
+          <p className="mt-3">
+            개인정보 침해에 대한 신고나 상담은 개인정보침해신고센터(국번 없이
+            118, privacy.kisa.or.kr), 개인정보분쟁조정위원회(1833-6972,
+            kopico.go.kr), 대검찰청(1301), 경찰청(182)에 할 수 있습니다.
+          </p>
         </section>
 
         <p className="border-t border-ink-3 pt-6 text-xs text-hanji-faint">
-          시행일: 2026년 12월 17일 (선지식 AI 위탁 추가. 이전 판: 2026년 12월 12일)
+          시행일: 2026년 12월 23일 (국외 이전·위치·앱 알림·파기·안전성·구제기관 보완. 이전 판: 2026년 12월 17일)
         </p>
       </div>
     </div>

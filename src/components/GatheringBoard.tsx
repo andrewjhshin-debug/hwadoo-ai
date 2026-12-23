@@ -54,6 +54,7 @@ import {
   dmVisible,
   getLotus,
   reportComment,
+  reportPost,
 } from "@/lib/dm";
 import { TEMPLES } from "@/lib/pilgrimage";
 import { visitDayKey } from "@/components/VisitLedger";
@@ -178,8 +179,12 @@ function useGo(postId: string) {
   const [판, 판잡기] = useState<{ people: Record<string, 가는사람>; wait: Record<string, 가는사람> } | null>(null);
   useEffect(() => {
     let alive = true;
-    fetch(`/api/go?date=${열쇠}`, { cache: "no-store" }).then((r) => r.json()).then((j: { people?: Record<string, 가는사람>; wait?: Record<string, 가는사람> }) => { if (alive) 판잡기({ people: j.people ?? {}, wait: j.wait ?? {} }); }).catch(() => { if (alive) 판잡기({ people: {}, wait: {} }); });
-    return () => { alive = false; };
+    // 대기 명단은 글쓴이에게만 온다 — 로그인돼 있으면 열쇠를 실어 묻는다
+    const off = watchAuth(async (u) => {
+      const headers: Record<string, string> = u ? { authorization: `Bearer ${await u.getIdToken()}` } : {};
+      fetch(`/api/go?date=${열쇠}`, { cache: "no-store", headers }).then((r) => r.json()).then((j: { people?: Record<string, 가는사람>; wait?: Record<string, 가는사람> }) => { if (alive) 판잡기({ people: j.people ?? {}, wait: j.wait ?? {} }); }).catch(() => { if (alive) 판잡기({ people: {}, wait: {} }); });
+    });
+    return () => { alive = false; off(); };
   }, [열쇠]);
   const 보내기 = async (body: Record<string, unknown>) => {
     const u = auth.currentUser;
@@ -758,8 +763,11 @@ export default function GatheringBoard({
     );
     // 끌어올린 글(bumpUntil, 🪷3·하루)이 먼저, 그다음 새 글
     const 위 = (p: Post) => ((p.bumpUntil ?? 0) > Date.now() ? 1 : 0);
+    // 날 지난 「같이 가요」는 맨 아래로 — 흐린 지난 약속이 첫 화면 위를 차지했다(12-23)
+    const 오늘 = visitDayKey();
+    const 지남 = (p: Post) => (!!p.meetDate && p.meetDate < 오늘 ? 1 : 0);
     list.sort(
-      (a, b) => 위(b) - 위(a) || (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0)
+      (a, b) => 지남(a) - 지남(b) || 위(b) - 위(a) || (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0)
     );
     return list;
   }, [posts, categoryFilter, 찾을말]);
@@ -956,6 +964,8 @@ export default function GatheringBoard({
 
   // 댓글 좋아요/싫어요 — 계정당 하나. 갈아타면 앞의 것은 거둬진다.
   const vote = async (p: Post, c: Comment, dir: VoteDir) => {
+    // 손님 셈은 서버가 받지 않는다 — 숫자만 오르는 거짓 화면 대신 로그인으로
+    if (!user) { loginWithGoogle().catch(() => {}); return; }
     const cur = votes[c.id];
     const deltas: { up?: number; down?: number } = {};
     let next: Record<string, VoteDir>;
@@ -1162,6 +1172,22 @@ export default function GatheringBoard({
           >
             ← 목록
           </button>
+          {/* 남의 글 — 신고 하나. 여태 글 본문엔 신고 길이 없었다(12-23, 플레이 UGC 정책) */}
+          {!mine && user && !p.deleted && (
+            <button
+              type="button"
+              disabled={reported.has(p.id)}
+              onClick={async () => {
+                const ok = await confirm("이 글을 신고하시겠습니까?", undefined, { confirm: "신고하기", cancel: "두기" });
+                if (!ok) return;
+                try { await reportPost(p); setReported((s) => new Set(s).add(p.id)); c탈잡기("신고가 접수됐어요"); }
+                catch { c탈잡기("신고를 보내지 못했어요"); }
+              }}
+              className="min-h-[40px] px-2 text-[12px] tracking-wider text-hanji-faint transition-colors hover:text-hanji-dim disabled:opacity-40"
+            >
+              {reported.has(p.id) ? "신고함" : "신고"}
+            </button>
+          )}
           {/* ⋯ 메뉴 — 고치기·내리기 (내려진 글에는 없다) */}
           {mine && !p.deleted && (
             <div className="relative">

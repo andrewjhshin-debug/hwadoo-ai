@@ -481,6 +481,9 @@ const JADE_TONE = " hue-rotate(-8deg) saturate(0.96) brightness(1.04)";
     setRinging(false);
   };
 
+  // 멈추고 바로 다시 치면 공덕이 또 붙어 1분이면 하루 천장이 찼다(12-23 점검).
+  // 여운의 6할은 들어야 다음 타에 공덕이 붙는다 — 소리는 그대로 친다
+  const bowlEarnUntil = useRef(0);
   const ringBowl = () => {
     // 울고 있는 동안엔 다시 못 친다.
     // 예전엔 곧바로 앞 소리를 재우고 새로 쳤다 — 그래서 십오 초짜리 여운을
@@ -496,7 +499,10 @@ const JADE_TONE = " hue-rotate(-8deg) saturate(0.96) brightness(1.04)";
     }
     const secs = strikeBowl(vol, tone);
     if (!secs) return;
-    earn("bowl");
+    if (Date.now() >= bowlEarnUntil.current) {
+      earn("bowl");
+      bowlEarnUntil.current = Date.now() + secs * 600;
+    }
     buzz(14);
     setBowlHits((n) => n + 1);
     setRinging(true);
@@ -576,18 +582,30 @@ const JADE_TONE = " hue-rotate(-8deg) saturate(0.96) brightness(1.04)";
     // 그때서야 삼백 몇 KB 짜리 PNG 를 받으러 갔다. 받아 그리는 동안
     // 자리가 비어 깜빡였다. 아홉 장 다 합쳐 5MB 남짓이니 방에 들어설 때
     // 한꺼번에 받아 둔다. 그 뒤로는 점을 눌러도 곧바로 바뀐다.
-    for (const kind of ["moktak", "bead", "bowl", "keycap", "jing"] as const) {
-      // 키캡은 세 겹이라 갈래가 여럿이다 — 있는 것만 다 받아 둔다.
-      // 점을 눌렀을 때 몸만 먼저 오면 한 판 동안 그릇 없이 떠 있다
-      for (const k of SKINS[kind] as readonly Record<string, unknown>[]) {
-        for (const 칸 of ["src", "one", "lit", "cup", "back", "body"]) {
-          const u = k[칸];
-          if (typeof u !== "string") continue;
-          const im = new window.Image();
-          im.src = 그림(u);
+    // 12-23 속도 점검: 들어서자마자 3.7MB 를 한꺼번에 받아 첫 그림·소리와 회선을
+    // 다퉜다. 받는 건 그대로 두되 첫 화면이 다 뜬 뒤 한가할 때로 미룬다.
+    // 데이터 절약을 켰거나 느린 망이면 미리 받지 않는다(누를 때 받는다).
+    const 망 = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (망?.saveData || /2g|3g/.test(망?.effectiveType ?? "")) return;
+    const 받기 = () => {
+      for (const kind of ["moktak", "bead", "bowl", "keycap", "jing"] as const) {
+        // 키캡은 세 겹이라 갈래가 여럿이다 — 있는 것만 다 받아 둔다.
+        // 점을 눌렀을 때 몸만 먼저 오면 한 판 동안 그릇 없이 떠 있다
+        for (const k of SKINS[kind] as readonly Record<string, unknown>[]) {
+          for (const 칸 of ["src", "one", "lit", "cup", "back", "body"]) {
+            const u = k[칸];
+            if (typeof u !== "string") continue;
+            const im = new window.Image();
+            im.src = 그림(u);
+          }
         }
       }
-    }
+    };
+    const t = window.setTimeout(() => {
+      const ric = (window as { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+      if (ric) ric(받기); else 받기();
+    }, 2500);
+    return () => window.clearTimeout(t);
   }, []);
 
   // 한 타 — 소리 · 글자 · 박자

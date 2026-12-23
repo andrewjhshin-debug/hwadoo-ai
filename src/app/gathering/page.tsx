@@ -88,7 +88,8 @@ export default function GatheringPage() {
     // 들어오면 되쓸어 나갈 길이 없었다. 껍데기는 display:contents 라
     // 화면 짜임에는 아무 영향이 없다.
     <HipShell here="/gathering">
-      <Suspense fallback={null}>
+      {/* 빈 자리도 같은 이름표 — 서버 HTML 에 없으면 공덕 띠가 먼저 그려졌다 사라져 96px 튀었다(12-23) */}
+      <Suspense fallback={<div className="hip-gather-page flex-1" />}>
         <GatheringInner />
       </Suspense>
     </HipShell>

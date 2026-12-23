@@ -358,7 +358,7 @@ export type DmReport = {
   id: string;
   // 없으면 옛 쪽지 신고. "yeon" 은 인연 카드에서 들어온 것 —
   // 신고함 한 자리에 다 모여야 뒷방이 한 번에 본다(yeonToday.ts 신고)
-  kind?: "dm" | "comment" | "yeon" | "candle" | "candle-comment";
+  kind?: "dm" | "comment" | "post" | "yeon" | "candle" | "candle-comment";
   threadId?: string; // 쪽지 신고일 때
   postId?: string; // 댓글 신고일 때
   candleId?: string; // 법당 사연·그 댓글 신고일 때
@@ -381,6 +381,18 @@ export async function reportThread(
     method: "POST",
     headers: { authorization: `Bearer ${await u.getIdToken()}`, "content-type": "application/json" },
     body: JSON.stringify({ kind: "dm", threadId: thread.id, targetUid: target, reason: reason.trim().slice(0, 300) }),
+  });
+  if (!r.ok) throw new Error("신고를 접수하지 못했습니다");
+}
+
+// 게시판 글 신고 — 뒷방 신고함으로. 글은 뒷방이 보고 내린다
+export async function reportPost(post: { id: string; authorUid: string; title: string }): Promise<void> {
+  const u = auth.currentUser;
+  if (!u) throw new Error("로그인이 필요합니다");
+  const r = await fetch("/api/report", {
+    method: "POST",
+    headers: { authorization: `Bearer ${await u.getIdToken()}`, "content-type": "application/json" },
+    body: JSON.stringify({ kind: "post", postId: post.id, targetUid: post.authorUid, reason: `[글] ${post.title.slice(0, 200)}` }),
   });
   if (!r.ok) throw new Error("신고를 접수하지 못했습니다");
 }

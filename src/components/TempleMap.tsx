@@ -107,7 +107,11 @@ export default function TempleMap({ temples, onSelect, onGather }: Props) {
         zoom: KOREA_ZOOM,
         scrollWheelZoom: true,
         attributionControl: true,
+        // 확대 단추가 왼쪽 위에서 팝업의 절 이름을 덮었다(12-23) — 오른쪽 아래로
+        zoomControl: false,
       });
+      L.control.zoom({ position: "bottomright" }).addTo(map);
+      map.attributionControl.setPrefix(false);
 
       leafletRef.current = L;
       mapRef.current = map;
@@ -170,7 +174,8 @@ export default function TempleMap({ temples, onSelect, onGather }: Props) {
           `<span class="tm-actions">` +
           `<a class="tm-link" href="${t.homepage ?? kakaoMapUrl(t.name)}" target="_blank" rel="noopener noreferrer">${t.homepage ? "홈페이지 →" : "길 찾기 →"}</a>` +
           `<button type="button" class="tm-gather">이 절에 함께 가기</button>` +
-          `</span>`
+          `</span>`,
+        { autoPanPaddingTopLeft: [20, 70] }
       );
       marker.on("click", () => onSelectRef.current?.(t.name));
       // 팝업이 열릴 때 [함께 가기] 단추에 손을 잇는다 — 두 번 열려도 한 번만

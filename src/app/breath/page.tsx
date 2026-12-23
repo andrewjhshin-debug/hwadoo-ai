@@ -105,18 +105,31 @@ const BREATH_CSS = `
 /* 아직 시작 안 했을 때 — 빛만 아주 천천히 들고 난다.
    「누르세요」라고 적는 대신 원이 혼자 숨 쉬게 둔다.
    크기는 안 건드린다. 커졌다 작아지면 벌써 시작한 줄 안다. */
+/* 12-23 속도 점검: box-shadow 를 애니메이션하면 매 프레임 다시 칠해 가만히 있어도
+   CPU 를 96% 썼다. 빛은 고정해 두고 겹친 빛의 투명도만 움직인다(합성만) */
 .breath-idle {
+  position: relative;
+  box-shadow: 0 0 26px var(--breath-glow-dim);
+}
+.breath-idle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 46px var(--breath-glow-bright);
+  opacity: 0;
+  pointer-events: none;
   animation: breath-idle 3.4s ease-in-out infinite;
 }
 @keyframes breath-idle {
-  0%, 100% { box-shadow: 0 0 26px var(--breath-glow-dim); }
-  50% { box-shadow: 0 0 46px var(--breath-glow-bright); }
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .breath-circle {
     --breath-max: 1.12;
   }
-  .breath-idle {
+  .breath-idle::after {
     animation: none;
   }
 }

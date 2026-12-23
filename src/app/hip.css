@@ -2267,7 +2267,7 @@ html[data-theme="light"] {
     margin-top: 30px;
     font-family: var(--font-serif);
     font-size: 12px;
-    letter-spacing: 0.42em;
+    letter-spacing: 0.08em;
     color: #a8a094;
   }
   .hip-hanji .hip-ask { color: var(--hanji-ink); }
@@ -3886,16 +3886,17 @@ html[data-theme="light"] {
     min-width: 42px;
     padding: 6px 13px;
     border-radius: 999px;
-    border: 1px solid rgba(226, 122, 158, 0.34);
-    background: rgba(242, 160, 189, 0.14);
+    min-height: 36px;
+    border: 1px solid rgba(23, 20, 15, 0.12);
+    background: rgba(23, 20, 15, 0.04);
     font-size: 12px;
     font-weight: 500;
     letter-spacing: 0.02em;
-    color: #d2578c;
+    color: #6b6358;
     white-space: nowrap;
     transition: background 0.2s, color 0.2s;
   }
-  .hip-hits-more:active { background: rgba(242, 160, 189, 0.3); }
+  .hip-hits-more:active { background: rgba(23, 20, 15, 0.1); }
 }
 
 /* ── 물건이 판을 꽉 채우게 됐다 ────────────────────────────────
@@ -6878,6 +6879,8 @@ html[data-theme="light"] {
     position: absolute;
     inset: 0;
     z-index: 4;
+    /* 판(ul)이 pointer-events:none 이라 이 단추도 물려받아 안 눌렸다(12-23 점검) */
+    pointer-events: auto;
     width: 100%;
     height: 100%;
     border: 0;

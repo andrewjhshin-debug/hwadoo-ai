@@ -22,7 +22,7 @@ import { SIL_EVENT, 결, 닳음, 소원고치기, 실매기, 실읽기, 온날�
  * 결 사이는 **겹쳐 녹인다** — 네 장뿐이라 그냥 갈아 끼우면 뚝뚝 끊긴다.
  * 아래 장을 깔고 위 장을 서서히 띄우면 색이 천천히 빠지는 것으로 보인다.
  */
-const 결그림 = ["/obj/sil-sae.png", "/obj/sil-baram.png", "/obj/sil-seong.png", "/obj/sil-cut.png"];
+const 결그림 = ["/obj/sil-sae.webp", "/obj/sil-baram.webp", "/obj/sil-seong.webp", "/obj/sil-cut.webp"];
 /** 각 그림이 온전히 보이는 지점(닳음 0~1) */
 const 결점 = [0, 0.4, 0.78, 1];
 

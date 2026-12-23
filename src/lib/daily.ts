@@ -88,7 +88,7 @@ export const POOL: Mission[] = [
   { id: "moktak", key: "moktak", need: 54, label: "목탁 쉰네 번", href: "/moktak" },
   { id: "bead", key: "bead", need: 108, label: "염주 백여덟 알", href: "/moktak" },
   { id: "breath", key: "breath", need: 1, label: "호흡 한 판", href: "/breath" },
-  { id: "hwadu", key: "hwadu", need: 1, label: "화두 하나 회향", href: "/" },
+  // 「화두 하나 회향」은 뺐다 — 화두는 사흘이 지나야 회향되니 그날 안에 끝낼 수 없다(12-23 점검)
   { id: "gathering", key: "gathering", need: 1, label: "인연에 한 줄", href: "/gathering" },
   { id: "sutra", key: "sutra", need: 1, label: "경전 한 편 외우기", href: "/sutra" },
 ];
@@ -99,7 +99,7 @@ const VISIT: Mission = {
   key: "visit",
   need: 1,
   label: "도량에 들르기",
-  href: "/settings",
+  href: "/",
 };
 
 // 다 마치면 받는 공덕의 값은 **여기 없다.** 공덕 장부(MERIT_VALUE.daily)가

@@ -32,7 +32,7 @@ export async function POST(req: Request) {
   // 법당 사연(공개 초)과 그 댓글에도 신고 길을 낸다.
   // 여태 쪽지·사연판 댓글·인연 셋뿐이라, **사람이 제일 많이 읽는 글**인
   // 법당 사연에는 신고할 데가 없었다.
-  const 갈래들 = ["dm", "comment", "yeon", "candle", "candle-comment"] as const;
+  const 갈래들 = ["dm", "comment", "post", "yeon", "candle", "candle-comment"] as const;
   if (
     typeof kind !== "string" ||
     !(갈래들 as readonly string[]).includes(kind) ||
@@ -61,6 +61,12 @@ export async function POST(req: Request) {
     const comment = await db.doc(`posts/${postId}/comments/${commentId}`).get();
     if (!comment.exists || comment.data()?.authorUid !== targetUid)
       return Response.json({ error: "not-comment" }, { status: 404 });
+  } else if (kind === "post") {
+    // 게시판 글 본문 — 여태 댓글만 신고할 수 있었다(12-23 점검, 플레이 UGC 정책)
+    if (!idOk(postId)) return Response.json({ error: "bad-post" }, { status: 400 });
+    const post = await db.doc(`posts/${postId}`).get();
+    if (!post.exists || post.data()?.authorUid !== targetUid)
+      return Response.json({ error: "not-post" }, { status: 404 });
   } else if (kind === "candle") {
     // 공개 초만 신고할 수 있다 — 남의 비공개 초는 애초에 안 보인다
     if (!idOk(candleId)) return Response.json({ error: "bad-candle" }, { status: 400 });
@@ -100,6 +106,8 @@ export async function POST(req: Request) {
   const subject =
     kind === "comment"
       ? `${postId}_${commentId}`
+      : kind === "post"
+        ? String(postId)
       : kind === "candle"
         ? String(candleId)
         : kind === "candle-comment"
@@ -130,6 +138,7 @@ export async function POST(req: Request) {
       kind, targetUid, byUid: uid, reason, status: "open", createdAt: FieldValue.serverTimestamp(),
       ...(kind === "dm" ? { threadId } : {}),
       ...(kind === "comment" ? { postId, commentId } : {}),
+      ...(kind === "post" ? { postId } : {}),
       ...(kind === "candle" ? { candleId } : {}),
       ...(kind === "candle-comment" ? { candleId, commentId } : {}),
     });

@@ -1,10 +1,10 @@
-import { ref, uploadBytesResumable } from "firebase/storage";
-import { auth, storage } from "./firebase";
+import { getStorage, ref, uploadBytesResumable } from "firebase/storage";
+import { app, auth } from "./firebase";
 
 export type PhotoProgress = (percent: number) => void;
 export async function uploadPhotoBytes(path: string, blob: Blob, contentType: string, progress?: PhotoProgress) {
   await new Promise<void>((resolve, reject) => {
-    const task = uploadBytesResumable(ref(storage, path), blob, { contentType });
+    const task = uploadBytesResumable(ref(getStorage(app), path), blob, { contentType });
     const timer = setTimeout(() => task.cancel(), 120_000);
     task.on("state_changed", snap => progress?.(Math.round(100 * snap.bytesTransferred / Math.max(1, snap.totalBytes))),
       error => { clearTimeout(timer); reject(error); },

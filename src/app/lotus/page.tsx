@@ -196,6 +196,16 @@ export default function LotusPage() {
  * 「곧 엽니다」가 앉는다.
  */
 function LotusClosed() {
+  // 앱(플레이)에서는 디지털 재화를 플레이 결제 밖으로 안내하면 안 된다 — 값·계좌 안내를 접는다
+  const [native, setNative] = useState(false);
+  useEffect(() => { setNative(!!(globalThis as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()); }, []);
+  if (native) return (
+    <div className="pro-page">
+      <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>연꽃 지갑</h1>
+      <MyLotus />
+      <p className="pro-note">받은 연꽃은 받은 날부터 7일 안에 씁니다. 문의 {CONTACT_EMAIL}</p>
+    </div>
+  );
   return (
     <div className="pro-page">
       <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>연꽃 지갑</h1>
@@ -206,7 +216,7 @@ function LotusClosed() {
       <div className="pro-rows">
         {PRODUCTS.map((p) => (
           <div key={p.id} className="pro-row">
-            <span>{p.n}송이{p.best ? <small className="lotus-best">인기</small> : null}</span>
+            <span>{p.n}송이</span>
             <em>{won(p.price)} · 송이당 {won(p.each)}</em>
           </div>
         ))}
@@ -370,7 +380,6 @@ function LotusInner() {
             </p>
             <p className="mt-2 text-[11.5px] tracking-wide text-hanji-faint">
               송이당 {won(picked.each)}
-              {picked.best ? " · 추천" : ""}
             </p>
           </div>
 

@@ -601,7 +601,12 @@ export default function Home() {
     );
   }
 
-  if (!store || !current) return null;
+  // 아직 장부를 못 읽었다 — 빈 화면 대신 숨 쉬는 원 하나(느린 망에서 고장 난 줄 안다)
+  if (!store || !current) return (
+    <div className="flex flex-1 items-center justify-center py-24" aria-busy="true" aria-label="여는 중">
+      <span className="h-16 w-16 animate-pulse rounded-full border border-gold/40" />
+    </div>
+  );
 
   // ── 회향을 마쳤다 ──────────────────────────────────────
   if (current.journal) {
@@ -852,6 +857,7 @@ export default function Home() {
           <div className="hip-gate" role="dialog" aria-label="시작하기">
             <button className="hip-gate-veil" onClick={() => setAskJoin(false)} aria-label="닫기" />
             <div className="hip-gate-card">
+              <p className="hip-gate-say">회향은 계정에 남습니다<br /><small style={{ fontSize: 13, color: "#a39a8f" }}>쓴 답은 그대로 있어요</small></p>
               <button onClick={join} disabled={joinBusy} className="hip-strike">
                 {joinBusy ? "여는 중" : "구글로 시작하기"}
               </button>

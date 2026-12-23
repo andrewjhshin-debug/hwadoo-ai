@@ -89,14 +89,6 @@ export default function ThoughtRoom({
   useEffect(() => {
     fetch("/api/zen").then((r) => r.json()).then((j: { ok?: boolean }) => setZenOn(!!j.ok)).catch(() => setZenOn(false));
   }, []);
-  const 옛선문답 = [
-    "조주가 말했다. 「차나 한잔 하게.」 — 그대, 지금 그 물음을 든 채로 차는 식었는가.",
-    "「부처가 무엇입니까.」 「마른 똥막대기.」 — 운문은 답을 준 게 아니라 묻는 입을 막았다.",
-    "「개에게도 불성이 있습니까.」 「무(無).」 — 있다 없다를 고르는 그 마음이 먼저 보인다.",
-    "달마가 서쪽에서 온 뜻은? 「뜰 앞의 잣나무.」 — 뜻을 찾는 눈이 잣나무를 못 본다.",
-    "「한 손으로 치는 손뼉 소리를 들어 보라.」 — 소리를 찾지 말고, 찾는 놈을 보라.",
-    "혜능이 말했다. 「바람도 깃발도 아니다. 그대 마음이 움직인다.」",
-  ];
   const zenKey = (k: string) => `hwadu.zen.${k}`;
   const keepZen = (k: string, at: number, say: string) => {
     let m: Record<number, string> = {};
@@ -488,12 +480,22 @@ export default function ThoughtRoom({
   );
 }
 
-/** 선지식의 한 마디 — 왼쪽, 화두와 같은 금빛 */
+/** 손님·열쇠 없음·실패일 때 받아치는 옛 선문답 — 이건 AI 가 아니다 */
+const 옛선문답 = [
+  "조주가 말했다. 「차나 한잔 하게.」 — 그대, 지금 그 물음을 든 채로 차는 식었는가.",
+  "「부처가 무엇입니까.」 「마른 똥막대기.」 — 운문은 답을 준 게 아니라 묻는 입을 막았다.",
+  "「개에게도 불성이 있습니까.」 「무(無).」 — 있다 없다를 고르는 그 마음이 먼저 보인다.",
+  "달마가 서쪽에서 온 뜻은? 「뜰 앞의 잣나무.」 — 뜻을 찾는 눈이 잣나무를 못 본다.",
+  "「한 손으로 치는 손뼉 소리를 들어 보라.」 — 소리를 찾지 말고, 찾는 놈을 보라.",
+  "혜능이 말했다. 「바람도 깃발도 아니다. 그대 마음이 움직인다.」",
+];
+
+/** 선지식의 한 마디 — 왼쪽, 화두와 같은 금빛. AI 딱지는 AI 가 쓴 답에만 */
 function Zen({ say }: { say: string }) {
   return (
     <div className="tr-say flex justify-start">
       <div className="max-w-[85%]">
-        <p className="mb-1.5 text-left text-[10px] tracking-[0.06em] text-gold-soft">善知識 <span className="ml-1 rounded border border-gold/40 px-1 text-[9px] tracking-normal">AI</span></p>
+        <p className="mb-1.5 text-left text-[10px] tracking-[0.06em] text-gold-soft">善知識 <span className="ml-1 rounded border border-gold/40 px-1 text-[11px] tracking-normal">{옛선문답.includes(say) ? "옛 선문답" : "AI"}</span></p>
         <div className="rounded-[16px] rounded-tl-[4px] border border-gold/35 bg-gold/[0.06] px-4 py-3">
           <p className="break-keep font-serif text-[14.5px] leading-7 text-hanji">{say}</p>
         </div>

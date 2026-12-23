@@ -190,5 +190,6 @@ nav.hip-mala button span { font-size: 11.5px !important; letter-spacing: -0.01em
 
 /* 누름 자리 — 그림은 작아도 손가락은 크다(12-17 전 화면 점검: 18~28px 단추들).
    모양은 그대로 두고 보이지 않는 테두리로만 넓힌다 */
-.yA-me, .yA-tabs > a, .hip-lane-arrow, .hip-alerts > header > a { position: relative; }
+/* .hip-lane-arrow 는 빼 둔다 — 이미 absolute 인데 relative 로 덮여 「›」가 띠 왼쪽에 떴다(12-23) */
+.yA-me, .yA-tabs > a, .hip-alerts > header > a { position: relative; }
 .yA-me::before, .yA-tabs > a::before, .hip-lane-arrow::before, .hip-alerts > header > a::before { content: ""; position: absolute; inset: -10px -6px; }
