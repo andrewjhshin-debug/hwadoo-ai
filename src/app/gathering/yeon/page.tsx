@@ -38,6 +38,7 @@ import {
   신고까닭,
   type 오늘사람,
 } from "@/lib/yeonToday";
+import { 을를 } from "@/lib/josa";
 
 /**
  * 둘의 공통점 — 형: 「데이팅 기능 다시 잘 다듬어봐」.
@@ -287,7 +288,7 @@ export default function TodayInyeonPage() {
     if (!이) return;
     메뉴잡기(false);
     const ok = await confirm(
-      `${이.name || "이 사람"}을 막겠습니까?`,
+      `${을를(이.name || "이 사람")} 막겠습니까?`,
       "다시는 서로에게 보이지 않습니다.",
       { confirm: "막기", cancel: "두기" }
     );

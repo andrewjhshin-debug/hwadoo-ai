@@ -30,6 +30,7 @@ import {
   type SutraBook,
   type SutraId,
 } from "@/lib/sutra";
+import BackLink from "@/components/BackLink";
 
 type Mode = "read" | "memo";
 
@@ -81,7 +82,7 @@ function Picker({
 
   return (
     <>
-      <h1 className="pro-title self-stretch" style={{ marginTop: -20 }}><Link href="/settings" aria-label="뒤로">‹</Link>외우기<span className="pro-title-em">{done} / {SUTRAS.length}</span></h1>
+      <h1 className="pro-title self-stretch" style={{ marginTop: -20 }}><BackLink />외우기<span className="pro-title-em">{done} / {SUTRAS.length}</span></h1>
       {/* 형(2026-11-19): 「눈에 넘 안 들어와 선이 많아서인가」 — 테두리·설명 줄·자간을 걷고, 판은 흰 칸 하나, 단추는 면으로 */}
       <ul className="rise rise-d2 mt-2 flex w-full flex-col gap-3">
         {SUTRAS.map((s) => {
@@ -204,7 +205,10 @@ function Board({
   const onType = (v: string) => {
     if (started.current === null) started.current = performance.now();
     setTyped(v);
-    setWrong(false);
+    // 다 쳤는데(글자 수가 찼는데) 안 맞으면 붉은 테두리 — 틀려도 아무 표시가 없었다(12-23 2차 점검).
+    // 조합 중인 마지막 한 글자는 봐준다
+    const t = v.replace(/\s+/g, ""), g = line.replace(/\s+/g, "");
+    setWrong(t.length > g.length || (t.length === g.length && t !== g && t.slice(0, -1) !== g.slice(0, -1)));
     if (same(v, line)) {
       // 이 구를 다 쳤다 — 저절로 넘어간다
       clickBead(0.5);

@@ -1,5 +1,6 @@
 // 같이 가요 카드 — 카톡·토스에 뜨는 1200×630. 글자 셋: 누가 · 언제 · 같이 가요
 import { ImageResponse } from "next/og";
+import { 이가 } from "@/lib/josa";
 
 export const runtime = "nodejs";
 
@@ -21,7 +22,7 @@ export async function GET(req: Request) {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: "linear-gradient(135deg, #fde7ef 0%, #fbfaf8 45%, #e6f1ec 100%)", fontFamily: "NotoKR", position: "relative" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 88px", width: 1200 }}>
-          <div style={{ fontSize: 34, color: "#8a8378", letterSpacing: 2 }}>{n ? `${n}이 같이 가자고 해요` : "같이 가요"}</div>
+          <div style={{ fontSize: 34, color: "#8a8378", letterSpacing: 2 }}>{n ? `${이가(n)} 같이 가자고 해요` : "같이 가요"}</div>
           <div style={{ fontSize: 150, color: "#1a1a1c", lineHeight: 1.05, letterSpacing: -4, marginTop: 10 }}>{날 || "절에"}</div>
           <div style={{ marginTop: 26, display: "flex", alignItems: "center", gap: 18 }}>
             <div style={{ fontSize: 40, color: "#fff", background: "#1a1a1c", padding: "14px 34px", borderRadius: 48 }}>같이 가요</div>

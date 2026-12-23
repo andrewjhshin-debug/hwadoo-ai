@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Donation from "@/components/Donation";
 import DonorList from "@/components/DonorList";
 import { DONATION_URL } from "@/lib/config";
+import BackLink from "@/components/BackLink";
+import WebOnly from "@/components/WebOnly";
 
 export const metadata: Metadata = {
   title: "차 한 잔 — 화두",
@@ -24,9 +25,11 @@ export default function TeaPage() {
   return (
     <div className="pro-page">
       {/* 2026-12 프로 정리: 茶 뱃지 큰 카드 + 찻자리 카드 두 장이 같은 「차 한 잔」을 두 번 말했다 → 제목 한 줄, 조주 한 마디, 찻자리 */}
-      <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>차 한 잔</h1>
+      <h1 className="pro-title"><BackLink />차 한 잔</h1>
       <p className="tea-quote">찾아온 모두에게 조주는 같은 말을 건넸습니다.<br /><b>차나 마시게.</b></p>
 
+      {/* 앱(플레이)에서는 카카오페이 송금을 열지 않는다 — 앱 밖 결제는 플레이 결제 정책 위반(12-23 2차 점검) */}
+      <WebOnly>
       <Donation />
 
       {/* 급하지 않은 안내는 접어 둔다 — 화면을 흐리지 않고 뜻은 남긴다 */}
@@ -49,6 +52,7 @@ export default function TeaPage() {
               두 번 두면 두 번째는 읽히지 않고 자리만 먹는다 */}
         </div>
       </details>
+      </WebOnly>
 
       {/* 차 한 잔 보태주신 분 — 명단이 비어 있으면 아무것도 그리지 않는다 */}
       <DonorList />

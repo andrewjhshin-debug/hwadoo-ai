@@ -10,7 +10,7 @@
 :root {
   --pro-ink: #1a1714;        /* 본문 */
   --pro-sub: #6b645c;        /* 값·보조 */
-  --pro-faint: #a39b90;      /* 옅게(단위·꺼짐) */
+  --pro-faint: #857c70;      /* 옅게(단위·꺼짐) — #a39b90 은 2.6:1 이라 빈 상태·구역 제목이 안 읽혔다(12-23) */
   --pro-line: rgba(26, 23, 20, 0.09);
   --pro-card: #ffffff;
   --pro-gold: #a9792a;       /* 금 글자(흰 바탕에서 읽히는 금) */
@@ -112,7 +112,7 @@ html { word-break: keep-all; overflow-wrap: break-word; }
 nav.hip-mala button span { font-size: 11.5px !important; letter-spacing: -0.01em; }
 .hip-daybar-label { font-size: 11.5px !important; line-height: 15px !important; color: #6b645c !important; }
 .tower-score .tower-rank-open { font-size: 11px !important; }
-.hip-law small { font-size: 11px !important; line-height: 1.7; }
+.hip-law small { font-size: 12px !important; line-height: 1.7; }
 .text-\[9px\], .text-\[9\.5px\], .text-\[10px\] { font-size: 11px !important; }
 .lotus-best { font-size: 11px; }
 .yA-go .yA-date span { font-size: 11.5px !important; }

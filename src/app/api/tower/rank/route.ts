@@ -64,14 +64,14 @@ export async function GET(req: Request) {
       const score = Number(doc.get(field));
       if (score !== previous) rank = i + 1;
       previous = score;
-      return { rank, name: nameFor(doc.id), height: score / 10, me: doc.id === uid };
+      return { rank, name: cleanName(doc.get("name")) || nameFor(doc.id), height: score / 10, me: doc.id === uid };
     });
     let mine = rows.find(row => row.me) ?? null;
     if (uid && !mine) {
       const doc = await col.doc(uid).get(), score = Number(doc.get(field) ?? 0);
       if (score > 0) {
         const higher = await col.where(field, ">", score).count().get();
-        mine = { rank: higher.data().count + 1, name: nameFor(uid), height: score / 10, me: true };
+        mine = { rank: higher.data().count + 1, name: cleanName(doc.get("name")) || nameFor(uid), height: score / 10, me: true };
       }
     }
     return Response.json({ rows, mine }, { headers: { "Cache-Control": "private, no-store" } });

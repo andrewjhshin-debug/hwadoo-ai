@@ -13,6 +13,8 @@ import "./DailyLotusReward.css";
 type Status = "idle" | "login" | "claiming" | "retry";
 export default function DailyLotusReward() {
   const [open, setOpen] = useState(false);
+  // 손님 「로그인하고 연꽃 받기」는 하루 종일 모든 화면에서 단추를 가렸다 — 그날은 닫을 수 있게
+  const [hushed, setHushed] = useState(() => typeof window !== "undefined" && sessionStorage.getItem("hwadu-lotus-hush") === new Date().toDateString());
   const [status, setStatus] = useState<Status>("idle");
   const seen = useRef(new Set<string>()), pending = useRef(new Set<string>());
   const cooldown = useRef(new Map<string, number>()), alive = useRef(false);
@@ -81,9 +83,9 @@ export default function DailyLotusReward() {
     return () => { document.removeEventListener("keydown", key); prior?.focus(); };
   }, [open]);
 
-  if (!open) return status === "idle" ? null : <div className="daily-lotus-status" role="status">
+  if (!open) return status === "idle" || (status === "login" && hushed) ? null : <div className="daily-lotus-status" role="status">
     <Yeonkkot className="h-6 w-6" />
-    {status === "claiming" ? <span>연꽃을 받는 중…</span> : status === "login" ? <><span>오늘 몫을 채웠어요.</span><Link href="/settings">로그인하고 연꽃 받기</Link></> : <><span>연꽃 지급을 확인하지 못했어요.</span><button type="button" onClick={() => void check(true)}>다시 받기</button></>}
+    {status === "claiming" ? <span>연꽃을 받는 중…</span> : status === "login" ? <><span>오늘 몫을 채웠어요.</span><Link href="/settings">로그인하고 연꽃 받기</Link><button type="button" aria-label="닫기" onClick={() => { sessionStorage.setItem("hwadu-lotus-hush", new Date().toDateString()); setHushed(true); }} style={{ background: "transparent", color: "#9a8e82" }}>✕</button></> : <><span>연꽃 지급을 확인하지 못했어요.</span><button type="button" onClick={() => void check(true)}>다시 받기</button></>}
   </div>;
   return <div className="daily-lotus-veil">
     <section className="daily-lotus-card" role="dialog" aria-modal="true" aria-labelledby="daily-lotus-title">

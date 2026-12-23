@@ -21,6 +21,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useNativeApp } from "@/components/WebOnly";
 
 /** 머리의 ☰ 단추가 쏘는 신호 — 판은 layout 에 한 번만 놓인다 */
 export const MENU_EVENT = "hwadu-menu";
@@ -84,6 +85,7 @@ const GROUPS: { title: string; rooms: [string, string, string][] }[] = [
 export default function DoryangMenu() {
   const [open, setOpen] = useState(false);
   const here = usePathname();
+  const native = useNativeApp(); // 앱에선 「차 한 잔」(카카오페이 송금)을 뺀다
 
   // ── 뒤로가기는 판만 닫는다 ──
   // 법당·인연 판과 같은 결(hwadooLayer): 열 때 층을 하나 쌓고, popstate 가 접는다.
@@ -133,7 +135,7 @@ export default function DoryangMenu() {
         <section key={g.title}>
           <p className="hip-menu-sec">{g.title}</p>
           <div className="dharma-rooms">
-            {g.rooms.map(([href, label, mark]) => (
+            {g.rooms.filter(([href]) => !(native && href === "/tea")).map(([href, label, mark]) => (
               <Link
                 key={href}
                 href={href}

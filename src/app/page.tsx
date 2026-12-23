@@ -290,6 +290,20 @@ export default function Home() {
     };
   }, [focusMode]);
 
+  // 물음만 보기에서 폰 뒤로가기 = 보기만 푼다(앱이 꺼지지 않게). 켤 때 층 하나, 끄면 걷는다
+  useEffect(() => {
+    if (!focusMode) {
+      if (window.history.state?.focus) window.history.back();
+      return;
+    }
+    if (!window.history.state?.focus) {
+      try { window.history.pushState({ ...window.history.state, hwadooLayer: true, focus: true }, ""); } catch { /* 그래도 된다 */ }
+    }
+    const onPop = () => setFocusMode(false);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [focusMode]);
+
   // 지금 도량에 몇이 있는지는 **떠 있는 단추(DoryangMenu)**가 센다 —
   // 뜰 한복판에 「도량에 3명」이라고 적어 두었더니 낯간지러웠다.
 

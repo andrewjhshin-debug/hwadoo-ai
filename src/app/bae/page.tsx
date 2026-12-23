@@ -69,7 +69,12 @@ export default function BaePage() {
   // 그러면 스무 배쯤 하다 그만두는 게 이득이 된다 — 제일 힘든 마지막 서른 배를
   // 건너뛰어도 손해가 없으니까. 백팔배는 백팔을 채우는 일이지 절을 세는 일이
   // 아니다. 끝까지 간 사람만 756(7×108)을 가져간다.
-  const bow = useCallback(() => {
+  // 죽비가 대신 센 배가 섞인 판 — 폰을 두기만 해도 108 이 차서 공덕 6,912 가 붙었다(12-23 2차 점검).
+  // 판은 끝까지 세어 주되 공덕은 붙이지 않는다(자동 목탁과 같은 규칙)
+  const 죽비셈 = useRef(false);
+  const [noMerit, setNoMerit] = useState(false);
+  const bow = useCallback((byJukbi = false) => {
+    if (byJukbi) 죽비셈.current = true;
     setCount((n) => {
       if (n >= FULL) return n;
       const next = n + 1;
@@ -79,8 +84,11 @@ export default function BaePage() {
         window.setTimeout(() => setSay(""), 4000);
       }
       if (next >= FULL) {
-        const r = addMerit("bow", FULL, 1); // 백팔을 한꺼번에 — 세는 단위는 「한 판」
-        setMerit(r.total);
+        if (죽비셈.current) setNoMerit(true);
+        else {
+          const r = addMerit("bow", FULL, 1); // 백팔을 한꺼번에 — 세는 단위는 「한 판」
+          setMerit(r.total);
+        }
         setDone(true);
         grantCharm("jeongjin"); // 끝까지 간 사람에게 정진부
         setAuto(false);
@@ -105,7 +113,7 @@ export default function BaePage() {
       strikeJukbi(autoRef.current.vol);
       // 몸으로 세기가 꺼져 있으면 죽비가 대신 센다 — 손도 몸도 안 쓰는
       // 사람에게는 박자만 울리고 아무것도 안 세면 판이 안 끝난다.
-      if (!senseRef.current) bow();
+      if (!senseRef.current) bow(true);
       timer = window.setTimeout(tick, autoRef.current.spb * 1000);
     };
     timer = window.setTimeout(tick, 700);
@@ -202,6 +210,8 @@ export default function BaePage() {
   const reset = () => {
     setCount(0);
     setDone(false);
+    죽비셈.current = false;
+    setNoMerit(false);
     setSay("");
     setAuto(false);
   };
@@ -320,6 +330,7 @@ export default function BaePage() {
           <div className="rise mt-2 w-full max-w-sm rounded-[14px] border border-gold/40 bg-gold/10 px-5 py-5 text-center">
             {/* 마쳤다는 말과 공덕 안내 두 줄은 걷었다 — 원 안 「108」과
                 맨 아래 누적 공덕, 「회향하러 가기」 단추가 이미 그 말이다 */}
+            {noMerit && <p className="mb-3 text-[13px] text-hanji-dim">죽비가 센 판은 공덕이 붙지 않아요</p>}
             <div className="flex justify-center gap-2">
               <button
                 onClick={reset}

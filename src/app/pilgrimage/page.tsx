@@ -31,6 +31,7 @@ import {
   type PilgrimEvent,
   type Region,
 } from "@/lib/pilgrimage";
+import BackLink from "@/components/BackLink";
 
 // 지도는 클라이언트에서만 — 첫 페인트를 막지 않게 뒤늦게 불러온다
 const TempleMap = dynamic(() => import("@/components/TempleMap"), {
@@ -217,7 +218,7 @@ export default function PilgrimagePage() {
              어깨에 붙은 수보다 여기가 제자리다. 혼자가 아니라는 말이
              「같이 갈 사람」을 찾는 방의 첫 줄에 있어야 한다. */}
       <h1 className="pro-title">
-        <Link href="/settings" aria-label="뒤로">‹</Link>손잡고 절로
+        <BackLink />손잡고 절로
         {online !== null && online > 0 && (
           <span className="pro-title-em" title="지금 도량에 들어와 있는 사람">{online}명</span>
         )}

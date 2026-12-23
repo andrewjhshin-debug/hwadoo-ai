@@ -209,7 +209,7 @@ function GoPostBox({ p, open }: { p: Post; open: () => void }) {
       <button type="button" className="hip-go-box-main yA-go" onClick={open}>
         {p.meetDate && (
           <span className="yA-date">
-            <b>{Number(p.meetDate.split("-")[2])}</b>
+            <b>{Number(p.meetDate.split("-")[1])}.{Number(p.meetDate.split("-")[2])}</b>{/* 일만 찍으면 1월 3일이 지난 12월 3일로 읽혔다 */}
             <span>{날말(p.meetDate).split(" ")[1]}{p.meetTime ? ` ${p.meetTime}` : ""}</span>
           </span>
         )}
@@ -232,6 +232,7 @@ function GoPanel({ p }: { p: Post }) {
   const [uid, uid잡기] = useState(auth.currentUser?.uid ?? "");
   useEffect(() => watchAuth((u) => uid잡기(u?.uid ?? "")), []);
   const [바쁨, 바쁨잡기] = useState(false);
+  const 지난약속 = !!p.meetDate && p.meetDate < visitDayKey(); // 날 지난 글에 「신청」이 그대로 눌렸다
   const 글쓴이 = uid === p.authorUid;
   const 들어감 = 글쓴이 || !!(uid && 판?.people[uid]);
   const 기다림 = !!(uid && 판?.wait[uid]);
@@ -278,7 +279,7 @@ function GoPanel({ p }: { p: Post }) {
         ) : 기다림 ? (
           <button type="button" onClick={() => void 누름({ on: false })}>승인 기다리는 중 · 취소</button>
         ) : (
-          <button type="button" data-on="1" disabled={!판 || 참} onClick={() => void 누름({ on: true })}>{참 ? "인원이 다 찼어요" : "같이 가요 신청"}</button>
+          <button type="button" data-on="1" disabled={!판 || 참 || 지난약속} onClick={() => void 누름({ on: true })}>{지난약속 ? "지난 약속이에요" : 참 ? "인원이 다 찼어요" : "같이 가요 신청"}</button>
         )}
       </div>
       {말 && <p className="hip-go-panel-say">{말}</p>}
@@ -922,6 +923,8 @@ export default function GatheringBoard({
   // 댓글·답글 남기기
   const submitComment = async (p: Post, body: string, parentId?: string) => {
     const textBody = body.trim();
+    // 손님은 다 쓰고 나서 「다시 눌러 주세요」만 받았다 — 로그인으로 보낸다
+    if (!user) { loginWithGoogle().catch(() => {}); return; }
     if (!textBody || cBusy) return;
     setCBusy(true);
     c탈잡기("");
@@ -1032,7 +1035,8 @@ export default function GatheringBoard({
     cls: string
   ) => {
     const face = { avatar: uid === p.authorUid ? p.avatar : false, authorUid: uid, gender: g };
-    if (!dmVisible(user?.uid)) return <PostFace p={face} className={cls} />;
+    // 예시 얼굴은 눌러도 아무 일이 없다 — 단추처럼 눌리지 않게 그림으로만
+    if (!dmVisible(user?.uid) || 예시(uid)) return <PostFace p={face} className={cls} />;
     return (
       <button
         onClick={() => openLantern(p, uid, name, g)}
@@ -1717,7 +1721,7 @@ export default function GatheringBoard({
               전체 보기
             </button>
           </li>
-        ) : sorted.length === 0 ? (
+        ) : sorted.length === 0 && !찾을말.trim() ? (
           <li className="flex flex-col items-center gap-3 px-4 py-12">
             {/* 「첫 글을 올리면…」은 뗐다 — 위 머리줄의 「글 쓰기」 단추가
                 이미 그 말이다 */}
@@ -1752,7 +1756,7 @@ export default function GatheringBoard({
           })()
         )}
       </ul>
-      {찾을말.trim() && sorted.length === 0 && <p className="hip-find-none">「{찾을말.trim()}」 글이 없어요{더있음 ? " · 더 오래된 글에서 찾으려면 아래 「더 보기」" : ""}</p>}
+      {찾을말.trim() && sorted.length === 0 && <p className="hip-find-none">「{찾을말.trim()}」 글이 없어요{더있음 && (posts?.length ?? 0) >= 60 ? " · 더 오래된 글에서 찾으려면 아래 「더 보기」" : ""}</p>}
       {더있음 && (posts?.length ?? 0) >= 60 && (
         <button type="button" className="hip-more" disabled={더부름} onClick={() => void 더보기()}>{더부름 ? "불러오는 중…" : "더 보기"}</button>
       )}

@@ -12,13 +12,13 @@
 // 장부는 emptiness.ts 가 쥐고, 여기서는 그리기만 한다.
 // ─────────────────────────────────────────────────────────────
 
-import Link from "next/link";
 import EmptyStamps from "@/components/EmptyStamps";
+import BackLink from "@/components/BackLink";
 
 export default function EmptyPage() {
   return (
     <div className="emp">
-      <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>비움</h1>
+      <h1 className="pro-title"><BackLink />비움</h1>
       <EmptyStamps open="jichul" />
     </div>
   );

@@ -10,7 +10,6 @@
 
 import { useEffect, useState } from "react";
 import {
-  fetchTempleMates,
   isKnownTemple,
   MY_TEMPLE_EVENT,
   myTempleName,
@@ -39,7 +38,7 @@ export default function MyTemplePicker({ className = "" }: { className?: string 
   // 서랍은 붙고 난 뒤에 읽는다 — 서버와 첫 그림이 어긋나면 하이드레이션이 깨진다
   const [ready, setReady] = useState(false);
   const [name, setName] = useState<string | null>(null);
-  const [mates, setMates] = useState<number | null>(null);
+  const mates = null as number | null;
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
 
@@ -54,21 +53,8 @@ export default function MyTemplePicker({ className = "" }: { className?: string 
   // 로그인하면 계정에 적힌 절을 데려온다 (이 기기가 비었을 때만)
   useEffect(() => watchAuth((u) => { if (u) void syncMyTemple(); }), []);
 
-  // 우리 절이 정해지면 다니는 사람이 몇인지 물어본다
-  useEffect(() => {
-    if (!name) {
-      setMates(null);
-      return;
-    }
-    let alive = true;
-    setMates(null);
-    void fetchTempleMates(name).then((n) => {
-      if (alive) setMates(n);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [name]);
+  // 「이 절에 다니는 사람 N명」은 걷었다 — 다니는 절(종교 정보)을 더는 서버에 안 올리니 셈이 없다(12-23 2차 점검)
+
 
   const choose = (picked: string) => {
     const tidy = tidyTempleName(picked);

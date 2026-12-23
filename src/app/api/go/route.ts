@@ -66,8 +66,10 @@ export async function POST(req: Request) {
   //   인원(capacity)이 차면 더 못 받는다. 글쓴이는 늘 people 이다.
   if (글열쇠.test(date)) {
     const db = getFirestore(app);
-    const 글 = (await db.doc(`posts/${date.slice(2)}`).get()).data() as { authorUid?: string; authorName?: string; capacity?: number | null; title?: string } | undefined;
+    const 글 = (await db.doc(`posts/${date.slice(2)}`).get()).data() as { authorUid?: string; authorName?: string; capacity?: number | null; title?: string; meetDate?: string } | undefined;
     if (!글) return Response.json({ error: "no-post" }, { status: 404 });
+    // 날 지난 약속엔 새로 손 못 든다(취소·승인은 된다)
+    if (on && 글.authorUid !== uid && typeof 글.meetDate === "string" && 글.meetDate < 오늘) return Response.json({ error: "past" }, { status: 400 });
     const 글쓴이 = 글.authorUid === uid;
     const 누구 = typeof b?.uid === "string" && /^[A-Za-z0-9]{6,64}$/.test(b.uid) ? b.uid : "";
     const out = await db.runTransaction(async (tx) => {

@@ -1,6 +1,7 @@
 // 같이 가요 — 공유 링크가 여기로 온다. 카톡 카드(OG)를 달고 손잡고 절로로 보낸다.
 import type { Metadata } from "next";
 import Go from "../tower/challenge/Go";
+import { 이가 } from "@/lib/josa";
 
 type Q = { d?: string; n?: string };
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -11,7 +12,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const q = await searchParams;
   const d = DATE.test(q.d ?? "") ? q.d! : "";
   const n = who(q.n);
-  const title = d ? `${n ? `${n}이 ` : ""}${날(d)} 절에 같이 가자고 해요` : "화두 · 같이 가요";
+  const title = d ? `${n ? `${이가(n)} ` : ""}${날(d)} 절에 같이 가자고 해요` : "화두 · 같이 가요";
   const og = `/api/go/og?d=${d}&n=${encodeURIComponent(n)}`;
   return {
     title,

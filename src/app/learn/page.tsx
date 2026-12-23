@@ -4,11 +4,11 @@
 // 길(목록) → 개념 카드 → 생활 예시 물음 하나 → 공덕. 앞 걸음을 끝내야 다음 걸음이 열린다.
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import HipRoom from "@/components/HipRoom";
 import s from "./learn.module.css";
 import { LESSONS, loadLearned, markLearned, type Lesson } from "@/lib/learn";
 import { addMerit } from "@/lib/merit";
+import BackLink from "@/components/BackLink";
 
 // **굵게** 표시만 읽는다
 const bold = (t: string) => t.split("**").map((x, i) => (i % 2 ? <strong key={i}>{x}</strong> : x));
@@ -64,7 +64,7 @@ export default function LearnPage() {
       <div className={s.page} ref={top}>
         {!open ? (
           <>
-            <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>불교 공부<span className={s.count}>{done.length} / {LESSONS.length}</span></h1>
+            <h1 className="pro-title"><BackLink />불교 공부<span className={s.count}>{done.length} / {LESSONS.length}</span></h1>
             <ol className={s.road}>
               {LESSONS.map((l, i) => {
                 const d = done.includes(l.id);

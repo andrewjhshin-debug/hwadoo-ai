@@ -116,6 +116,7 @@ export default function HasimPage() {
   /** 이번에 만날 한 줄 — 들어올 때 한 번 뽑는다 */
   const [say, setSay] = useState(0);
   const paidRef = useRef(false);
+  const paidAt = useRef(0);
 
   useEffect(() => {
     setSay(Math.floor(Math.random() * SAYINGS.length));
@@ -153,8 +154,10 @@ export default function HasimPage() {
       setDeep(d);
       // 바닥에 닿으면 공덕 — 형: 「다 내리면 그것도 공덕 주고」
       // 한 판에 한 번만(paidRef), 하루 몫은 장부가 막는다.
-      if (max > 0 && max - el.scrollTop <= 24 && !paidRef.current) {
+      // 하심 한 판 값(1,560)은 「천천히 2분」 전제다 — 스크롤 왕복으로 몇 초에 또 받았다(12-23 2차 점검)
+      if (max > 0 && max - el.scrollTop <= 24 && !paidRef.current && Date.now() - paidAt.current > 90000) {
         paidRef.current = true;
+        paidAt.current = Date.now();
         // 공덕이 붙는 순간 오른쪽 위에 「+N 공덕」이 저절로 떠오른다
         // (MeritToast 가 장부를 듣고 있다). 여기서 또 적지 않는다 —
         // 형: 「플러스 뜨는 거 보여줘야지, 하심 밑에 글자로 말고」

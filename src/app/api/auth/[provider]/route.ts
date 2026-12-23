@@ -61,6 +61,9 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ provider: s
   const redirectUri = `${req.nextUrl.origin}/api/auth/${provider}`;
   const code = req.nextUrl.searchParams.get("code");
 
+  // 동의 화면에서 「취소」 — 제공자가 error= 를 달아 돌려보낸다. 다시 떠나게 두면 빠져나올 길이 없다
+  if (!code && req.nextUrl.searchParams.get("error")) return back(req, "hwadu-login-error=cancel");
+
   // ① 떠나기
   if (!code) {
     const state = crypto.randomUUID();

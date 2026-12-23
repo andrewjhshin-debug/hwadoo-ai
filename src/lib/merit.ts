@@ -510,6 +510,9 @@ export function fadedSoFar(l: MeritLedger = loadMerit()): number {
   return l.faded ?? 0;
 }
 
+/** 방금 이 기기에서 **번** 공덕인지 — 알림이 동기화로 읽힌 큰 값과 가른다(하심·백팔배 완주 알림이 안 뜨던 것) */
+let 번때 = 0;
+export const justEarned = () => Date.now() - 번때 < 300;
 function save(l: MeritLedger, shout = true) {
   try {
     window.localStorage.setItem(meritKey(), JSON.stringify(l));
@@ -579,6 +582,7 @@ export function addMerit(
   l.day = visitDayKey(); // 오늘 움직였다 — 퇴전 시계를 다시 감는다
   l.lastFade = 0; // 흐려진 몫은 한 번 보여 주면 지운다
   l.lastGap = 0;
+  if (gained > 0) 번때 = Date.now();
   save(l);
   // 하루치도 같이 적는다 — 오늘의 세 가지가 이 셈을 읽는다.
   // 상 자체(daily)도 적는다. 예전엔 「상이 상을 낳으면 안 된다」고 뺐는데,

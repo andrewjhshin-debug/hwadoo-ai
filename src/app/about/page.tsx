@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CONTACT_EMAIL, SLOGAN } from "@/lib/config";
+import BackLink from "@/components/BackLink";
 
 export const metadata: Metadata = {
   title: "서비스 소개 — 화두",
@@ -51,7 +52,7 @@ function Flow({ className = "" }: { className?: string }) {
 export default function AboutPage() {
   return (
     <div className="pro-page flex flex-1 flex-col">
-      <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>화두 소개</h1>
+      <h1 className="pro-title"><BackLink />화두 소개</h1>
       <p className="question-glow rise rise-d1 mt-8 text-balance text-center font-serif text-[25px] font-light leading-[1.7] text-hanji sm:text-[29px]">
         {SLOGAN}
       </p>

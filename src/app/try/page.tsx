@@ -525,7 +525,7 @@ export default function TryPage() {
 
               {/* 걸음 옮기기 — 앞뒤로 오갈 수 있게 */}
               {NAV[step] && (
-                <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
+                <div className="mt-2 mb-10 flex flex-wrap items-center justify-center gap-3">{/* mb-10 — 작은 폰에서 緣 단추에 가렸다 */}
                   <button
                     onClick={prev}
                     className="rounded-full border border-ink-3 px-5 py-2.5 text-[12.5px] tracking-[0.12em] text-hanji-dim transition-colors hover:border-gold/40 hover:text-hanji"

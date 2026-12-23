@@ -662,6 +662,8 @@ export async function reauthGoogle() {
   // 카카오·네이버 계정은 그쪽에 한 번 더 다녀온다 — 돌아오면 로그인이 새것이 되어 지우기가 통한다
   const via = u.uid.split(":")[0];
   if (via === "kakao" || via === "naver") {
+    // 다녀오면 이 쪽은 새로 뜬다 — 지우던 중이었다는 표를 남겨 돌아와서 한 번 더 누르라고 말한다
+    sessionStorage.setItem("hwadu-erase-pending", "1");
     loginWith(via);
     return new Promise<never>(() => {}); // 창이 떠나는 중
   }
@@ -692,7 +694,10 @@ export function resumeRedirectLogin() {
   const n = h.match(/[#&]n=([^&]+)/)?.[1];
   const mine = sessionStorage.getItem(OAUTH_N);
   sessionStorage.removeItem(OAUTH_N);
-  if (m && n && mine && n === mine) signInWithCustomToken(auth, decodeURIComponent(m[1])).then(recordSignIn).catch(() => {});
+  // 실패를 삼키면 단추를 눌렀는데 아무 일도 없는 것처럼 보인다 — 내 도량이 받아 한 줄 띄운다
+  const fail = (why: string) => { sessionStorage.setItem("hwadu-login-fail", why); window.dispatchEvent(new Event("hwadu-login-error")); };
+  if (!m) { fail(h.match(/hwadu-login-error=(\w+)/)?.[1] ?? "fail"); return; }
+  if (n && mine && n === mine) signInWithCustomToken(auth, decodeURIComponent(m[1])).then(recordSignIn).catch(() => fail("fail"));
 }
 
 /** 카카오·네이버 — 같은 창으로 다녀온다(설치 앱 WebView 도 그대로) */

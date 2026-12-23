@@ -14,6 +14,7 @@ import { watchAuth } from "@/lib/sync";
 import { CONTACT_EMAIL } from "@/lib/config";
 import { 초대하기 } from "@/components/InviteCatch";
 import "./preferences.css";
+import BackLink from "@/components/BackLink";
 
 function Switch({ label, sub, on, disabled = false, click }: { label: string; sub?: string; on: boolean; disabled?: boolean; click: () => void }) {
   return (
@@ -59,7 +60,7 @@ export default function PreferencesPage() {
   const canPush = push !== "loading" && push !== "unsupported";
 
   return <HipRoom here="/settings/preferences" lanes={false} rail="/settings"><main className="pro-page">
-    <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>설정</h1>
+    <h1 className="pro-title"><BackLink />설정</h1>
 
     {canPush && <>
       <p className="pro-sec">알림</p>

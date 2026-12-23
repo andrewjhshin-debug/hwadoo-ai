@@ -59,17 +59,50 @@ export default function ConfirmProvider({ children }: { children: ReactNode }) {
   const titleId = useId();
   const detailId = useId();
 
-  const close = useCallback((value: boolean) => {
+  // 폰 뒤로가기는 창만 닫는다(DoryangMenu 와 같은 hwadooLayer 결). 열 때 층을 쌓고,
+  // 단추로 닫을 때도 그 층을 먼저 걷은 뒤 답을 돌려준다 — 답 뒤의 화면 이동과 엉키지 않게
+  const layered = useRef(false);
+  const pending = useRef(false);
+  const settle = useCallback((value: boolean) => {
     resolver.current?.(value);
     resolver.current = null;
     setAsk(null);
   }, []);
+  const close = useCallback((value: boolean) => {
+    if (layered.current) {
+      pending.current = value;
+      window.history.back(); // popstate 가 settle 한다
+      return;
+    }
+    settle(value);
+  }, [settle]);
+  useEffect(() => {
+    // 붙잡기(capture)로 먼저 받고 다른 판의 popstate 엔 안 넘긴다 — 게시판·법당 판이 같이 접히지 않게
+    const onPop = (e: PopStateEvent) => {
+      if (!layered.current) return;
+      e.stopImmediatePropagation();
+      layered.current = false;
+      const v = pending.current;
+      pending.current = false;
+      settle(v);
+    };
+    window.addEventListener("popstate", onPop, true);
+    return () => window.removeEventListener("popstate", onPop, true);
+  }, [settle]);
 
   const confirm = useCallback<ConfirmFn>((title, detail, labels) => {
     // 앞선 물음이 아직 남아 있으면 '아니오'로 매듭짓는다 — 기다리는 쪽이 영영 멈추지 않게
     resolver.current?.(false);
     resolver.current = null;
     prevFocus.current = document.activeElement as HTMLElement | null;
+    if (!layered.current) {
+      try {
+        window.history.pushState({ ...window.history.state, hwadooLayer: true }, "");
+        layered.current = true;
+      } catch {
+        /* 못 쌓아도 창은 열린다 */
+      }
+    }
     setAsk({
       title,
       detail,

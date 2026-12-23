@@ -102,7 +102,7 @@ export function TempleRow() {
     <label className="pro-row" onClick={() => setEditing(true)} style={{ cursor: "pointer" }}>
       <b className="pro-han">寺</b><span>다니는 절</span>
       {editing
-        ? <input autoFocus defaultValue={temple} maxLength={20} enterKeyHint="done" aria-label="다니는 절" onBlur={(e) => save(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
+        ? <input autoFocus defaultValue={temple} maxLength={20} enterKeyHint="done" aria-label="다니는 절" placeholder="절 이름" style={{ borderBottom: "1px solid #1c1a17", textAlign: "right" }} onBlur={(e) => save(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
         : <em>{temple || "›"}</em>}
     </label>
   );

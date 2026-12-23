@@ -41,14 +41,13 @@ import "./pro.css";
 const serifKR = Noto_Serif_KR({
   variable: "--font-noto-serif-kr",
   subsets: ["latin"],
-  weight: ["300", "400", "600"],
+  // 가변 글꼴 — 굵기를 셋 적으면 한글 조각 124개마다 선언이 세 벌씩 생겨 첫 그림 전 CSS 가 146KB 였다(12-23 2차 점검)
   display: "swap",
 });
 
 const sansKR = Noto_Sans_KR({
   variable: "--font-noto-sans-kr",
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
   display: "swap",
 });
 

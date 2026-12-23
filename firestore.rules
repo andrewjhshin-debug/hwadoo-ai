@@ -503,8 +503,12 @@ service cloud.firestore {
       // `read: if true` 로 열어 두고 공개 여부는 브라우저 filter 하나가
       // 지키고 있었다 — 주소만 알면 남의 사연과 이름이 통째로 읽혔다.
       // 사연은 사람이 제일 깊은 데를 적는 칸이다. 규칙이 지켜야 한다.
-      allow read: if resource.data.visibility == 'public'
-        || !('visibility' in resource.data)   // 옛 문서(갈래 없음) — 공개로 보던 것
+      // 12-23 2차 점검: 단건은 403 인데 목록 질의는 「나만 보기」까지 통과했다.
+      // 옛 문서 예외(!('visibility' in ...))가 목록을 통째로 열었다 — 지금 문서는 모두 갈래가 있다.
+      allow get: if resource.data.visibility == 'public'
+        || isAdmin()
+        || (request.auth != null && request.auth.uid == resource.data.uid);
+      allow list: if resource.data.visibility == 'public'
         || isAdmin()
         || (request.auth != null && request.auth.uid == resource.data.uid);
       // 값이 드는 초(tier 'candle')는 **브라우저가 못 세운다** —

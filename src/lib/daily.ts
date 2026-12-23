@@ -83,10 +83,12 @@ export type Mission = {
 // 고르는 통 — 무겁지 않게, 오 분 안에 끝나는 것들만 둔다
 export const POOL: Mission[] = [
   { id: "sambae", key: "bow", need: 3, label: "삼귀의", href: "/sambae" },
-  { id: "bow21", key: "bow", need: 21, label: "스물한 배", href: "/bae" },
-  { id: "bow54", key: "bow", need: 54, label: "쉰네 배", href: "/bae" },
-  { id: "moktak", key: "moktak", need: 54, label: "목탁 쉰네 번", href: "/moktak" },
-  { id: "bead", key: "bead", need: 108, label: "염주 백여덟 알", href: "/moktak" },
+  // 백팔배 방은 108 을 다 채워야 한꺼번에 적혀 21·54 가 안 찼다 — 세 배씩 바로 적히는 삼귀의로 보낸다
+  { id: "bow21", key: "bow", need: 21, label: "스물한 배", href: "/sambae" },
+  { id: "bow54", key: "bow", need: 54, label: "쉰네 배", href: "/sambae" },
+  // ?lane 이 없으면 마지막에 친 물건(대개 싱잉볼)이 열렸다
+  { id: "moktak", key: "moktak", need: 54, label: "목탁 쉰네 번", href: "/moktak?lane=moktak" },
+  { id: "bead", key: "bead", need: 108, label: "염주 백여덟 알", href: "/moktak?lane=yeomju" },
   { id: "breath", key: "breath", need: 1, label: "호흡 한 판", href: "/breath" },
   // 「화두 하나 회향」은 뺐다 — 화두는 사흘이 지나야 회향되니 그날 안에 끝낼 수 없다(12-23 점검)
   { id: "gathering", key: "gathering", need: 1, label: "인연에 한 줄", href: "/gathering" },

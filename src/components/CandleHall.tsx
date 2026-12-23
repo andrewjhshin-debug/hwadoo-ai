@@ -378,9 +378,11 @@ function CandleForm({ 갈래, onClose, onDone }: { 갈래: 공양갈래; onClose
   const [forName, setForName] = useState(""); const [wish, setWish] = useState(""); const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const key = useRef("");
   const publicCandle = visibility === "public"; const cost = publicCandle ? PUBLIC_CANDLE_PRICE : PRIVATE_CANDLE_PRICE;
   const submit = async () => {
-    if (!wish.trim() || busy) return; if (!key.current) key.current = crypto.randomUUID().replaceAll("-", ""); setBusy(true); setError("");
+    if (!wish.trim() || busy) return;
+    // 손님은 로그인부터 — 「올리는 중…」으로 로그인 창을 띄우고 취소하면 「못 올렸다」가 떴다(12-23 2차 점검)
+    if (!auth.currentUser) { try { await loginWithGoogle(); } catch { return; } if (!auth.currentUser) return; }
+    if (!key.current) key.current = crypto.randomUUID().replaceAll("-", ""); setBusy(true); setError("");
     try {
-      if (!auth.currentUser) { await loginWithGoogle(); if (!auth.currentUser) return; }
       const r = await lightCandle({ forName, wish, visibility, gift, lanternColor }, key.current);
       if (!r) { setError("연꽃이 모자랍니다"); return; }
       // Firestore 목록 재조회가 늦거나 일시적으로 실패해도, 방금 올린 공양은

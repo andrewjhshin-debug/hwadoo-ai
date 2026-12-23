@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { CONTACT_EMAIL, SITE_NAME } from "@/lib/config";
+import BackLink from "@/components/BackLink";
 
 export const metadata: Metadata = {
   title: "개인정보처리방침 — 화두",
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <div className="pro-page flex-1">
-      <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>개인정보처리방침</h1>
+      <h1 className="pro-title"><BackLink />개인정보처리방침</h1>
 
       <div className="rise rise-d1 mt-12 space-y-8 text-sm font-light leading-8 text-hanji-dim">
         <p className="text-hanji">
@@ -41,8 +41,9 @@ export default function PrivacyPage() {
             </li>
             <li>
               <span className="text-hanji">수행 기록</span> — 로그인한 경우
-              화두 진행 상황과 회향(답)이 계정에 동기화되어 서버에
-              저장됩니다. 목적: 기기 간 기록 동기화.
+              화두 진행과 회향(답), 그리고 앱 안에서 남긴 수행·기록(목탁·절·포행·사경 횟수와
+              공덕, 소원, 배웅, 불심투자, 절 방문 기록 등)이 계정에 동기화되어 서버에 저장됩니다.
+              다니는 절(신도증·우리 절)은 이 기기에만 둡니다. 목적: 기기 간 기록 동기화.
             </li>
             <li>
               <span className="text-hanji">커뮤니티 활동</span> — 게시글,

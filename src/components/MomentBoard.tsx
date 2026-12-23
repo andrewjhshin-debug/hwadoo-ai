@@ -36,6 +36,7 @@ import {
   whenLabel,
   type Moment,
 } from "@/lib/moment";
+import BackLink from "@/components/BackLink";
 
 // ── 작은 부품 ────────────────────────────────────────────────
 
@@ -107,7 +108,7 @@ export default function MomentBoard() {
           떠다니는(fixed) 단추로 뒀더니 아래 「이어서」 카드와 탭 띠에
           겹쳤다. 이 도량에서 떠다니는 단추는 오른쪽 아래 도량 메뉴 하나뿐. */}
       <h1 className="pro-title">
-        <Link href="/settings" aria-label="뒤로">‹</Link>시절인연
+        <BackLink />시절인연
         <button onClick={() => setWriting(true)} className="moment-add">＋ 사진 걸기</button>
       </h1>
 
@@ -285,7 +286,7 @@ function Viewer({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col bg-ink/97 backdrop-blur-sm">
+    <div className="moment-solo fixed inset-0 z-[60] flex flex-col bg-ink/97 backdrop-blur-sm pb-[env(safe-area-inset-bottom)]">
       <div className="flex items-center justify-between border-b border-ink-3 px-5 py-3">
         <p className="truncate text-[13px] text-gold-soft">{m.place}</p>
         <button onClick={onClose} className="rounded-full p-1.5 text-hanji-dim hover:text-hanji">
@@ -449,7 +450,7 @@ function Composer({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col bg-ink">
+    <div className="moment-solo fixed inset-0 z-[60] flex flex-col bg-ink">
       <div className="flex items-center justify-between border-b border-ink-3 px-5 py-3">
         <p className="text-[13px] text-gold-soft">시절인연 걸기</p>
         <button onClick={onClose} className="rounded-full p-1.5 text-hanji-dim hover:text-hanji">

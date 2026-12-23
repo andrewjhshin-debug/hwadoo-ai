@@ -75,11 +75,12 @@ async function pushMyTemple(temple: string) {
 }
 
 /** 우리 절을 정한다. 빈 값이면 지운다(이제 안 다닌다). */
+// 12-23 2차 점검: 다니는 절은 종교 정보(민감정보)다. 별도 동의 없이 서버에 올리던 것을 멈추고
+// 신도증 「다니는 절」처럼 이 기기에만 둔다. 계정에 남은 옛 값은 로그인할 때 지운다(빈 값 POST).
 export function setMyTemple(name: string | null) {
   if (typeof window === "undefined") return;
   const tidy = name ? tidyTempleName(name) : "";
   writeLocal(tidy);
-  void pushMyTemple(tidy); // 기다리지 않는다 — 화면은 이미 바뀌었다
 }
 
 /**
@@ -91,10 +92,9 @@ export async function syncMyTemple(): Promise<string | null> {
   const mine = myTempleName();
   const u = auth.currentUser;
   if (!u) return mine;
-  if (mine) {
-    await pushMyTemple(mine);
-    return mine;
-  }
+  await pushMyTemple(""); // 서버에 남은 옛 값 지우기
+  return mine;
+  /* 예전 길(계정에서 데려오기) — 동의 받는 길을 만들면 되살린다
   try {
     const idToken = await u.getIdToken();
     const res = await fetch("/api/temple", {
@@ -110,6 +110,7 @@ export async function syncMyTemple(): Promise<string | null> {
   } catch {
     return null;
   }
+  */
 }
 
 // ── 이 절에 다니는 사람 몇 ──────────────────────────────────

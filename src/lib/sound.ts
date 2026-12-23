@@ -516,6 +516,8 @@ function 엘리먼트묶음(src: string): HTMLAudioElement[] {
   }
   return 묶음;
 }
+/** 방금 튼 <audio> — 싱잉볼 멈춤이 이걸 잡는다(페이드 중인 앞 그릇을 잡으면 새 소리가 안 멈췄다) */
+let 방금튼: HTMLAudioElement | null = null;
 function 엘리먼트치기(src: string, vol: number): boolean {
   if (typeof window === "undefined") return false;
   if (isSoundMuted()) {
@@ -528,6 +530,7 @@ function 엘리먼트치기(src: string, vol: number): boolean {
   try {
     a.volume = Math.max(0, Math.min(1, vol));
     a.currentTime = 0;
+    방금튼 = a;
     void a.play().catch((e: unknown) => {
       // 손짓 없이 틀면 브라우저가 막는다 — 그걸 화면에 말한다
       if ((e as { name?: string })?.name === "NotAllowedError") 소리막힘알림("asleep", "no-gesture");
@@ -553,6 +556,14 @@ export function strikePercussion(kind: "jing" | "drum", volume: number) {
   엘리먼트치기(타악[kind], kind === "drum" ? volume * 1.25 : volume);
 }
 /** 형: 「칠 때마다 반응하게, 반응성 좋게」 — 첫 타에 음원을 받기 시작하면 첫 소리가 늦는다. 탭에 들어서면 미리 받아 둔다 */
+/** 안드로이드(<audio> 길) — 탭에 들어서면 그 물건 소리를 미리 받는다. 첫 타만 늦던 것(12-23 2차 점검) */
+export function warmLane(tab: string, tone: BowlTone = "mid") {
+  if (typeof window === "undefined" || 소리길() !== "element") return;
+  if (tab === "moktak") 엘리먼트묶음(MOKTAK_URL[moktakVoice]);
+  else if (tab === "yeomju") 엘리먼트묶음("/sfx/bead.wav");
+  else if (tab === "keycap") { 엘리먼트묶음("/sfx/keycap-down.wav"); 엘리먼트묶음("/sfx/keycap-up.wav"); }
+  else if (tab === "bowl") 엘리먼트묶음(`/sfx/bowl-${tone}.wav`);
+}
 export function warmPercussion(kind: "jing" | "drum") {
   if (typeof window !== "undefined") 엘리먼트묶음(타악[kind]);
 }
@@ -1074,7 +1085,7 @@ export function strikeBowl(vol: number, tone: BowlTone = "mid"): number {
     bowlStop?.();
     const src = `/sfx/bowl-${tone}.wav`;
     if (!엘리먼트치기(src, vol)) return 0;
-    const a = 엘리먼트들.get(src)?.find((x) => !x.paused) ?? null;
+    const a = 방금튼;
     const stop = () => {
       if (!a) return;
       // 부드럽게 재운다 — 1초에 걸쳐 볼륨을 내리고 멈춘다

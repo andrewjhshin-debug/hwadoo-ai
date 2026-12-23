@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { liveItems, liveShelves, type Goods } from "@/lib/goods";
+import BackLink from "@/components/BackLink";
 
 // ─────────────────────────────────────────────────────────────
 // 굿즈 — 수행 곁에 둘 만한 물건들.
@@ -125,7 +126,7 @@ export default function GoodsPage() {
   return (
     <div className="mx-auto w-full max-w-4xl flex-1 px-6 pb-12 pt-1">
       {/* 2026-12 프로 정리: 書 뱃지 + 큰 「4 가지」 숫자 머리 → 다른 방과 같은 ‹ 제목 한 줄 */}
-      <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>서고</h1>
+      <h1 className="pro-title"><BackLink />서고</h1>
 
       {/* 선반마다 한 칸 — 이름·그 방으로 가는 문, 그리고 격자 */}
       {shelves.map((s, i) => (

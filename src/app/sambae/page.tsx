@@ -25,6 +25,7 @@ import Link from "next/link";
 import HipRoom from "@/components/HipRoom";
 import Info from "@/components/Info";
 import { addMerit, inRound, loadMerit, ROUND } from "@/lib/merit";
+import { noteDaily } from "@/lib/daily";
 import { buzz, hushVoice, setVoice, strikeBell, warmJukbi } from "@/lib/sound";
 import { BOWS, finishSambae, loadSambae, TO } from "@/lib/sambae";
 
@@ -38,6 +39,7 @@ export default function SambaePage() {
   const [glow, setGlow] = useState(0); // 방금 절한 표시
 
   const nRef = useRef(0);
+  const 지난판 = useRef(0);
   nRef.current = n;
 
   // 소리 내어 읽기를 **뺐다.**
@@ -78,9 +80,17 @@ export default function SambaePage() {
 
     if (next >= BOWS) {
       // 한 판 — 공덕은 절 세 번 몫
-      const r = addMerit("bow", BOWS, 1); // 세 배를 한꺼번에 — 세는 단위는 「한 판」
-      setMerit(r.total);
-      setGained(r.gained);
+      // 불상 톡톡 세 번(1초)에 192 가 붙어 하루치가 몇 분에 찼다(12-23 2차 점검).
+      // 세 배는 아무리 빨라도 15초 — 그보다 빠른 판은 횟수만 적고 공덕은 없다
+      const now = Date.now();
+      const 빠름 = now - 지난판.current < 15000;
+      지난판.current = now;
+      if (빠름) { noteDaily("bow", BOWS, 0); setGained(0); }
+      else {
+        const r = addMerit("bow", BOWS, 1); // 세 배를 한꺼번에 — 세는 단위는 「한 판」
+        setMerit(r.total);
+        setGained(r.gained);
+      }
       const rd = finishSambae();
       setRounds(rd);
       setTotal(loadSambae().total);

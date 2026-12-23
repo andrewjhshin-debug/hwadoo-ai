@@ -8,6 +8,7 @@ import { SAJU_FOCUS, SAJU_PRODUCT, ELEMENTS, type SajuInput, type SajuChart } fr
 import type { SajuReading } from "@/lib/saju-reading";
 import { BANK_INFO, BIZ_ADDRESS, BIZ_NAME, BIZ_OWNER, BIZ_PHONE, BIZ_REG_NO, BIZ_MAIL_ORDER_NO, CONTACT_EMAIL } from "@/lib/config";
 import "./saju.css";
+import BackLink from "@/components/BackLink";
 
 type Report = { id: string; chart: SajuChart; entitled: boolean; orderId: string | null; state: string; reading: SajuReading | null; questions: { id: string; question: string; answer: string }[]; preview: { title: string; summary: string; action: string }; generating: boolean };
 async function api(method: "GET" | "POST", body?: object, query = "") {
@@ -53,7 +54,7 @@ export default function SajuPage() {
     finally { lock.current = false; if (version === generation.current) setBusy(""); }
   };
   return <HipRoom here="/saju" lanes={false} rail="/settings"><section className="saju">
-    <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>산신각{reports.length > 0 && <a className="pro-title-em" href="#saju-history">내 운세</a>}</h1>
+    <h1 className="pro-title"><BackLink />산신각{reports.length > 0 && <a className="pro-title-em" href="#saju-history">내 운세</a>}</h1>
     <div className="saju-entrance saju-ink-entrance">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="saju-ink-pavilion" src="/obj/sanshingak-ink-v1.webp" width={960} height={410} alt="산신과 호랑이 그림을 모신 작은 수묵 산신각" />

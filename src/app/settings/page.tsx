@@ -327,6 +327,22 @@ export default function SettingsPage() {
   const [fbError, setFbError] = useState("");
 
   useEffect(() => watchAuth(setUser), []);
+  // 카카오·네이버에서 실패·취소로 돌아왔을 때 — 말 없이 그대로면 눌러도 안 된 줄 안다
+  useEffect(() => {
+    const show = () => {
+      const why = sessionStorage.getItem("hwadu-login-fail");
+      if (!why) return;
+      sessionStorage.removeItem("hwadu-login-fail");
+      setLoginError(why === "cancel" ? "로그인을 그만두었습니다." : "지금은 들어가지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+    };
+    show();
+    if (sessionStorage.getItem("hwadu-erase-pending")) {
+      sessionStorage.removeItem("hwadu-erase-pending");
+      setLoginError("본인 확인이 끝났어요. 계정 삭제를 한 번 더 눌러 주세요.");
+    }
+    window.addEventListener("hwadu-login-error", show);
+    return () => window.removeEventListener("hwadu-login-error", show);
+  }, []);
 
   // 홈 화면에 담기 — 지금 형편을 살피고, 프롬프트가 뒤늦게 잡히면 다시 살핀다
   useEffect(() => {
@@ -848,9 +864,7 @@ export default function SettingsPage() {
           biz: `${BIZ_NAME} · 대표 ${BIZ_OWNER} · 사업자등록번호 ${BIZ_REG_NO} · 통신판매업신고 ${BIZ_MAIL_ORDER_NO} · ${BIZ_ADDRESS} · 연락처 ${BIZ_PHONE ? `${BIZ_PHONE} · ` : ""}${CONTACT_EMAIL}`,
         }}
         account={
-          user === undefined ? (
-            <p className="hip-acc-wait">불러오는 중</p>
-          ) : user ? (
+          user ? (
             <>
               {/* 들어와 있는 사람 — 얼굴 한 자리와 이메일 한 줄.
                   형: 「내 도량에서 로그인 부분도 디자인 좀 더 주고」 */}
@@ -883,7 +897,7 @@ export default function SettingsPage() {
             <>
               <button
                 onClick={handleLogin}
-                disabled={loginBusy}
+                disabled={loginBusy || user === undefined}
                 className="hip-strike"
               >
                 {loginBusy ? "여는 중" : "구글로 로그인"}
@@ -891,7 +905,8 @@ export default function SettingsPage() {
               <SocialLogin />
               {/* 「로그인하면 기기가 바뀌어도 이어집니다」는 바로 위 단추가
                   이미 하는 말이라 걷었다. 형: 「텍스트는 아예 거의 다 줄여버려」 */}
-              <p className="hip-acc-why">만 19세 이상</p>
+              {/* 가입 자리의 동의 고지 — 법정 링크가 맨 아래 옅은 줄에만 있었다(12-23 2차 점검) */}
+              <p className="hip-acc-why">로그인하면 <Link href="/terms">약관</Link>·<Link href="/privacy">개인정보 방침</Link>에 동의 · 만 19세 이상</p>
               {loginError && <p className="hip-acc-bad">{loginError}</p>}
             </>
           )

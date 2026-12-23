@@ -18,7 +18,6 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import HipRoom from "@/components/HipRoom";
 import s from "./pet.module.css";
 import { strikeBell } from "@/lib/sound";
@@ -26,6 +25,8 @@ import { auth } from "@/lib/firebase";
 import { loginWithGoogle } from "@/lib/sync";
 import { addComment, bowToPost, cachedPosts, createPost, fetchComments, fetchPosts, removePost, type Post } from "@/lib/community";
 import { visitDayKey } from "@/components/VisitLedger";
+import BackLink from "@/components/BackLink";
+import { reportPost } from "@/lib/dm";
 
 const KEY = "hwadu.pet49.v1";
 const HANDS = "hwadu.pet49.hands.v1";
@@ -301,7 +302,7 @@ export default function PetPage() {
   return (
     <HipRoom here="/pet" lanes={false} rail="/settings">
       <div className={s.page}>
-        <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>배웅</h1>
+        <h1 className="pro-title"><BackLink />배웅</h1>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { pickPhoto(e.target.files?.[0], PHOTO, setPhoto); e.target.value = ""; }} />
         <input ref={momentRef} type="file" accept="image/*" hidden onChange={(e) => { pickPhoto(e.target.files?.[0], MOMENT, setMoment); e.target.value = ""; }} />
 
@@ -347,6 +348,8 @@ export default function PetPage() {
                       <button className={s.hands} aria-pressed={hands.includes(p.id)} aria-label="합장" onClick={() => fold(p)}><Hands /> {p.hapjang ?? 0}</button>
                       <button className={s.hands} aria-pressed={openPost === p.id} onClick={() => toggleComfort(p)}>위로 {p.commentCount ?? 0}</button>
                       {me && p.authorUid === me && <button className={s.down} onClick={() => { if (confirm("이 사연을 내릴까요?")) removePost(p.id).then(reload).catch(() => {}); }}>내리기</button>}
+                      {/* 사진 붙는 사연에 신고 길이 없었다 — 플레이 UGC 정책(12-23 2차 점검) */}
+                      {me && p.authorUid !== me && <button className={s.down} onClick={async () => { if (!confirm("이 사연을 신고할까요?")) return; try { await reportPost(p); alert("신고가 접수됐어요"); } catch { alert("신고를 보내지 못했어요"); } }}>신고</button>}
                     </div>
                     {openPost === p.id && (
                       <div className={s.comfort}>

@@ -42,6 +42,7 @@ import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { createOrder } from "@/lib/orders";
 import { LotusMark } from "@/components/icons";
+import BackLink from "@/components/BackLink";
 
 // 상품 — 가격은 부가세 포함, 송이당 값이 딱 떨어지게
 type Product = {
@@ -201,14 +202,20 @@ function LotusClosed() {
   useEffect(() => { setNative(!!(globalThis as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()); }, []);
   if (native) return (
     <div className="pro-page">
-      <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>연꽃 지갑</h1>
+      <h1 className="pro-title"><BackLink />연꽃 지갑</h1>
       <MyLotus />
+      {/* 「채우기」로 와도 막다른 화면이었다 — 값 없이 쓰임과 받는 길만(12-23 2차 점검) */}
+      <div className="pro-rows">
+        <div className="pro-row lotus-term"><span>쓰임</span><em>호감 {LIKE}송이(진심 3) · 쪽지방 열기 {ROOM}송이 · 번호·카톡 열기 각 5송이 · 공양</em></div>
+        <div className="pro-row lotus-term"><span>받는 길</span><em>하루 공덕 다 채우기 · 회향 · 첫 선물 {FIRST_GRANT}송이</em></div>
+        <Link href="/pilgrimage" className="pro-row"><span>절 참배하고 받기</span><i>›</i></Link>
+      </div>
       <p className="pro-note">받은 연꽃은 받은 날부터 7일 안에 씁니다. 문의 {CONTACT_EMAIL}</p>
     </div>
   );
   return (
     <div className="pro-page">
-      <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>연꽃 지갑</h1>
+      <h1 className="pro-title"><BackLink />연꽃 지갑</h1>
       <MyLotus />
 
       {/* 상품과 값 — 닫혀 있어도 보인다(결제 심사·전자상거래법: 값·쓰임·환불은 사기 전에) */}
@@ -227,7 +234,7 @@ function LotusClosed() {
       <div className="pro-rows">
         <div className="pro-row lotus-term"><span>산 연꽃</span><em>입금 확인 후 지급 · 구매일부터 5년 · 7일 안에 쓴 만큼 빼고 전액 환불</em></div>
         <div className="pro-row lotus-term"><span>받은 연꽃</span><em>첫 선물({FIRST_GRANT}송이)·공덕 교환·회향·이벤트 · 받은 날부터 7일 · 환불·양도 안 됨</em></div>
-        <div className="pro-row lotus-term"><span>쓰임</span><em>호감 {LIKE}송이(진심 3) · 쪽지방 열기 {ROOM}송이 · 번호·카톡 열기 각자 5 · 공양 올리기 · 인연 한 사람 더</em></div>
+        <div className="pro-row lotus-term"><span>쓰임</span><em>호감 {LIKE}송이(진심 3) · 쪽지방 열기 {ROOM}송이 · 번호·카톡 열기 각자 5송이 · 공양 올리기 · 인연 한 사람 더</em></div>
       </div>
       <p className="pro-note">받은 연꽃부터 먼저 씁니다. 문의 {CONTACT_EMAIL}</p>
 
@@ -316,7 +323,7 @@ function LotusInner() {
 
   return (
     <div className="pro-page flex-1">
-      <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>연꽃 지갑</h1>
+      <h1 className="pro-title"><BackLink />연꽃 지갑</h1>
       <header className="rise flex flex-col items-center">
         {/* 사러 온 자리에서 제일 먼저 궁금한 것은 「지금 내가 몇 송이인가」다.
             아래 지갑 칸까지 내려가야 보이던 것을 머리에 올렸다. */}

@@ -79,18 +79,11 @@ export default function TempleMap({ temples, onSelect, onGather }: Props) {
   onGatherRef.current = onGather;
 
   const [ready, setReady] = useState(false);
-  const [dark, setDark] = useState(true);
+  // 낮 모드는 접어 data-theme 이 늘 비어 있다 — 그래서 지도만 혼자 까만 밤이었다(12-23 2차 점검). 화면은 낮 팔레트다
+  const dark = false;
   const [geoNote, setGeoNote] = useState<string | null>(null);
 
-  // 밤 ↔ 낮 — html[data-theme] 을 지켜본다
-  useEffect(() => {
-    const root = document.documentElement;
-    const check = () => setDark(root.dataset.theme !== "light");
-    check();
-    const obs = new MutationObserver(check);
-    obs.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => obs.disconnect();
-  }, []);
+
 
   // 지도 한 번 깔기 — leaflet 은 여기서만 불러온다 (SSR 회피)
   useEffect(() => {

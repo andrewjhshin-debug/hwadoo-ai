@@ -44,6 +44,7 @@ import {
   strikeManiTick,
   strikeManiThunk,
   warmMani,
+  warmLane,
   warmPercussion,
   warmMoktak,
   type BowlTone,
@@ -421,7 +422,8 @@ const JADE_TONE = " hue-rotate(-8deg) saturate(0.96) brightness(1.04)";
   useEffect(() => {
     if (tab === "jing" || tab === "drum") warmPercussion(tab);
     if (tab === "mani") warmMani();
-  }, [tab]);
+    warmLane(tab, tone);
+  }, [tab, tone]);
   const [percCombo, setPercCombo] = useState(0);
   const percBeats = useRef<number[]>([]);
   const percLastAt = useRef(0);
@@ -499,12 +501,13 @@ const JADE_TONE = " hue-rotate(-8deg) saturate(0.96) brightness(1.04)";
     }
     const secs = strikeBowl(vol, tone);
     if (!secs) return;
+    // 셈은 공덕이 붙은 타만 — 장부(by.bowl)와 같아야 새로고침해도 숫자가 안 준다
     if (Date.now() >= bowlEarnUntil.current) {
       earn("bowl");
       bowlEarnUntil.current = Date.now() + secs * 600;
+      setBowlHits((n) => n + 1);
     }
     buzz(14);
-    setBowlHits((n) => n + 1);
     setRinging(true);
     if (ringTimer.current) window.clearTimeout(ringTimer.current);
     ringTimer.current = window.setTimeout(() => setRinging(false), secs * 1000);
@@ -613,14 +616,15 @@ const JADE_TONE = " hue-rotate(-8deg) saturate(0.96) brightness(1.04)";
     strikeMoktak(autoRef.current.vol);
     setHits((n) => {
       const say = geunRef.current.ch;
-      const ch = say[n % say.length];
       const id = ++popId.current;
+      const ch = say[(id - 1) % say.length];
       setPops((p) => [
         ...p.slice(-7),
         { id, ch, dx: (Math.random() - 0.5) * 54, rot: (Math.random() - 0.5) * 22 },
       ]);
       window.setTimeout(() => setPops((p) => p.filter((x) => x.id !== id)), 1000);
-      return n + 1;
+      // 자동 목탁은 장부에 안 적힌다 — 셈도 손으로 친 것만(새로고침하면 014→000 이 되던 것)
+      return byHand ? n + 1 : n;
     });
 
     // 박자 — 최근 세 간격이 고르면 合이 붙는다

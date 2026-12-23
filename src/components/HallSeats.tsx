@@ -50,6 +50,7 @@ import {
   type HallCounts,
   type Seat,
 } from "@/lib/hall";
+import { 을를 } from "@/lib/josa";
 
 // ── 내가 적어 둔 이름 ────────────────────────────────────────
 //
@@ -360,7 +361,7 @@ export default function HallSeats() {
       r.again
         ? "이미 켜 둔 불입니다."
         : who
-          ? `${who}를 위해 불을 하나 켰습니다. 내 공덕은 그대로입니다.`
+          ? `${을를(who)} 위해 불을 하나 켰습니다. 내 공덕은 그대로입니다.`
           : `${s.label} 불을 하나 켰습니다. 내 공덕은 그대로입니다.`
     );
   };

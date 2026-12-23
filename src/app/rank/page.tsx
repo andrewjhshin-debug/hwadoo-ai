@@ -17,7 +17,6 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { fetchRank, pushMyRank, rankDay, type RankBoard } from "@/lib/rank";
@@ -29,6 +28,7 @@ import {
 } from "@/lib/realm";
 import { loadMerit, rankByNeed } from "@/lib/merit";
 import { loadStore } from "@/lib/store";
+import BackLink from "@/components/BackLink";
 
 /** 두 판이 같은 줄로 그려지게 눌러 담은 한 자리 */
 type Seat = { rank: number; name: string; me: boolean; text: string };
@@ -117,7 +117,7 @@ export default function RankPage() {
   const 지금 = rankByNeed(myRealm.need);
   return (
     <div className="pro-page">
-      <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>정진 순위</h1>
+      <h1 className="pro-title"><BackLink />정진 순위</h1>
 
       <div className="pro-figure">
         <b>{지금.hanja} {지금.name}</b>

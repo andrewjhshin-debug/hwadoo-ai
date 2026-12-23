@@ -11,6 +11,7 @@ import { DAILY_EVENT, loadDaily } from "@/lib/daily";
 import { MERIT_EVENT } from "@/lib/merit";
 import { dayIndex, dropWish, loadWish, markToday, missionDone, startWish, streak, wishMissions, WISH_DAYS, WISH_EVENT, WISH_TEXT_MAX, type Wish } from "@/lib/wish";
 import { visitDayKey } from "@/components/VisitLedger";
+import BackLink from "@/components/BackLink";
 
 export default function WishPage() {
   const [wish, setWish] = useState<Wish | null>(null);
@@ -38,7 +39,7 @@ export default function WishPage() {
   return (
     <HipRoom here="/wish" lanes={false} rail="/settings">
       <div className={s.wrap}>
-        <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>{wish ? "스무하루 기도" : "소원"}</h1>
+        <h1 className="pro-title"><BackLink />{wish ? "스무하루 기도" : "소원"}</h1>
 
         {ready && !wish && (
           <div className={s.card} style={{ display: "flex", flexDirection: "column", gap: 12 }}>

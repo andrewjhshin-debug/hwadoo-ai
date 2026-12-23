@@ -14,7 +14,7 @@
 // ────────────────────────────────────────────────────────────────
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { loadMerit, MERIT_EVENT, rankByNeed, type Rank } from "@/lib/merit";
+import { justEarned, loadMerit, MERIT_EVENT, rankByNeed, type Rank } from "@/lib/merit";
 import { realmOf } from "@/lib/realm";
 import { loadStore } from "@/lib/store";
 
@@ -52,7 +52,7 @@ export default function MeritToast() {
     if (was === null) return; // 첫 읽기는 알리지 않는다
     const d = now - was;
     if (d <= 0) return;
-    if (갓떴나() || d > 한타한도) return; // 번 게 아니라 읽은 것
+    if (갓떴나() || (d > 한타한도 && !justEarned())) return; // 번 게 아니라 읽은 것
 
     // 잇달아 붙으면 한 줄로 합친다
     setGain((g) => g + d);
@@ -112,7 +112,7 @@ export default function MeritToast() {
         <div
           key={gain}   /* 값이 같아도 다시 톡 튀게 — 쌓인 수를 열쇠로 */
           aria-live="polite"
-          className="pointer-events-none fixed inset-x-0 top-[108px] z-[60] flex justify-center md:left-8 md:top-8"
+          className="pointer-events-none fixed inset-x-0 top-[152px] z-[60] flex justify-center md:left-8 md:top-8"
           style={{ animation: "mt-pop 1.4s ease-out forwards" }}
         >
           <span className="rounded-full border border-gold/45 bg-ink-2/90 px-3.5 py-1.5 font-serif text-[15px] leading-none text-gold shadow-[0_8px_26px_rgba(0,0,0,0.5)] backdrop-blur">

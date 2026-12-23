@@ -31,7 +31,24 @@ function 실그림({ wear }: { wear: number | null }) {
 
 export default function SilTop() {
   const [wear, wearSet] = useState<number | null>(null);
-  const [열림, 열림잡기] = useState(false);
+  const [열림, 열림놓기] = useState(false);
+  // 폰 뒤로가기는 팝업만 닫는다(☰ 판과 같은 hwadooLayer 결) — 첫 화면에서 앱이 꺼지지 않게
+  const 열림잡기 = useCallback((v: boolean | ((x: boolean) => boolean)) => {
+    열림놓기((prev) => {
+      const next = typeof v === "function" ? v(prev) : v;
+      if (next && !prev) {
+        try { window.history.pushState({ ...window.history.state, hwadooLayer: true, sil: true }, ""); } catch { /* 못 쌓아도 열린다 */ }
+      } else if (!next && prev && window.history.state?.sil) {
+        window.setTimeout(() => window.history.back(), 0);
+      }
+      return next;
+    });
+  }, []);
+  useEffect(() => {
+    const onPop = () => 열림놓기(false);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   const 읽기 = useCallback(() => {
     const s = 실읽기();

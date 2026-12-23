@@ -349,7 +349,7 @@ export default function BreathPage() {
         }
       : stage === "done"
         ? { cap: "이번에", n: breaths, unit: "숨" }
-        : { cap: "오늘", n: today, unit: "판" };
+        : { cap: "오늘", n: today, unit: "식" }; // today 는 식 수(by.breath) — 「판」이라 적어 새로고침 뒤 단위가 바뀌어 보였다
 
   // 세 자리가 넘어가면 글자를 낮춘다 — 원 밖으로 삐져나가지 않게
   const heroSize =

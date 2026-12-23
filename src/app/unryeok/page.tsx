@@ -3,11 +3,11 @@
 // 운력 기록 — 형(2026-11-18): 「운력 기록하도록 하고」. 장부는 src/lib/unryeok.ts.
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import HipRoom from "@/components/HipRoom";
 import s from "@/components/ext.module.css";
 import { addUnryeok, loadUnryeok, removeUnryeok, unryeokHours, UNRYEOK_EVENT, type Unryeok } from "@/lib/unryeok";
 import { visitDayKey } from "@/components/VisitLedger";
+import BackLink from "@/components/BackLink";
 
 const WHAT = ["경내 청소", "공양간", "연등 만들기", "행사 준비", "법회 안내"];
 const MARK: Record<string, string> = { "경내 청소": "掃", 공양간: "齋", "연등 만들기": "燈", "행사 준비": "事", "법회 안내": "導" };
@@ -35,7 +35,7 @@ export default function UnryeokPage() {
   return (
     <HipRoom here="/unryeok" lanes={false} rail="/settings">
       <div className={s.wrap}>
-        <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>운력{list.length > 0 && <span className="pro-title-em">{total}시간 · {list.length}번</span>}</h1>
+        <h1 className="pro-title"><BackLink />운력{list.length > 0 && <span className="pro-title-em">{total}시간 · {list.length}번</span>}</h1>
 
         {open ? (
           <div className={s.card} style={{ display: "flex", flexDirection: "column", gap: 12 }}>

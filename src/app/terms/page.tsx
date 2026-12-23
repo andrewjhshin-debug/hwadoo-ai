@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { CONTACT_EMAIL, SITE_NAME } from "@/lib/config";
+import BackLink from "@/components/BackLink";
 
 export const metadata: Metadata = {
   title: "이용약관 — 화두",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <div className="pro-page flex-1">
-      <h1 className="pro-title"><Link href="/settings" aria-label="뒤로">‹</Link>이용약관</h1>
+      <h1 className="pro-title"><BackLink />이용약관</h1>
 
       <div className="rise rise-d1 mt-12 space-y-8 text-sm font-light leading-8 text-hanji-dim">
         <section>
@@ -68,8 +68,8 @@ export default function TermsPage() {
         <section>
           <h2 className="text-[15px] text-gold-soft">6. 이용료와 차 한 잔</h2>
           <p className="mt-3">
-            기본 기능은 무료이며, 선택 유료 콘텐츠는 별도로 가격과 구성을 표시합니다. ‘차 한 잔’은 서비스 유지를 위한
-            자발적 결제이며, 결제 즉시 사용되어 환불되지 않습니다. 차 한 잔을
+            기본 기능은 무료이며, 선택 유료 콘텐츠는 별도로 가격과 구성을 표시합니다. ‘차 한 잔’은 운영자에게 보내는
+            자발적 후원(카카오페이 송금)이며, 기부금 영수증은 발급되지 않고 보낸 뒤에는 돌려드리지 않습니다. 차 한 잔을
             올리는지 여부는 서비스 이용에 어떤 차등도 만들지 않습니다.
           </p>
         </section>
@@ -78,7 +78,7 @@ export default function TermsPage() {
           <h2 className="text-[15px] text-gold-soft">7. 연꽃(유료 디지털 재화)</h2>
           {/* 검수(2026-11-24): 「연꽃 공양 화면」→「연꽃 화면」 — 결제 화면은 「공양」이라 부르지 않는다(lotus 머리글) */}
           <p className="mt-3">
-            연꽃은 인연 게시판에서 쪽지를 청할 때 쓰는 유료 디지털 재화입니다.
+            연꽃은 화두 안에서 호감 보내기·쪽지방 열기·연락처 열기·공양 올리기에 쓰는 디지털 재화입니다.
             입금 확인 후 이용자 계정에 지급되며, 구매일부터 5년 동안
             계정에 남습니다. 이용자는 전자상거래 등에서의 소비자보호에 관한
             법률 제17조에 따라 결제일로부터 7일 이내에 청약철회(환불)할 수
@@ -94,7 +94,8 @@ export default function TermsPage() {
           </p>
           <p className="mt-3">
             다만 <span className="text-hanji">무상으로 지급된 연꽃</span>—
-            첫 가입 선물, 공덕을 바꿔 받은 것, 이벤트·보상으로 드린 것—은
+            첫 가입 선물, 공덕을 바꿔 받은 것, 회향·참배·이벤트·보상으로 드린 것—은 받은 날부터 7일이
+            지나면 사라지며,
             이용자가 대가를 치르지 않은 것이므로 환불·현금화·양도의 대상이
             아닙니다. 유상으로 구매한 연꽃과 무상으로 받은 연꽃이 함께 있을
             때에는 <span className="text-hanji">무상분을 먼저 사용</span>한
@@ -154,7 +155,7 @@ export default function TermsPage() {
         </section>
 
         <p className="border-t border-ink-3 pt-6 text-xs text-hanji-faint">
-          시행일: 2026년 10월 31일 (산신각 안내 추가. 이전 판: 2026년 9월 7일)
+          시행일: 2027년 1월 1일 (게시 2026년 12월 23일 — 연꽃 쓰임·무상분 7일 기한, 차 한 잔 후원 명시. 이전 판: 2026년 10월 31일)
         </p>
       </div>
     </div>
