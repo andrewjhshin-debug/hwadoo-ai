@@ -120,7 +120,7 @@ export async function POST(req: Request) {
     for (const room of rooms.docs) {
       await 다(() => room.ref.collection("messages").where("uid", "==", uid),
         (wb, d) => wb.update(d.ref, { body: "(탈퇴한 사용자의 쪽지)", uid: "left" }));
-      await room.ref.update({ members: FieldValue.arrayRemove(uid), status: "blocked" // 상대 화면에선 닫힌 방으로 });
+      await room.ref.update({ members: FieldValue.arrayRemove(uid), status: "blocked" }); // 상대 화면에선 닫힌 방으로
     }
   })());
   // 절 참배 기록·의견
