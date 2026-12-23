@@ -126,11 +126,11 @@ export async function POST(req: Request) {
       // 나를 신고한 것만, 아직 증거가 안 떠진 것만 — 남의 증거를 덮지 않고, 재시도가 빈 값으로 덮지 않게
       const 내신고 = 신고.docs.filter((r) => r.data().targetUid === uid && !r.data().evidenceAtErase);
       if (내신고.length) {
-        const 말 = (await room.ref.collection("messages").where("uid", "==", uid).orderBy("createdAt", "desc").limit(100).get())
+        const 말 = (await room.ref.collection("messages").where("uid", "==", uid).orderBy("createdAt", "desc").limit(300).get())
           .docs.map((d) => ({ body: String(d.data().body ?? "").slice(0, 500), at: d.data().createdAt?.toMillis?.() ?? 0 }));
         if (말.length) {
           const eb = db.batch();
-          내신고.forEach((r) => eb.update(r.ref, { evidenceAtErase: 말, evidenceEraseAt: Date.now() })); // 신고 때 뜬 evidence 는 그대로 둔다
+          내신고.forEach((r) => eb.update(r.ref, { evidenceAtErase: 말, evidenceEraseAt: Date.now(), evidenceEraseCut: 말.length >= 300 })); // 신고 때 뜬 evidence 는 그대로 둔다
           await eb.commit();
         }
       }
