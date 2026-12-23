@@ -117,6 +117,12 @@ export async function POST(req: Request) {
             : String(targetUid);
   const guard = db.doc(`report-guards/${kind}_${subject}`);
   const report = db.collection("reports").doc();
+  // 쪽지 신고는 신고 순간의 상대 말을 증거로 떠 둔다 — 상대가 탈퇴하면 방의 말이 비워진다(12-23 보안 리뷰).
+  // reports 는 관리자만 읽는다
+  const 증거 = kind === "dm"
+    ? (await db.collection(`dm-threads/${threadId}/messages`).where("uid", "==", targetUid).limit(50).get())
+        .docs.map((d) => ({ body: String(d.data().body ?? "").slice(0, 500), at: d.data().createdAt?.toMillis?.() ?? 0 }))
+    : undefined;
   const outcome = await db.runTransaction(async (tx) => {
     const prior = await tx.get(guard);
     // 한 사람이 하루에 열 건까지 — 계정 하나로 댓글을 줄줄이 가리는 걸 막는다
@@ -136,7 +142,7 @@ export async function POST(req: Request) {
     tx.set(guard, { from: fresh ? old.from : now, reporters: next, count: next.length, updatedAt: now }, { merge: true });
     tx.set(report, {
       kind, targetUid, byUid: uid, reason, status: "open", createdAt: FieldValue.serverTimestamp(),
-      ...(kind === "dm" ? { threadId } : {}),
+      ...(kind === "dm" ? { threadId, evidence: 증거 ?? [] } : {}),
       ...(kind === "comment" ? { postId, commentId } : {}),
       ...(kind === "post" ? { postId } : {}),
       ...(kind === "candle" ? { candleId } : {}),

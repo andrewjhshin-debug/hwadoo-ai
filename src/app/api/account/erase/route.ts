@@ -121,6 +121,15 @@ export async function POST(req: Request) {
     const { FieldValue, FieldPath } = await import("firebase-admin/firestore");
     const rooms = await db.collection("dm-threads").where("members", "array-contains", uid).get();
     for (const room of rooms.docs) {
+      // 열린 신고가 걸린 방이면 비우기 전에 내 말을 신고서에 떠 둔다 — 탈퇴로 증거를 지우지 못하게
+      const 신고 = await db.collection("reports").where("threadId", "==", room.id).where("status", "==", "open").limit(10).get();
+      if (!신고.empty) {
+        const 말 = (await room.ref.collection("messages").where("uid", "==", uid).limit(100).get())
+          .docs.map((d) => ({ body: String(d.data().body ?? "").slice(0, 500), at: d.data().createdAt?.toMillis?.() ?? 0 }));
+        const eb = db.batch();
+        신고.docs.forEach((r) => eb.update(r.ref, { evidence: 말, evidenceUid: uid, evidenceAt: Date.now() }));
+        await eb.commit();
+      }
       await 다(() => room.ref.collection("messages").where("uid", "==", uid),
         (wb, d) => wb.update(d.ref, { body: "(탈퇴한 사용자의 쪽지)", uid: "left" }));
       // 방 문서의 내 이름·한 마디·마지막 말도 비운다(상대가 읽을 수 있는 칸)
