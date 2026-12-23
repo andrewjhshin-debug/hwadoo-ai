@@ -130,7 +130,7 @@ export async function POST(req: Request) {
           .docs.map((d) => ({ body: String(d.data().body ?? "").slice(0, 500), at: d.data().createdAt?.toMillis?.() ?? 0 }));
         if (말.length) {
           const eb = db.batch();
-          내신고.forEach((r) => eb.update(r.ref, { evidenceAtErase: 말, evidenceEraseAt: Date.now() } // 신고 때 뜬 evidence 는 그대로 둔다));
+          내신고.forEach((r) => eb.update(r.ref, { evidenceAtErase: 말, evidenceEraseAt: Date.now() })); // 신고 때 뜬 evidence 는 그대로 둔다
           await eb.commit();
         }
       }
