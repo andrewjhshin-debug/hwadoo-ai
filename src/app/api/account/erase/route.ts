@@ -123,12 +123,16 @@ export async function POST(req: Request) {
     for (const room of rooms.docs) {
       // 열린 신고가 걸린 방이면 비우기 전에 내 말을 신고서에 떠 둔다 — 탈퇴로 증거를 지우지 못하게
       const 신고 = await db.collection("reports").where("threadId", "==", room.id).where("status", "==", "open").limit(10).get();
-      if (!신고.empty) {
-        const 말 = (await room.ref.collection("messages").where("uid", "==", uid).limit(100).get())
+      // 나를 신고한 것만, 아직 증거가 안 떠진 것만 — 남의 증거를 덮지 않고, 재시도가 빈 값으로 덮지 않게
+      const 내신고 = 신고.docs.filter((r) => r.data().targetUid === uid && !r.data().evidenceAt);
+      if (내신고.length) {
+        const 말 = (await room.ref.collection("messages").where("uid", "==", uid).orderBy("createdAt", "desc").limit(100).get())
           .docs.map((d) => ({ body: String(d.data().body ?? "").slice(0, 500), at: d.data().createdAt?.toMillis?.() ?? 0 }));
-        const eb = db.batch();
-        신고.docs.forEach((r) => eb.update(r.ref, { evidence: 말, evidenceUid: uid, evidenceAt: Date.now() }));
-        await eb.commit();
+        if (말.length) {
+          const eb = db.batch();
+          내신고.forEach((r) => eb.update(r.ref, { evidence: 말, evidenceUid: uid, evidenceAt: Date.now() }));
+          await eb.commit();
+        }
       }
       await 다(() => room.ref.collection("messages").where("uid", "==", uid),
         (wb, d) => wb.update(d.ref, { body: "(탈퇴한 사용자의 쪽지)", uid: "left" }));

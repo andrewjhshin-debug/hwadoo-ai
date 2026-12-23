@@ -1,6 +1,7 @@
 {
   "//": "복합 색인. 없으면 해당 질의가 FAILED_PRECONDITION 으로 죽고 화면은 조용히 빈 목록이 된다 — 인연 글이 안 올라가 보이던 원인이 이것이었다. 고쳤으면 npm run rules:deploy 로 규칙과 함께 올린다.",
   "indexes": [
+    { "//": "쪽지 신고 증거 — 상대 말 최근순", "collectionGroup": "messages", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "uid", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
     { "//": "탈퇴 — 열린 쪽지 신고에 증거 떠 두기", "collectionGroup": "reports", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "threadId", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" }] },
     { "collectionGroup": "orders", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "price", "order": "ASCENDING" }] },
     {
