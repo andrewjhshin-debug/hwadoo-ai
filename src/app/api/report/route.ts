@@ -120,7 +120,7 @@ export async function POST(req: Request) {
   // 쪽지 신고는 신고 순간의 상대 말을 증거로 떠 둔다 — 상대가 탈퇴하면 방의 말이 비워진다(12-23 보안 리뷰).
   // reports 는 관리자만 읽는다
   const 증거 = kind === "dm"
-    ? (await db.collection(`dm-threads/${threadId}/messages`).where("uid", "==", targetUid).orderBy("createdAt", "desc").limit(50).get()) // 최근 것부터 — 옛 말로 50칸을 채워 새 말을 숨기지 못하게
+    ? (await db.collection(`dm-threads/${threadId}/messages`).where("uid", "==", targetUid).orderBy("createdAt", "desc").limit(300).get()) // 최근 것부터 — 옛 말로 50칸을 채워 새 말을 숨기지 못하게
         .docs.map((d) => ({ body: String(d.data().body ?? "").slice(0, 500), at: d.data().createdAt?.toMillis?.() ?? 0 }))
     : undefined;
   const outcome = await db.runTransaction(async (tx) => {
@@ -153,7 +153,7 @@ export async function POST(req: Request) {
     tx.set(guard, { from: fresh ? old.from : now, reporters: next, count: next.length, updatedAt: now }, { merge: true });
     tx.set(report, {
       kind, targetUid, byUid: uid, reason, status: "open", createdAt: FieldValue.serverTimestamp(),
-      ...(kind === "dm" ? { threadId, evidence: 증거 ?? [] } : {}),
+      ...(kind === "dm" ? { threadId, evidence: 증거 ?? [], evidenceAt: now, evidenceCut: (증거?.length ?? 0) >= 300 } : {}),
       ...(kind === "comment" ? { postId, commentId } : {}),
       ...(kind === "post" ? { postId } : {}),
       ...(kind === "candle" ? { candleId } : {}),
