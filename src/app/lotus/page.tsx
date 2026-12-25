@@ -35,6 +35,7 @@ import { YeonkkotGold } from "@/components/icons";
 import type { User } from "firebase/auth";
 import { loginWithGoogle, watchAuth } from "@/lib/sync";
 import { BANK_INFO, CONTACT_EMAIL } from "@/lib/config";
+import { useNativeApp } from "@/components/WebOnly";
 import { FIRST_GRANT, getLotus, 내지갑 } from "@/lib/dm";
 import { 내자취, 쓰임말, type 자취 } from "@/lib/walletLog";
 import { Yeonkkot } from "@/components/icons";
@@ -179,7 +180,8 @@ export default function LotusPage() {
   // 형이 「일 커지기 전에 연꽃 공양은 일단 닫아」라 했다. 들머리를
   // 여기저기 지우는 대신 **문 하나만** 잠근다 — 열 때 빠뜨릴 데가 없다.
   // 여는 법: `src/lib/config.ts` 의 LOTUS_OPEN 을 true 로.
-  if (!LOTUS_OPEN) return <LotusClosed />;
+  const native = useNativeApp(); // 앱에서는 열어도 팔지 않는다 — 디지털 재화는 플레이 결제만 된다
+  if (!LOTUS_OPEN || native) return <LotusClosed />;
   return <LotusInner />;
 }
 

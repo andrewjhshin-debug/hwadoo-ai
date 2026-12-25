@@ -48,7 +48,7 @@ export default function Donation() {
         </>
       ) : (
         <button type="button" className="pro-btn mt-5" disabled>
-          찻자리를 마련하고 있습니다
+          준비 중
         </button>
       )}
       {/* 형: 「올리지 않으셔도 됩니다. 도량은 늘 열려 있습니다. — 이 말 삭제」.

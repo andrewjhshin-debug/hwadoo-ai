@@ -1632,7 +1632,7 @@ export default function SettingsPage() {
             )
           ) : (
             <p className="mt-5 text-xs tracking-widest text-hanji-faint">
-              찻자리를 마련하고 있습니다
+              준비 중
             </p>
           )}
         </div>

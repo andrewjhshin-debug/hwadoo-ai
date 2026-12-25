@@ -17,14 +17,15 @@ export const SITE_TAGLINE = "AI는 답하지 않습니다. 당신에게 묻습�
 //
 // **여는 법은 이 한 줄을 true 로 바꾸는 것뿐이다.** 들머리를 여기저기
 // 지워 두면 다시 열 때 빠뜨린다. 문만 잠근다.
-export const LOTUS_OPEN = false;
+export const LOTUS_OPEN = false; // 12-25 형 「일단 결제는 다 닫고 준비중으로」. 열 때는 웹만 열린다(앱은 lotus/page.tsx 가 닫아 둔다). 앱은 lotus/page.tsx 가 닫아 둔다(플레이 결제 정책)
 
 /** 베타 딱지 — 정식으로 열 때 false */
 export const BETA = true;
 
 // 차 한 잔(찻값 결제) 링크 — 주소가 정해지면 여기만 바꾸면 된다.
 // null 이면 "찻자리를 마련하고 있습니다"로 표시된다.
-export const DONATION_URL: string | null = "https://qr.kakaopay.com/Fdo2KqicH";
+// 12-25 형 「결제는 다 닫고 준비중」 — 송금 QR 은 형 개인 카카오페이 지갑이라 사업 대금 길로 쓰지 않는다. 옛 값 https://qr.kakaopay.com/Fdo2KqicH
+export const DONATION_URL: string | null = null;
 
 // 문의·광고 이메일 (하이웍스 정리 전까지 gmail로 통일)
 export const CONTACT_EMAIL = "admin@ibod.co.kr";
