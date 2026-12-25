@@ -200,7 +200,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {/* 사업자 정보 — 전자상거래법 제10조는 초기화면에서 '볼 수 있게'
                 하라고 한다. 한 줄로 접어 두고 누르면 펴지게 하면 그 요건을
                 지키면서도 화면은 서비스만 보인다(대부분의 상거래 사이트 방식). */}
-            <details className="group mt-4">
+            <details className="group mt-4" open>{/* 12-25 카카오페이 심사 — 주소까지 첫 화면에 펴 둔다 */}
               <summary className="mx-auto flex w-fit cursor-pointer list-none items-center gap-1.5 text-[10.5px] text-hanji-faint transition-colors hover:text-hanji-dim [&::-webkit-details-marker]:hidden">
                 사업자 정보
                 <svg

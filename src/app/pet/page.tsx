@@ -44,7 +44,7 @@ const RITES: { verse: string; han: string; ask: string; after?: string }[] = [
   { verse: "붙잡지 않는 것도\n사랑이다.", han: "放下", ask: "이제 놓아주며 — 한 줄" },
   { verse: "좋은 곳에서 편히 쉬어.\n고마웠어.", han: "往生極樂", ask: "마지막 편지" },
 ];
-const VOWS = ["보호소에 기부", "유기동물 봉사", "하루 채식", "길 위의 생명 돌보기"];
+const VOWS = ["보호소 돕기", "유기동물 봉사", "하루 채식", "길 위의 생명 돌보기"];
 const COMFORT = ["함께 기억할게요", "고생 많으셨어요", "좋은 곳에 갔을 거예요", "그 마음 알아요"];
 
 type Rite = { hyang?: boolean; letter?: string; shared?: boolean; vow?: string; vowDone?: boolean };

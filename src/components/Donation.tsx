@@ -12,10 +12,10 @@ export default function Donation() {
   return (
     <section className="tea-give">
       {/* 2026-12 프로 정리: 喫茶去·차 한 잔 머리는 화면 제목과 겹쳐 뗐다. 기부라는 것·어디에 쓰는지는 그대로 한 번 */}
-      <p className="tea-say">
-        이 도량이 마음에 머물렀다면 <b>만드는 사람에게 차 한 잔을 후원</b>하실 수 있습니다.
-        찻값은 이 도량을 잇는 데 쓰이고, <b>그중 일부는 불교계에 보시</b>합니다.
-      </p>
+      {/* 12-25 카카오페이 심사 — 기부·후원·보시로 읽히는 말은 결제를 열 때까지 내린다(1차 반려 사유) */}
+      {DONATION_URL && (
+        <p className="tea-say">이 도량이 마음에 머물렀다면 차 한 잔을 올리실 수 있습니다.</p>
+      )}
 
       {DONATION_URL ? (
         <>

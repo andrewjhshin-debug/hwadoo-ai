@@ -234,7 +234,7 @@ function LotusClosed() {
 
       <p className="pro-sec">사용 기간과 환불</p>
       <div className="pro-rows">
-        <div className="pro-row lotus-term"><span>산 연꽃</span><em>입금 확인 후 지급 · 구매일부터 5년 · 7일 안에 쓴 만큼 빼고 전액 환불</em></div>
+        <div className="pro-row lotus-term"><span>산 연꽃</span><em>결제 확인 후 지급 · 구매일부터 1년 · 7일 안에 쓴 만큼 빼고 전액 환불</em></div>
         <div className="pro-row lotus-term"><span>받은 연꽃</span><em>첫 선물({FIRST_GRANT}송이)·공덕 교환·회향·이벤트 · 받은 날부터 7일 · 환불·양도 안 됨</em></div>
         <div className="pro-row lotus-term"><span>쓰임</span><em>호감 {LIKE}송이(진심 3) · 쪽지방 열기 {ROOM}송이 · 번호·카톡 열기 각자 5송이 · 공양 올리기 · 인연 한 사람 더</em></div>
       </div>
@@ -436,7 +436,7 @@ function LotusInner() {
             </ul>
             <ul className="mt-4 space-y-1.5 border-t border-ink-3/60 pt-4 break-keep text-[12px] leading-6 text-hanji-faint">
               <li>· 제공 시점 — 결제 확인 후 수취 계정에 지급됩니다.</li>
-              <li>· 유효기간 — 구매일부터 5년.</li>
+              <li>· 유효기간 — 구매일부터 1년.</li>
               <li>
                 · 환불 — 사용하지 않은 연꽃은 결제일로부터 7일 이내 전액
                 환불됩니다. 일부 사용 시 남은 수량 기준으로 환불합니다. 문의:{" "}
@@ -501,8 +501,9 @@ function LotusInner() {
               disabled={!PAY_READY}
               className="btn-obang mt-5 w-full rounded-full py-3.5 text-[13px] tracking-[0.2em] text-hanji transition-opacity enabled:hover:opacity-90 disabled:opacity-40"
             >
-              {PAY_READY ? `결제하기 · ${won(picked.price)}` : "결제 준비 중"}
+              결제하기 · {won(picked.price)}
             </button>
+            {!PAY_READY && <p className="mt-2 text-center text-[11.5px] text-hanji-faint">결제 준비 중</p>}
           </section>
         </>
       ) : step === "pay" ? (
