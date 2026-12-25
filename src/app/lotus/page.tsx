@@ -34,7 +34,7 @@ import { LOTUS_OPEN } from "@/lib/config";
 import { YeonkkotGold } from "@/components/icons";
 import type { User } from "firebase/auth";
 import { loginWithGoogle, watchAuth } from "@/lib/sync";
-import { BANK_INFO, CONTACT_EMAIL } from "@/lib/config";
+import { BANK_INFO, CONTACT_EMAIL, PAY_READY } from "@/lib/config";
 import { useNativeApp } from "@/components/WebOnly";
 import { FIRST_GRANT, getLotus, 내지갑 } from "@/lib/dm";
 import { 내자취, 쓰임말, type 자취 } from "@/lib/walletLog";
@@ -435,7 +435,7 @@ function LotusInner() {
               </li>
             </ul>
             <ul className="mt-4 space-y-1.5 border-t border-ink-3/60 pt-4 break-keep text-[12px] leading-6 text-hanji-faint">
-              <li>· 제공 시점 — 계좌이체 입금 확인 후 수취 계정에 지급됩니다.</li>
+              <li>· 제공 시점 — 결제 확인 후 수취 계정에 지급됩니다.</li>
               <li>· 유효기간 — 구매일부터 5년.</li>
               <li>
                 · 환불 — 사용하지 않은 연꽃은 결제일로부터 7일 이내 전액
@@ -498,9 +498,10 @@ function LotusInner() {
             )}
             <button
               onClick={handlePay}
-              className="btn-obang mt-5 w-full rounded-full py-3.5 text-[13px] tracking-[0.2em] text-hanji transition-opacity hover:opacity-90"
+              disabled={!PAY_READY}
+              className="btn-obang mt-5 w-full rounded-full py-3.5 text-[13px] tracking-[0.2em] text-hanji transition-opacity enabled:hover:opacity-90 disabled:opacity-40"
             >
-              입금 안내 · {won(picked.price)}
+              {PAY_READY ? `결제하기 · ${won(picked.price)}` : "결제 준비 중"}
             </button>
           </section>
         </>

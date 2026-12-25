@@ -17,7 +17,9 @@ export const SITE_TAGLINE = "AI는 답하지 않습니다. 당신에게 묻습�
 //
 // **여는 법은 이 한 줄을 true 로 바꾸는 것뿐이다.** 들머리를 여기저기
 // 지워 두면 다시 열 때 빠뜨린다. 문만 잠근다.
-export const LOTUS_OPEN = false; // 12-25 형 「일단 결제는 다 닫고 준비중으로」. 열 때는 웹만 열린다(앱은 lotus/page.tsx 가 닫아 둔다). 앱은 lotus/page.tsx 가 닫아 둔다(플레이 결제 정책)
+export const LOTUS_OPEN = true; // 12-25 카카오페이 재심사 — 구매 화면을 「결제하기」 직전까지 연다. 결제는 PAY_READY 가 잠근다. 앱은 lotus/page.tsx 가 닫아 둔다(플레이 결제 정책)
+/** 결제 손잡이 — PG 승인 뒤 결제창을 붙이고 true. false 면 [결제하기]가 「결제 준비 중」으로 꺼져 있다 */
+export const PAY_READY = false;
 
 /** 베타 딱지 — 정식으로 열 때 false */
 export const BETA = true;
