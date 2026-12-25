@@ -363,11 +363,11 @@ const JADE_TONE = " hue-rotate(-8deg) saturate(0.96) brightness(1.04)";
   const earn = (src: "moktak" | "bead" | "bowl" | "keycap" | "jing" | "drum" | "mani") => {
     const r = addMerit(src);
     setMerit(r.total);
-    return r.gained;
     if (r.crossed) {
       setRound(r.round);
       window.setTimeout(() => setRound(null), 2800);
     }
+    return r.gained; // 앞에 있어 백팔 한 바퀴 축하가 영영 안 떴다(12-25)
   };
 
   // ── 목탁 ──────────────────────────────────────────────────

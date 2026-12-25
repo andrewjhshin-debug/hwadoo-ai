@@ -32,7 +32,7 @@ export async function POST(req: Request) {
   // 법당 사연(공개 초)과 그 댓글에도 신고 길을 낸다.
   // 여태 쪽지·사연판 댓글·인연 셋뿐이라, **사람이 제일 많이 읽는 글**인
   // 법당 사연에는 신고할 데가 없었다.
-  const 갈래들 = ["dm", "comment", "post", "yeon", "candle", "candle-comment"] as const;
+  const 갈래들 = ["dm", "comment", "post", "yeon", "candle", "candle-comment", "go-msg"] as const;
   if (
     typeof kind !== "string" ||
     !(갈래들 as readonly string[]).includes(kind) ||
@@ -80,19 +80,14 @@ export async function POST(req: Request) {
     const c = await db.doc(`candles/${candleId}/comments/${commentId}`).get();
     if (!c.exists || c.data()?.uid !== targetUid)
       return Response.json({ error: "not-candle-comment" }, { status: 404 });
-  } else if (kind === "candle") {
-    // 공개 초만 신고할 수 있다 — 남의 비공개 초는 애초에 안 보인다
-    if (!idOk(candleId)) return Response.json({ error: "bad-candle" }, { status: 400 });
-    const c = await db.doc(`candles/${candleId}`).get();
-    const d = c.data();
-    if (!c.exists || d?.uid !== targetUid || d?.pub !== true)
-      return Response.json({ error: "not-candle" }, { status: 404 });
-  } else if (kind === "candle-comment") {
-    if (!idOk(candleId) || !idOk(commentId))
-      return Response.json({ error: "bad-candle-comment" }, { status: 400 });
-    const c = await db.doc(`candles/${candleId}/comments/${commentId}`).get();
-    if (!c.exists || c.data()?.uid !== targetUid)
-      return Response.json({ error: "not-candle-comment" }, { status: 404 });
+  } else if (kind === "go-msg") {
+    // 같이가요 단체방 말 — 그 방 사람(글쓴이·함께 가는 사람)만 신고한다(12-25, 플레이 UGC)
+    if (!idOk(postId) || !idOk(commentId)) return Response.json({ error: "bad-go-msg" }, { status: 400 });
+    const [m, 글, 장부] = await db.getAll(db.doc(`gogo/p_${postId}/msgs/${commentId}`), db.doc(`posts/${postId}`), db.doc(`gogo/p_${postId}`));
+    const 사람 = (장부.data()?.people ?? {}) as Record<string, unknown>;
+    const 방사람 = 글.data()?.authorUid === uid || !!사람[uid];
+    if (!m.exists || m.data()?.uid !== targetUid || !방사람)
+      return Response.json({ error: "not-go-msg" }, { status: 404 });
   } else {
     const day = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
     const picks = await db.doc(`yeon-daily/${uid}_${day}`).get();
@@ -110,8 +105,8 @@ export async function POST(req: Request) {
         ? String(postId)
       : kind === "candle"
         ? String(candleId)
-        : kind === "candle-comment"
-          ? `${candleId}_${commentId}`
+        : kind === "candle-comment" || kind === "go-msg"
+          ? `${kind === "go-msg" ? postId : candleId}_${commentId}`
           : kind === "dm"
             ? String(threadId)
             : String(targetUid);
@@ -131,6 +126,7 @@ export async function POST(req: Request) {
     // 읽기는 쓰기보다 먼저(트랜잭션 규칙)
     const 원문 = kind === "comment" ? (await tx.get(db.doc(`posts/${postId}/comments/${commentId}`))).data()?.body
       : kind === "candle-comment" ? (await tx.get(db.doc(`candles/${candleId}/comments/${commentId}`))).data()?.body
+      : kind === "go-msg" ? (await tx.get(db.doc(`gogo/p_${postId}/msgs/${commentId}`))).data()?.text
       : undefined;
     // 글·초 신고도 그 순간의 내용을 떠 둔다(글 본문은 4000자까지라 자르지 않게)
     const 몸 = kind === "post" ? (await tx.get(db.doc(`posts/${postId}`))).data()
@@ -158,6 +154,7 @@ export async function POST(req: Request) {
       ...(kind === "post" ? { postId } : {}),
       ...(kind === "candle" ? { candleId } : {}),
       ...(kind === "candle-comment" ? { candleId, commentId } : {}),
+      ...(kind === "go-msg" ? { postId, msgId: commentId } : {}),
       // 신고 순간의 원문 — 쓴 사람이 탈퇴해 댓글이 비워져도 뒷방이 본다(12-23 보안 리뷰)
       ...(typeof 원문 === "string" ? { original: 원문.slice(0, 1000) } : {}),
       ...떠둠,

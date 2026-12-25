@@ -1321,6 +1321,7 @@ h1:has(.hip-hall-n) { letter-spacing: .02em !important; font-size: 14px !importa
 .hip-room-msgs p small { font-size: 11px; color: #8a8587; }
 .hip-room-msgs p span { padding: 8px 12px; border-radius: 16px 16px 16px 4px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.05); font-size: 14px; line-height: 1.45; color: #1a1a1c; word-break: break-word; }
 .hip-room-msgs p[data-me="1"] { align-self: flex-end; }
+.hip-room-msgs .hip-room-report { align-self: flex-start; min-height: 24px; padding: 2px 4px; font-size: 11px; color: #8a8587; }
 .hip-room-msgs p[data-me="1"] span { border-radius: 16px 16px 4px 16px; background: #f2789f; color: #fff; }
 .hip-room-in { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid #f1eef0; }
 .hip-room-in input { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 999px; background: #f4f2f3; font-size: 14px; outline: none; }

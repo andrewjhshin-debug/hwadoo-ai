@@ -54,6 +54,7 @@ import {
   dmVisible,
   getLotus,
   reportComment,
+  reportGoMsg,
   reportPost,
 } from "@/lib/dm";
 import { TEMPLES } from "@/lib/pilgrimage";
@@ -335,6 +336,12 @@ function GoRoom({ postId, 날, onClose, onLeave }: { postId: string; 날: string
             <p key={m.id} data-me={m.uid === 판.me ? "1" : undefined}>
               {m.uid !== 판.me && <small>{m.name}</small>}
               <span>{m.text}</span>
+              {m.uid !== 판.me && (
+                <button type="button" className="hip-room-report" aria-label="신고" onClick={async () => {
+                  if (!confirm("이 말을 신고할까요?")) return;
+                  try { await reportGoMsg(postId, m); alert("신고가 접수됐어요"); } catch { alert("신고를 보내지 못했어요"); }
+                }}>신고</button>
+              )}
             </p>
           ))}
           <div ref={끝} />

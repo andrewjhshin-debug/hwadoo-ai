@@ -397,6 +397,18 @@ export async function reportPost(post: { id: string; authorUid: string; title: s
   if (!r.ok) throw new Error("신고를 접수하지 못했습니다");
 }
 
+// 같이가요 단체방 말 신고
+export async function reportGoMsg(postId: string, m: { id: string; uid: string; text: string }): Promise<void> {
+  const u = auth.currentUser;
+  if (!u) throw new Error("로그인이 필요합니다");
+  const r = await fetch("/api/report", {
+    method: "POST",
+    headers: { authorization: `Bearer ${await u.getIdToken()}`, "content-type": "application/json" },
+    body: JSON.stringify({ kind: "go-msg", postId, commentId: m.id, targetUid: m.uid, reason: `[단체방] ${m.text.slice(0, 200)}` }),
+  });
+  if (!r.ok) throw new Error("신고를 접수하지 못했습니다");
+}
+
 // 게시판 댓글 신고 — 신고함(뒷방)으로 모인다
 export async function reportComment(
   postId: string,
