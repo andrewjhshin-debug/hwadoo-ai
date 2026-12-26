@@ -8,7 +8,7 @@
 // 해 볼 수 있다** — reset() 이 그 판만 새로 그린다.
 
 import { useEffect } from "react";
-import * as Sentry from "@sentry/nextjs";
+import { report } from "@/lib/report";
 import Link from "next/link";
 import Enso from "@/components/Enso";
 
@@ -23,7 +23,7 @@ export default function Error({
     // 콘솔에도 남기고, 감시탑에도 올린다
     console.error("[화두]", error);
     // 감시탑에도 알린다 — DSN 이 없으면 init 이 안 돌았으므로 조용히 지나간다
-    Sentry.captureException(error);
+    report(error);
   }, [error]);
 
   return (

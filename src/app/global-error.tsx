@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import * as Sentry from "@sentry/nextjs";
+import { report } from "@/lib/report";
 
 // 바탕 틀(layout)까지 무너졌을 때 — error.tsx 도 못 뜨는 자리다.
 // 그래서 여기서는 <html>·<body> 를 제 손으로 그린다. 바깥 css 도
@@ -15,7 +15,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    Sentry.captureException(error);
+    report(error);
   }, [error]);
 
   return (

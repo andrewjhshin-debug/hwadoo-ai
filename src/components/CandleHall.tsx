@@ -13,6 +13,7 @@ import { Yeonkkot } from "@/components/icons";
 import { watchOnlineCount } from "@/lib/presence";
 import { onValue, ref, remove, serverTimestamp, set } from "firebase/database";
 import { rtdb } from "@/lib/rtdb";
+import { keepDraft, takeDraft } from "@/lib/draft";
 import { strikeBell, strikePunggyeong } from "@/lib/sound";
 import { loadMe } from "@/lib/me";
 import { loadStore } from "@/lib/store";
@@ -376,11 +377,13 @@ function CandleForm({ 갈래, onClose, onDone }: { 갈래: 공양갈래; onClose
   const [visibility, setVisibility] = useState<"private" | "public">("public");
   const [lanternColor, setLanternColor] = useState<LanternColor>("pink");
   const [forName, setForName] = useState(""); const [wish, setWish] = useState(""); const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const key = useRef("");
+  useEffect(() => { const d = takeDraft("candle"); if (d) { setForName(d[0]); setWish(d[1] ?? ""); } }, []);
   const publicCandle = visibility === "public"; const cost = publicCandle ? PUBLIC_CANDLE_PRICE : PRIVATE_CANDLE_PRICE;
   const submit = async () => {
     if (!wish.trim() || busy) return;
     // 손님은 로그인부터 — 「올리는 중…」으로 로그인 창을 띄우고 취소하면 「못 올렸다」가 떴다(12-23 2차 점검)
-    if (!auth.currentUser) { try { await loginWithGoogle(); } catch { return; } if (!auth.currentUser) return; }
+    if (!auth.currentUser) { keepDraft("candle", forName, wish); try { await loginWithGoogle(); } catch { return; } if (!auth.currentUser) return; }
+    takeDraft("candle");
     if (!key.current) key.current = crypto.randomUUID().replaceAll("-", ""); setBusy(true); setError("");
     try {
       const r = await lightCandle({ forName, wish, visibility, gift, lanternColor }, key.current);

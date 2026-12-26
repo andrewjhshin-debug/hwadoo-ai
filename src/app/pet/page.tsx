@@ -23,6 +23,7 @@ import s from "./pet.module.css";
 import { strikeBell } from "@/lib/sound";
 import { auth } from "@/lib/firebase";
 import { loginWithGoogle } from "@/lib/sync";
+import { keepDraft, takeDraft } from "@/lib/draft";
 import { addComment, bowToPost, cachedPosts, createPost, fetchComments, fetchPosts, removePost, type Post } from "@/lib/community";
 import { visitDayKey } from "@/components/VisitLedger";
 import BackLink from "@/components/BackLink";
@@ -167,6 +168,10 @@ export default function PetPage() {
     setVows(cachedPosts("petvow")); // 검수(2026-11-24): 띠가 0명일 땐 숨으니 — 늦게 떠서 아래를 밀지 않게 지난 목록부터
     setReady(true);
     reload();
+    // 로그인하러 떠나기 전에 쓰던 글
+    const d = takeDraft("pet");
+    if (d?.[0]) { setTab("together"); openCompose(); setCName(d[1]); setCText(d[2]); } // 층도 같이 쌓아야 올린 뒤 back 이 이 방 안에 머문다
+    else if (d) setDraft(d[2]);
   }, []);
 
   // 검수(2026-11-24): 로그인하면 계정 서랍이 내려와 이 칸들을 바꾼다(kvAdopt → storage 사건) — 화면이 한 번만 읽고 말면
@@ -209,7 +214,8 @@ export default function PetPage() {
     setBusy(true);
     // 검수(2026-11-24): 로그인한 그 자리에서 바로 올리지 않는다 — 계정 서랍(배웅 기록·합장 목록)이 아직 안 내려와
     //   손님 때 것으로 계정 것을 덮어썼다. 로그인만 하고 돌아선다(쓴 글은 그대로, 한 번 더 누르면 올라간다)
-    if (!auth.currentUser) { try { await loginWithGoogle(); } catch { /* 그만두면 글은 그대로 */ } setBusy(false); return false; }
+    if (!auth.currentUser) { keepDraft("pet", compose ? "1" : "", compose ? cName : "", text); try { await loginWithGoogle(); } catch { /* 그만두면 글은 그대로 */ } setBusy(false); return false; }
+    takeDraft("pet");
     try { await createPost(title, text, "pet", { photo: pic ? await thumb(pic) : null }); }
     catch { setBusy(false); return false; }
     setBusy(false); reload(); return true;

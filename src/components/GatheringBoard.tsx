@@ -47,6 +47,7 @@ import InyeonThread, { InyeonThreadBadge } from "@/components/InyeonThread";
 import LikeSheet from "@/components/LikeSheet";
 import { loadStore } from "@/lib/store";
 import { loginWithGoogle, watchAuth } from "@/lib/sync";
+import { keepDraft, takeDraft } from "@/lib/draft";
 import { pingLotus } from "@/components/LotusCount";
 import { bumpPost } from "@/lib/community";
 import { isAdminAccount } from "@/lib/config";
@@ -536,6 +537,8 @@ export default function GatheringBoard({
   );
   const [cBody, setCBody] = useState("");
   const [cBusy, setCBusy] = useState(false);
+  // 로그인하러 떠나기 전에 쓰던 댓글 — 그 글을 다시 열면 돌아온다
+  useEffect(() => { const d = selectedId ? takeDraft(`go-${selectedId}`) : null; if (d) setCBody(d[0]); }, [selectedId]);
   // 댓글·지우기·신고가 안 됐을 때 — 조용히 삼키지 않고 댓글 칸 위에 한 줄
   const [c탈, c탈잡기] = useState("");
   const [replyTo, setReplyTo] = useState<string | null>(null);
@@ -931,8 +934,9 @@ export default function GatheringBoard({
   const submitComment = async (p: Post, body: string, parentId?: string) => {
     const textBody = body.trim();
     // 손님은 다 쓰고 나서 「다시 눌러 주세요」만 받았다 — 로그인으로 보낸다
-    if (!user) { loginWithGoogle().catch(() => {}); return; }
+    if (!user) { keepDraft(`go-${p.id}`, body); loginWithGoogle().catch(() => {}); return; }
     if (!textBody || cBusy) return;
+    takeDraft(`go-${p.id}`);
     setCBusy(true);
     c탈잡기("");
     try {
