@@ -11,11 +11,9 @@
 // 햄버거 서랍과 내 도량의 서비스 그리드에서 닿는다.
 // ────────────────────────────────────────────────────────────────
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useHasNews } from "@/lib/notices";
-import { watchOnlineCount } from "@/lib/presence";
 import { Dharmachakra, Person, YeonMun, Iljumun, Yeomju } from "./icons";
 
 const TABS = [
@@ -34,8 +32,9 @@ export default function MobileTabBar() {
   // 지금 도량에 몇인지 — 「절로」 아이콘 어깨에 동그라미로 앉힌다.
   // 서랍 메뉴에만 적어 두었더니 아무도 안 봤다. 사람이 있는 걸 알아야
   // 인연 글을 쓴다.
-  const [online, setOnline] = useState(0);
-  useEffect(() => watchOnlineCount(setOnline), []);
+  // 12-25 사람 몰릴 때 점검: 이 탭은 hip.css 가 모든 폭에서 감춘다 — 그런데도 화면마다 접속자 명단을
+  // 통째로 구독해, 사람이 n 이면 오가는 양이 n² 로 불었다. 안 보이는 숫자라 구독을 뗀다.
+  const online = 0;
 
   // 눌린 대로 그 화면을 연다 — 같은 경로여도 새로 그린다
   const go = (href: string) => (e: React.MouseEvent) => {

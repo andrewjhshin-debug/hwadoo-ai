@@ -15,13 +15,8 @@ import { type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { loginWithGoogle, logout, reauthGoogle, watchAuth } from "@/lib/sync";
 import { useConfirm } from "@/components/Confirm";
+import LawLine from "@/components/LawLine";
 import {
-  BIZ_ADDRESS,
-  BIZ_MAIL_ORDER_NO,
-  BIZ_NAME,
-  BIZ_OWNER,
-  BIZ_PHONE,
-  BIZ_REG_NO,
   CONTACT_EMAIL,
   DONATION_URL,
   isAdminAccount,
@@ -75,7 +70,6 @@ import {
 } from "@/lib/thrown";
 import { fetchMyApprovedAnswerCount } from "@/lib/community";
 // 접속 표는 사이드바가 올린다(모든 화면에 있으므로) — 여기선 세기만 한다
-import { watchOnlineCount } from "@/lib/presence";
 import { submitFeedback } from "@/lib/feedback";
 import { dmVisible, getLotus } from "@/lib/dm";
 import {
@@ -243,7 +237,7 @@ const SERVICES: ServiceItem[] = [
   { href: "/sutra", label: "외우기", Icon: Book },
   { href: "/draw", label: "오늘의 운세", Icon: Enso },
   { href: "/rank", label: "랭킹", Icon: Moment },
-  { href: "/tea", label: "차 한 잔", Icon: Teacup },
+  ...(DONATION_URL ? [{ href: "/tea", label: "차 한 잔", Icon: Teacup }] : []), // 준비 중일 땐 막다른 길이라 감춘다
   { href: "/goods", label: "서고", Icon: Bojagi },
   { href: "/tamjinchi", label: "불심투자", Icon: Jeoul },
 ];
@@ -317,7 +311,6 @@ export default function SettingsPage() {
   // 나눔 통계 — 내 승인된 회향 수
   const [myAnswerCount, setMyAnswerCount] = useState<number | null>(null);
   // 실시간 접속자 수
-  const [onlineCount, setOnlineCount] = useState<number | null>(null);
   // 내 연꽃 — 작게 한 줄
   const [myLotus, setMyLotus] = useState<number | null>(null);
   // 죽비 — 불편한 점을 청하는 글
@@ -333,7 +326,7 @@ export default function SettingsPage() {
       const why = sessionStorage.getItem("hwadu-login-fail");
       if (!why) return;
       sessionStorage.removeItem("hwadu-login-fail");
-      setLoginError(why === "cancel" ? "로그인을 그만두었습니다." : "지금은 들어가지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+      setLoginError(why === "cancel" ? "로그인을 그만두었습니다." : why === "inapp" ? "이 앱 안에서는 구글 로그인이 막혀 있어요. 카카오·네이버로 들어오거나 사파리에서 열어 주세요." : "지금은 들어가지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
     };
     show();
     if (sessionStorage.getItem("hwadu-erase-pending")) {
@@ -639,14 +632,6 @@ export default function SettingsPage() {
       .catch(() => {});
   }, [user]);
 
-  // 실시간 접속자 추적
-  useEffect(() => {
-    const stopWatch = watchOnlineCount(setOnlineCount);
-    return () => {
-      stopWatch();
-    };
-  }, []);
-
   // 구글 로그인 — 팝업이 막히거나 닫히면 그 까닭을 알린다
   const handleLogin = async () => {
     setLoginBusy(true);
@@ -861,7 +846,6 @@ export default function SettingsPage() {
             { href: "/youth", label: "청소년보호" },
           ],
           email: CONTACT_EMAIL,
-          biz: `${BIZ_NAME} · 대표 ${BIZ_OWNER} · 사업자등록번호 ${BIZ_REG_NO} · 통신판매업신고 ${BIZ_MAIL_ORDER_NO} · ${BIZ_ADDRESS} · 연락처 ${BIZ_PHONE ? `${BIZ_PHONE} · ` : ""}${CONTACT_EMAIL}`,
         }}
         account={
           user ? (
@@ -1845,12 +1829,7 @@ export default function SettingsPage() {
           </a>
         </div>
         {/* 사업자 정보 — 전자상거래법상 표기 의무 */}
-        <p className="mt-3 px-2 text-[10px] leading-5 text-hanji-faint">
-          {BIZ_NAME} · 대표 {BIZ_OWNER} · 사업자등록번호 {BIZ_REG_NO} ·
-          통신판매업신고 {BIZ_MAIL_ORDER_NO}
-          <br />
-          {BIZ_ADDRESS} · 연락처 {BIZ_PHONE ? `${BIZ_PHONE} · ` : ""}{CONTACT_EMAIL}
-        </p>
+        <LawLine links={false} />
         <p className="mt-2 px-2 text-[10px] tracking-widest text-hanji-faint">
           © {new Date().getFullYear()} 화두 · AI가 묻고, 인간이 답하다
         </p>

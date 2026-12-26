@@ -7,7 +7,6 @@
 import { getApps, initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
-import { getDatabase } from "firebase/database";
 import { PHOTO_BUCKET } from "./storageConfig";
 
 const firebaseConfig = {
@@ -28,6 +27,6 @@ export const app = getApps()[0] ?? initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
 export const db = getFirestore(app);
-export const rtdb = getDatabase(app);
+// 실시간 DB(RTDB)도 여기서 열지 않는다 — 128KB 가 모든 화면 첫 짐에 실렸다(12-25 속도 점검). rtdb.ts 가 연다
 // 사진 저장소(Storage)는 여기서 열지 않는다 — 모든 화면 첫 짐에 실렸다(12-23 속도 점검).
 // 쓰는 곳은 인연 사진 올리기 하나뿐이라 yeonUpload.ts 가 제 손으로 연다

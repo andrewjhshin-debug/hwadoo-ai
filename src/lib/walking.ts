@@ -113,6 +113,9 @@ export async function startWalking() {
     else if (sensor.requestPermission && await sensor.requestPermission() !== "granted") { if (token === generation) update({ motion: "denied" }); }
     else allowed = true;
   } catch { if (token === generation) update({ motion: "denied" }); }
+  // 막혔으면 까닭을 한 줄 남긴다 — 여태는 「ON」만 떠 있고 걸음이 안 올라 고장으로 읽혔다(12-25 점검).
+  // 설치 앱은 폰 센서가 따로 세니 그대로 둔다. 밖에서는 위치로 마저 세니 「못 센다」고는 하지 않는다
+  if (!native && token === generation && state.on && state.motion === "denied") update({ notice: "동작 센서가 막혀 있어요." });
   if (token !== generation || !state.on) return;
   if (allowed) {
     seenAt = Date.now();

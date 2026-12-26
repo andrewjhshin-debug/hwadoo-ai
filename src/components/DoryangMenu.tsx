@@ -22,6 +22,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useNativeApp } from "@/components/WebOnly";
+import { DONATION_URL } from "@/lib/config";
 
 /** 머리의 ☰ 단추가 쏘는 신호 — 판은 layout 에 한 번만 놓인다 */
 export const MENU_EVENT = "hwadu-menu";
@@ -135,7 +136,7 @@ export default function DoryangMenu() {
         <section key={g.title}>
           <p className="hip-menu-sec">{g.title}</p>
           <div className="dharma-rooms">
-            {g.rooms.filter(([href]) => !(native && href === "/tea")).map(([href, label, mark]) => (
+            {g.rooms.filter(([href]) => !((native || !DONATION_URL) && href === "/tea")).map(([href, label, mark]) => (
               <Link
                 key={href}
                 href={href}

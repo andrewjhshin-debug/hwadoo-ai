@@ -22,7 +22,7 @@ import { loadStore, type Session } from "@/lib/store";
 import { useHasNews } from "@/lib/notices";
 import { applyTheme } from "@/lib/theme";
 import { rankHanjaFor } from "@/lib/badges";
-import { isAdminAccount, BETA } from "@/lib/config";
+import { isAdminAccount, BETA, DONATION_URL } from "@/lib/config";
 import {
   countDmUnread,
   dmVisible,
@@ -119,7 +119,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     title: "나눔",
     items: [
       { href: "/my-hwadu", label: "내가 던지는 화두", Icon: Nohda },
-      { href: "/tea", label: "차 한 잔", Icon: Teacup },
+      ...(DONATION_URL ? [{ href: "/tea", label: "차 한 잔", Icon: Teacup }] : []),
       { href: "/goods", label: "서고", Icon: Bojagi },
     ],
   },

@@ -35,6 +35,7 @@ import { YeonkkotGold } from "@/components/icons";
 import type { User } from "firebase/auth";
 import { loginWithGoogle, watchAuth } from "@/lib/sync";
 import { BANK_INFO, CONTACT_EMAIL, PAY_READY } from "@/lib/config";
+import LawLine from "@/components/LawLine";
 import { useNativeApp } from "@/components/WebOnly";
 import { FIRST_GRANT, getLotus, 내지갑 } from "@/lib/dm";
 import { 내자취, 쓰임말, type 자취 } from "@/lib/walletLog";
@@ -624,6 +625,7 @@ function LotusInner() {
           ← 화두로 돌아가기
         </Link>
       </div>
+      <LawLine />
     </div>
   );
 }

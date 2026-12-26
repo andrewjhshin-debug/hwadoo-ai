@@ -45,11 +45,16 @@ const PROVIDERS: Record<string, P> = {
 const STATE = "hwadu-oauth-state";
 
 const NONCE = "hwadu-oauth-n";
+const FROM = "hwadu-oauth-from";
+/** 돌아갈 자리 — 우리 사이트 안의 길만(「//남의집」 같은 열린 리다이렉트를 막는다) */
+const safePath = (v: string | null | undefined) => (v && v.length <= 200 && /^(\/[\w-]+)*\/?$/.test(v) ? v : null);
 
-function back(req: NextRequest, hash: string) {
+function back(req: NextRequest, hash: string, ok = false) {
   // 떠난 탭이 준 일회용 표를 그대로 돌려준다 — 받는 쪽이 제 것인지 맞춰 본다
   const n = req.cookies.get(NONCE)?.value ?? "";
-  return NextResponse.redirect(new URL(`/settings#${hash}&n=${encodeURIComponent(n)}`, req.nextUrl.origin));
+  // 들어왔으면 떠난 자리로, 못 들어왔으면 까닭을 띄워 주는 내 도량으로
+  const to = (ok && safePath(req.cookies.get(FROM)?.value)) || "/settings";
+  return NextResponse.redirect(new URL(`${to}#${hash}&n=${encodeURIComponent(n)}`, req.nextUrl.origin));
 }
 
 export async function GET(req: NextRequest, ctx: { params: Promise<{ provider: string }> }) {
@@ -76,6 +81,9 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ provider: s
     res.cookies.set(STATE, state, { httpOnly: true, secure: true, sameSite: "lax", maxAge: 600, path: "/api/auth" });
     const n = req.nextUrl.searchParams.get("n") ?? "";
     if (/^[\w-]{8,64}$/.test(n)) res.cookies.set(NONCE, n, { httpOnly: true, secure: true, sameSite: "lax", maxAge: 600, path: "/api/auth" });
+    const from = safePath(req.nextUrl.searchParams.get("from"));
+    if (from) res.cookies.set(FROM, from, { httpOnly: true, secure: true, sameSite: "lax", maxAge: 600, path: "/api/auth" });
+    else res.cookies.delete({ name: FROM, path: "/api/auth" });
     return res;
   }
 
@@ -106,7 +114,8 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ provider: s
       await auth.createUser({ uid, displayName: name?.slice(0, 40) || undefined });
     }
     const ct = await auth.createCustomToken(uid, { via: provider });
-    const res = back(req, `hwadu-ct=${encodeURIComponent(ct)}`);
+    const res = back(req, `hwadu-ct=${encodeURIComponent(ct)}`, true);
+    res.cookies.delete({ name: FROM, path: "/api/auth" });
     res.cookies.delete({ name: STATE, path: "/api/auth" });
     res.cookies.delete({ name: NONCE, path: "/api/auth" });
     return res;

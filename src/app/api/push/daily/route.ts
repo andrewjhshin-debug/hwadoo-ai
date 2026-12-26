@@ -133,7 +133,8 @@ function morningPayload(session: CurrentSession | null, now: number): Payload {
 async function sendMilestoneMails(app: App, now: number): Promise<number> {
   const db = getFirestore(app);
   const auth = getAuth(app);
-  const snap = await db.collection("users").get();
+  // kv(칸마다 최대 60KB)까지 통째로 읽으면 가입자가 늘 때 메모리·60초를 넘긴다 — 쓰는 두 칸만(12-25 점검)
+  const snap = await db.collection("users").select("emailOptOut", "store").get();
   let sent = 0;
   for (const doc of snap.docs) {
     if (doc.get("emailOptOut") === true) continue; // 이메일 알림을 끈 계정

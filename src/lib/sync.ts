@@ -601,6 +601,16 @@ function 앱다리(): 인증다리 | null {
   return cap?.isNativePlatform?.() ? cap.Plugins?.FirebaseAuthentication ?? null : null;
 }
 
+/** 남의 앱 안 브라우저인가 — 구글 로그인이 막히는 곳. 설치 띠도 이걸로 가린다 */
+export function 남의앱(): "kakao" | "naver" | "other" | null {
+  if (typeof navigator === "undefined") return null;
+  const ua = navigator.userAgent;
+  if (/KAKAOTALK/i.test(ua)) return "kakao";
+  if (/NAVER\(/i.test(ua)) return "naver";
+  if (/Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua)) return "other";
+  return null;
+}
+
 function recordSignIn(result: UserCredential | null) {
   if (!result) return;
   try { flowEvent(getAdditionalUserInfo(result)?.isNewUser ? "sign_up" : "login"); } catch { /* Authentication remains independent of metrics. */ }
@@ -616,6 +626,22 @@ export async function loginWithGoogle() {
     const idToken = r.credential?.idToken;
     if (!idToken) throw new Error("구글 계정 고르기가 끝나지 않았어요");
     recordSignIn(await signInWithCredential(auth, GoogleAuthProvider.credential(idToken, r.credential?.accessToken ?? undefined)));
+    return;
+  }
+
+  // ── 남의 앱 안 브라우저(카톡·네이버·인스타 링크로 들어온 손님) — 구글이 여기도 막는다
+  //    (403 disallowed_useragent). 팝업이 오류 화면만 띄우고 닫으면 아무 일도 없었다.
+  //    카톡은 카카오로, 네이버는 네이버로 들이고, 나머지는 바깥 브라우저로 내보낸다. ──
+  const 안 = 남의앱();
+  if (안 === "kakao" || 안 === "naver") { loginWith(안); return; }
+  if (안) {
+    if (/Android/i.test(navigator.userAgent)) window.location.href = `intent://${window.location.host}${window.location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
+    else {
+      // 아이폰의 남의 앱 안 — 바깥으로 내보낼 길이 없다. 내 도량에서 한 줄로 알린다(여태는 말없이 화면만 다시 떴다)
+      sessionStorage.setItem("hwadu-login-fail", "inapp");
+      if (window.location.pathname === "/settings") window.dispatchEvent(new Event("hwadu-login-error"));
+      else window.location.href = "/settings";
+    }
     return;
   }
 
@@ -695,9 +721,15 @@ export function resumeRedirectLogin() {
   const mine = sessionStorage.getItem(OAUTH_N);
   sessionStorage.removeItem(OAUTH_N);
   // 실패를 삼키면 단추를 눌렀는데 아무 일도 없는 것처럼 보인다 — 내 도량이 받아 한 줄 띄운다
-  const fail = (why: string) => { sessionStorage.setItem("hwadu-login-fail", why); window.dispatchEvent(new Event("hwadu-login-error")); };
+  // 까닭을 띄우는 곳은 내 도량뿐이다 — 이제 떠난 자리로 돌아오니, 다른 방에서 실패하면 그리로 데려간다
+  const fail = (why: string) => {
+    sessionStorage.setItem("hwadu-login-fail", why);
+    if (window.location.pathname === "/settings") window.dispatchEvent(new Event("hwadu-login-error"));
+    else window.location.replace("/settings");
+  };
   if (!m) { fail(h.match(/hwadu-login-error=(\w+)/)?.[1] ?? "fail"); return; }
   if (n && mine && n === mine) signInWithCustomToken(auth, decodeURIComponent(m[1])).then(recordSignIn).catch(() => fail("fail"));
+  else fail("state"); // 다른 탭으로 돌아왔다(카톡 앱을 거치면 그렇다) — 말없이 끝나던 자리
 }
 
 /** 카카오·네이버 — 같은 창으로 다녀온다(설치 앱 WebView 도 그대로) */
@@ -705,7 +737,8 @@ const OAUTH_N = "hwadu-oauth-n";
 export function loginWith(provider: "kakao" | "naver") {
   const n = crypto.randomUUID();
   sessionStorage.setItem(OAUTH_N, n);
-  window.location.href = `/api/auth/${provider}?n=${n}`;
+  // 떠난 자리로 돌아온다 — 여태는 어디서 눌러도 내 도량(/settings)에 떨어져 보던 화면을 잃었다(12-25 점검)
+  window.location.href = `/api/auth/${provider}?n=${n}&from=${encodeURIComponent(window.location.pathname)}`;
 }
 
 export async function logout(flush = true) {

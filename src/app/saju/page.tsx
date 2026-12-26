@@ -6,7 +6,8 @@ import { auth } from "@/lib/firebase";
 import { loginWithGoogle, watchAuth } from "@/lib/sync";
 import { SAJU_FOCUS, SAJU_PRODUCT, ELEMENTS, type SajuInput, type SajuChart } from "@/lib/saju";
 import type { SajuReading } from "@/lib/saju-reading";
-import { BANK_INFO, BIZ_ADDRESS, BIZ_NAME, BIZ_OWNER, BIZ_PHONE, BIZ_REG_NO, BIZ_MAIL_ORDER_NO, CONTACT_EMAIL } from "@/lib/config";
+import { BANK_INFO, CONTACT_EMAIL } from "@/lib/config";
+import LawLine from "@/components/LawLine";
 import "./saju.css";
 import BackLink from "@/components/BackLink";
 
@@ -84,7 +85,7 @@ export default function SajuPage() {
       </article>}
       {reports.length > 0 && <details id="saju-history" className="saju-history"><summary>내 운세 보관함 <small>{reports.length}</small></summary><label>기록<select disabled={!!busy} value={selected} onChange={e => { selection.current = e.target.value; setSelected(e.target.value); setCheckout(false); setError(""); questionId.current = ""; setQuestion(""); }}><option value="">새로 빌기</option>{reports.map(r => <option key={r.id} value={r.id}>{r.chart.solarDate} · {SAJU_FOCUS[r.chart.focus]} · {r.entitled ? "구매함" : r.state === "pending" ? "입금 확인 중" : "운세"}</option>)}</select></label><button type="button" disabled={!!busy} onClick={() => void run("refresh", refresh)}>새로고침</button>{nextCursor && <button type="button" disabled={!!busy} onClick={() => void run("older", async () => { const version = generation.current; const data = await api("GET", undefined, `?cursor=${encodeURIComponent(nextCursor)}`); if (version !== generation.current) return; setReports(prior => [...prior, ...data.reports.filter((r: Report) => !prior.some(p => p.id === r.id))]); setNextCursor(data.nextCursor); })}>더 보기</button>}</details>}
     </>}
-    <footer className="saju-footer"><details><summary>이용 안내</summary><p>사주를 빌린 가벼운 참고 콘텐츠입니다.</p>{BIZ_NAME} · 대표 {BIZ_OWNER} · 사업자 {BIZ_REG_NO}<br />통신판매 {BIZ_MAIL_ORDER_NO}<br />{BIZ_ADDRESS}<br />{BIZ_PHONE && <>{BIZ_PHONE} · </>}<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> · <Link href="/terms">이용약관</Link> · <Link href="/privacy">개인정보</Link>{admin && <p><Link href="/admin/saju">주문 관리</Link></p>}</details></footer>
+    <footer className="saju-footer"><details><summary>이용 안내</summary><p>사주를 빌린 가벼운 참고 콘텐츠입니다.</p><LawLine links={false} /><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> · <Link href="/terms">이용약관</Link> · <Link href="/privacy">개인정보</Link>{admin && <p><Link href="/admin/saju">주문 관리</Link></p>}</details></footer>
   </section></HipRoom>;
 }
 function BankGuide({ orderId }: { orderId: string }) { return <div className="saju-bank"><b>{BANK_INFO?.bank} {BANK_INFO?.account}</b><span>예금주 {BANK_INFO?.holder}</span><strong>입금액 5,900원</strong><small>주문번호 {orderId}</small><p>입금 후 관리자가 통장에서 확인하면 상세 풀이가 열려요. 주문만으로 결제 완료 처리되지 않습니다.</p><button type="button" onClick={() => void navigator.clipboard.writeText(`${BANK_INFO?.bank} ${BANK_INFO?.account}`).catch(() => {})}>계좌 복사</button></div>; }

@@ -31,16 +31,23 @@ async function token(req: Request) {
 }
 const who = async (req: Request) => (await token(req))?.uid ?? null;
 
-// ponytail: 하루 줄 전체(최대 5000)를 읽어 고른다. 사람이 늘면 무작위 키 색인으로.
+// 하루 줄(최대 5000)을 읽어 고른다. 보낼 때마다 읽으면 사람 수 × 5000 읽기라 돈이 샌다(12-25 점검) —
+// 후보 줄을 이 인스턴스가 60초 들고 있는다. ponytail: 인스턴스마다 따로 든다. 더 늘면 무작위 키 색인으로.
+let held: { at: number; uids: string[] } | null = null;
 async function pick(db: Firestore, me: string): Promise<string | null> {
-  // 사람이 적을 때는 오늘 줄이 비어 있기 쉽다 — 이레 안에서 가까운 날부터
-  for (const day of Array.from({ length: 7 }, (_, i) => dayKey(i))) {
-    const snap = await db.collection("rank-daily").orderBy(FieldPath.documentId())
-      .startAt(`${day}_`).endAt(`${day}_`).select("uid").limit(5000).get();
-    const uids = snap.docs.map((d) => String(d.get("uid") ?? "")).filter((u) => u && u !== me);
-    if (uids.length) return uids[Math.floor(Math.random() * uids.length)];
+  if (!held || Date.now() - held.at > 60_000) {
+    const found = new Set<string>();
+    // 사람이 적을 때는 오늘 줄이 비어 있기 쉽다 — 이레 안에서 가까운 날부터
+    for (const day of Array.from({ length: 7 }, (_, i) => dayKey(i))) {
+      const snap = await db.collection("rank-daily").orderBy(FieldPath.documentId())
+        .startAt(`${day}_`).endAt(`${day}_\uf8ff`).select("uid").limit(5000).get();
+      for (const d of snap.docs) { const u = String(d.get("uid") ?? ""); if (u) found.add(u); }
+      if (found.size > 1) break; // 하나뿐이면 그게 보내는 본인일 수 있다 — 더 거슬러 모은다
+    }
+    held = { at: Date.now(), uids: [...found] };
   }
-  return null;
+  const uids = held.uids.filter((u) => u !== me);
+  return uids.length ? uids[Math.floor(Math.random() * uids.length)] : null;
 }
 
 export async function POST(req: Request) {

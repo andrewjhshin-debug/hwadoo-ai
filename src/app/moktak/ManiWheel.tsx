@@ -43,6 +43,7 @@ export default function ManiWheel({ onSpin, onTick }: { onSpin: () => number | v
   const imgs = useRef<{ band?: HTMLImageElement; shade?: HTMLImageElement }>({});
   const s = useRef({ angle: 0, vel: 0, counted: 0, tickAt: 0, tickT: 0, drag: null as null | { id: number; x: number; a: number; t: number; vx: number; moved: boolean } });
   const raf = useRef(0);
+  const dragRaf = useRef(0); // 끄는 동안의 칠 — 프레임당 한 번만(12-25 속도 점검)
   const spinRef = useRef(onSpin);
   spinRef.current = onSpin;
 
@@ -110,7 +111,7 @@ export default function ManiWheel({ onSpin, onTick }: { onSpin: () => number | v
     const load = (src: string) => { const i = new Image(); i.onload = () => paint(); i.src = src; return i; };
     imgs.current = { band: load("/obj/mani-v1/band2.webp"), shade: load("/obj/mani-v1/shade.png") };
     paint();
-    return () => cancelAnimationFrame(raf.current);
+    return () => { cancelAnimationFrame(raf.current); cancelAnimationFrame(dragRaf.current); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -146,7 +147,7 @@ export default function ManiWheel({ onSpin, onTick }: { onSpin: () => number | v
           d.vx = d.vx * 0.5 + ((a - st.angle) / dt) * 0.5;
           d.t = now;
           st.angle = a;
-          paint();
+          if (!dragRaf.current) dragRaf.current = requestAnimationFrame(() => { dragRaf.current = 0; paint(); });
         }}
         onPointerUp={(e) => {
           const st = s.current, d = st.drag;

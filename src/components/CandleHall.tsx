@@ -12,7 +12,7 @@ import { pingLotus } from "@/components/LotusCount";
 import { Yeonkkot } from "@/components/icons";
 import { watchOnlineCount } from "@/lib/presence";
 import { onValue, ref, remove, serverTimestamp, set } from "firebase/database";
-import { rtdb } from "@/lib/firebase";
+import { rtdb } from "@/lib/rtdb";
 import { strikeBell, strikePunggyeong } from "@/lib/sound";
 import { loadMe } from "@/lib/me";
 import { loadStore } from "@/lib/store";

@@ -48,13 +48,16 @@ export default function HipDayBar() {
       const h = loadHoe();
       회향잡기(v >= 1 ? { fill: h.made >= HOE_CAP ? 1 : h.fill / cap, made: h.made, queue: h.queue } : null);
     };
+    // 목탁 한 타에 공덕·일과 신호가 연달아 온다 — 그때마다 장부를 다시 읽지 않고 한 프레임에 한 번만(12-25 속도 점검)
+    let 곧 = 0;
+    const 곧읽기 = () => { if (!곧) 곧 = requestAnimationFrame(() => { 곧 = 0; 읽기(); }); };
     const initial = window.setTimeout(읽기, 0);
-    window.addEventListener(MERIT_EVENT, 읽기);
-    window.addEventListener(DAILY_EVENT, 읽기);
-    window.addEventListener(HOE_EVENT, 읽기);
+    window.addEventListener(MERIT_EVENT, 곧읽기);
+    window.addEventListener(DAILY_EVENT, 곧읽기);
+    window.addEventListener(HOE_EVENT, 곧읽기);
     window.addEventListener("storage", 읽기);
     document.addEventListener("visibilitychange", 읽기);
-    return () => { window.clearTimeout(initial); if (timer !== undefined) window.clearTimeout(timer); window.removeEventListener(MERIT_EVENT, 읽기); window.removeEventListener(DAILY_EVENT, 읽기); window.removeEventListener(HOE_EVENT, 읽기); window.removeEventListener("storage", 읽기); document.removeEventListener("visibilitychange", 읽기); };
+    return () => { window.clearTimeout(initial); if (timer !== undefined) window.clearTimeout(timer); cancelAnimationFrame(곧); window.removeEventListener(MERIT_EVENT, 곧읽기); window.removeEventListener(DAILY_EVENT, 곧읽기); window.removeEventListener(HOE_EVENT, 곧읽기); window.removeEventListener("storage", 읽기); document.removeEventListener("visibilitychange", 읽기); };
   }, []);
 
   return (

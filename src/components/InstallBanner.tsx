@@ -11,6 +11,7 @@
 // ────────────────────────────────────────────────────────────────
 
 import { useEffect, useState } from "react";
+import { 남의앱 } from "@/lib/sync";
 import { canInstall, isInstalledHere, isIOS, isStandalone, onInstallChange, promptInstall } from "@/lib/install";
 
 // 영구 비표시 키 — 한 번 담거나 닫으면 다시는 묻지 않는다
@@ -47,6 +48,8 @@ export default function InstallBanner() {
   useEffect(() => {
     // 이미 손안에 있으면 묻지 않는다
     if (isStandalone()) return;
+    // 카톡·인스타 안 브라우저에선 담을 길이 없다 — 「사파리 공유 단추」는 틀린 안내였다
+    if (남의앱()) return;
     // 이 세션에서 '다음에'라 했으면 조용히 있는다 — 새 세션이면 또 묻는다
     try {
       if (sessionStorage.getItem(LATER_KEY)) return;

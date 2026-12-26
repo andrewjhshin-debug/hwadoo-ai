@@ -45,7 +45,7 @@ function 공유판(d: 짐, 더보기: (d: 짐) => Promise<void>, 앱안: boolean
       if (!k) return;
       if (k === "copy") { await 복사(); 닫기(true); }
       // 인스타는 링크를 받는 길이 없다 — 글을 복사해 두고 앱을 연다(붙여 넣으면 된다)
-      else if (k === "insta") { await 복사(); 닫기(true); location.href = "instagram://app"; }
+      else if (k === "insta") { await 복사(); 닫기(true); if (앱안) location.href = "instagram://app"; else window.open("https://www.instagram.com/", "_blank", "noopener"); }
       else if (k === "fb") { 닫기(true); 열기(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`); }
       else if (k === "x") { 닫기(true); 열기(`https://twitter.com/intent/tweet?text=${encodeURIComponent(d.text ?? "")}&url=${encodeURIComponent(url)}`); }
       else if (k === "more") { 판.remove(); 더보기(d).then(done, fail); }

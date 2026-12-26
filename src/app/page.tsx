@@ -6,7 +6,7 @@
 // 화두를 들고 있을 때: 질문이 화면의 주인공. 로고는 물러난다.
 // ─────────────────────────────────────────────────────────────
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Enso from "@/components/Enso";
 import NotesDrawer from "@/components/NotesDrawer";
@@ -230,6 +230,12 @@ export default function Home() {
     window.addEventListener("hwadoo-nav-home", toHome);
     return () => window.removeEventListener("hwadoo-nav-home", toHome);
   }, [archiveCurrent]);
+
+  // 그리기 전에 — 품고 있는지를 html 에 적어 둔다(globals.css home-pre). 처음 열 때는 layout 머리의
+  // 한 줄이 이미 적었고, 여기는 방을 돌아다니다 돌아온 경우다(그 사이 받았거나 마쳤을 수 있다)
+  useLayoutEffect(() => {
+    document.documentElement.toggleAttribute("data-holding", !!loadStore().current);
+  }, []);
 
   useEffect(() => {
     const loaded = loadStore();
@@ -510,9 +516,20 @@ export default function Home() {
   }, [writing]);
 
   // ── 화두가 없다 — 브랜드 얼굴 ──────────────────────────
-  if (store !== null && !current) {
+  // 12-25 속도 점검: 장부를 아직 못 읽었을 때(store === null — 서버가 미리 그린 판과
+  // JS 가 깨어나기 전)에도 **같은 얼굴**을 그린다. 여태는 숨 쉬는 원 하나뿐이라
+  // 처음 온 손님이 JS 1.6MB 를 다 받을 때까지 빈 화면을 봤다(느린 폰에서 5초 넘게).
+  // 화두를 이미 품은 사람에게 빈 뜰이 번쩍 보이면 안 되니, layout 머리의 한 줄이
+  // 장부를 먼저 엿보고(html[data-holding]) 그때는 CSS 가 이 판을 가리고 원을 보여 준다.
+  if (!current) {
     return (
       <>
+      {store === null && (
+        <div className="home-pre-wait" aria-busy="true" aria-label="여는 중">
+          <span className="h-16 w-16 animate-pulse rounded-full border border-gold/40" />
+        </div>
+      )}
+      <div className={store === null ? "home-pre home-pre-on" : "home-pre"}>
       {/* ── 폰 판 ── 화면을 통째로 덮는다. 옛 판은 웹에만 남는다 */}
       <HipGardenEmpty
         audience={(store?.audience ?? "adult") as "adult" | "student"}
@@ -611,16 +628,13 @@ export default function Home() {
           <i className="h-[5px] w-[5px] rounded-full bg-[#494340]" />
         </div>
       </div>
+      </div>
       </>
     );
   }
 
-  // 아직 장부를 못 읽었다 — 빈 화면 대신 숨 쉬는 원 하나(느린 망에서 고장 난 줄 안다)
-  if (!store || !current) return (
-    <div className="flex flex-1 items-center justify-center py-24" aria-busy="true" aria-label="여는 중">
-      <span className="h-16 w-16 animate-pulse rounded-full border border-gold/40" />
-    </div>
-  );
+  // current 가 있으면 store 도 있다 — 타입만 좁힌다
+  if (!store) return null;
 
   // ── 회향을 마쳤다 ──────────────────────────────────────
   if (current.journal) {

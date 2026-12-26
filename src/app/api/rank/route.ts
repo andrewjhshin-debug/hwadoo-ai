@@ -68,7 +68,8 @@ function dayKey(back = 0): string {
 /** 밖에서 들어온 날짜 — 꼴이 맞고 오늘을 넘지 않아야 한다 */
 function safeDay(raw: string | null): string | null {
   if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
-  return raw > dayKey() ? null : raw;
+  // 이레보다 옛 날은 안 받는다 — 날짜만 바꿔 가며 부르면 요청마다 5000건을 읽혔다(12-25 점검)
+  return raw > dayKey() || raw < dayKey(7) ? null : raw;
 }
 
 // ── 법명 ────────────────────────────────────────────────────

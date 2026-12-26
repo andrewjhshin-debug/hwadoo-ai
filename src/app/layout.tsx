@@ -23,13 +23,8 @@ import WalkingRuntime from "@/components/WalkingRuntime";
 import InviteCatch from "@/components/InviteCatch";
 import HiddenCat from "@/components/HiddenCat";
 import NativeShare from "@/components/NativeShare";
+import LawLine from "@/components/LawLine";
 import {
-  BIZ_ADDRESS,
-  BIZ_MAIL_ORDER_NO,
-  BIZ_NAME,
-  BIZ_OWNER,
-  BIZ_PHONE,
-  BIZ_REG_NO,
   CONTACT_EMAIL,
   SITE_NAME,
   SITE_URL,
@@ -65,7 +60,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: SITE_NAME,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
   },
   icons: {
     icon: [
@@ -111,7 +106,7 @@ export const viewport: Viewport = {
   // 모바일 키보드를 화면 위에 덮지 말고 콘텐츠 화면 자체를 줄인다.
   // 사유의 방·답 쓰기처럼 아래 입력창이 있는 곳이 키보드에 잘리지 않는다.
   interactiveWidget: "resizes-content",
-  themeColor: "#0d0b09",
+  themeColor: "#fbfaf8", // 낮 팔레트 — 옛 밤색이면 주소창만 검게 뜬다
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -122,6 +117,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="ko"
       data-theme=""
+      suppressHydrationWarning
       className={`${serifKR.variable} ${sansKR.variable} h-full antialiased`}
     >
       <body className="flex h-dvh overflow-hidden">
@@ -138,6 +134,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script
           dangerouslySetInnerHTML={{
             __html:
+              // 화두를 품고 있나 — 첫 화면이 빈 뜰을 미리 그릴지 원을 보일지 그리기 전에 가른다(page.tsx home-pre)
+              'try{var s=JSON.parse(localStorage.getItem("hwadoo-store-v1")||"null");if(s&&s.current)document.documentElement.setAttribute("data-holding","1")}catch(e){}' +
               'window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__hwaduBip=e;' +
               'window.dispatchEvent(new Event("hwadu-bip"))});' +
               'window.addEventListener("appinstalled",function(){window.__hwaduBip=null;' +
@@ -197,30 +195,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 문의
               </a>
             </nav>
-            {/* 사업자 정보 — 전자상거래법 제10조는 초기화면에서 '볼 수 있게'
-                하라고 한다. 한 줄로 접어 두고 누르면 펴지게 하면 그 요건을
-                지키면서도 화면은 서비스만 보인다(대부분의 상거래 사이트 방식). */}
-            <details className="group mt-4" open>{/* 12-25 카카오페이 심사 — 주소까지 첫 화면에 펴 둔다 */}
-              <summary className="mx-auto flex w-fit cursor-pointer list-none items-center gap-1.5 text-[10.5px] text-hanji-faint transition-colors hover:text-hanji-dim [&::-webkit-details-marker]:hidden">
-                사업자 정보
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  aria-hidden
-                  className="h-3 w-3 transition-transform group-open:rotate-180"
-                >
-                  <path d="M6 9.5 12 15.5 18 9.5" />
-                </svg>
-              </summary>
-              <p className="mt-2.5 text-center text-[10.5px] leading-6 text-hanji-faint">
-                {BIZ_NAME} · 대표 {BIZ_OWNER} · 사업자등록번호 {BIZ_REG_NO} ·
-                통신판매업신고 {BIZ_MAIL_ORDER_NO}
-                <br />
-                {BIZ_ADDRESS} · 연락처 {BIZ_PHONE ? `${BIZ_PHONE} · ` : ""}{CONTACT_EMAIL}
-              </p>
-            </details>
+            {/* 사업자 정보 — 펼친 채 보인다(LawLine 머리말 참고) */}
+            <LawLine links={false} />
             <p className="mt-3 text-center text-[11px] tracking-widest text-hanji-faint">
               © {new Date().getFullYear()} {SITE_NAME} · 물음은 오래된 것, 답은
               나의 것

@@ -34,6 +34,7 @@ import { KeepSentence } from "@/components/SavedSentences";
 import HipShell from "@/components/HipShell";
 import HipTop from "@/components/HipTop";
 import HipHeader from "@/components/HipHeader";
+import LawLine from "@/components/LawLine";
 import { durationLabel } from "@/lib/store";
 
 /** 글자 크기 — **가장 긴 한 줄**로 고른다.
@@ -251,6 +252,7 @@ export function HipGardenEmpty({
         >
           새 화두 받기
         </button>
+        <LawLine />
 
         {/* ── 문 ──
             형: 「로그인 화면은 오늘의 물음을 받으시겠습니까가 좋겠다.
@@ -311,7 +313,7 @@ export function HipGardenOnly({
       <button onClick={onBack} className="hip-back" aria-label="되돌아가기">
         {/* 실제 붓결 엔소 — CSS 선이 아니라 먹이 마른 결을 그대로 쓴다. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="hip-only-enso" src="/images/hwadu-focus-enso.webp" alt="" />
+        <img className="hip-only-enso" src="/images/hwadu-focus-enso-s.webp" alt="" />
       </button>
     </div>
   );
@@ -474,6 +476,7 @@ export function HipGardenHolding({
               )}
             </div>
           )}
+          <LawLine />
         </div>
       </div>
     </HipShell>

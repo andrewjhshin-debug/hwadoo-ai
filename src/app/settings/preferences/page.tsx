@@ -28,6 +28,8 @@ function Switch({ label, sub, on, disabled = false, click }: { label: string; su
 
 export default function PreferencesPage() {
   const [sound, setSound] = useState(true), [vibe, setVibe] = useState(true);
+  // 아이폰 사파리엔 진동이 없다 — 켜도 아무 일이 없는 스위치는 감춘다(12-25 점검). 서버 그림과 같게 처음엔 보인다
+  const [canVibe, setCanVibe] = useState(true);
   const [push, setPush] = useState<PushState | "loading">("loading"), [busy, setBusy] = useState(false), [notice, setNotice] = useState("");
   const [bells, setBells] = useState<string[]>([]);
   const walking = useSyncExternalStore(subscribeWalking, getWalking, () => WALKING_EMPTY);
@@ -36,6 +38,7 @@ export default function PreferencesPage() {
   useEffect(() => {
     const sync = () => { setSound(!isSoundMuted()); setVibe(!isVibeOff()); setBells(loadBellsLocal()); };
     const refresh = () => { sync(); void pushState().then(setPush).catch(() => setPush("off")); };
+    setCanVibe("vibrate" in navigator);
     refresh(); window.addEventListener(SOUND_MUTE_EVENT, sync); window.addEventListener("storage", refresh); window.addEventListener("focus", refresh);
     return () => { window.removeEventListener(SOUND_MUTE_EVENT, sync); window.removeEventListener("storage", refresh); window.removeEventListener("focus", refresh); };
   }, []);
@@ -76,7 +79,7 @@ export default function PreferencesPage() {
     <p className="pro-sec">기기</p>
     <div className="pro-rows">
       <Switch label="소리" on={sound} click={() => { setSoundMuted(sound); setSound(!sound); if (!sound) void wakeSound(); }} />
-      <Switch label="진동" on={vibe} click={() => { setVibeOff(vibe); setVibe(!vibe); }} />
+      {canVibe && <Switch label="진동" on={vibe} click={() => { setVibeOff(vibe); setVibe(!vibe); }} />}
       <Switch label="포행 걸음 세기" on={walking.on} disabled={walking.starting} click={toggleWalking} />
     </div>
 

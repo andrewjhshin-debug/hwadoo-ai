@@ -28,6 +28,7 @@ import { watchAuth } from "@/lib/sync";
 import Link from "next/link";
 import "./preferences/preferences.css";
 import HipShell from "@/components/HipShell";
+import LawLine from "@/components/LawLine";
 import HipTop from "@/components/HipTop";
 import HipHeader from "@/components/HipHeader";
 import HwaduBrand from "@/components/HwaduBrand";
@@ -56,7 +57,6 @@ export type HipMeProps = {
   law: {
     links: { href: string; label: string }[];
     email: string;
-    biz: string;
   };
   /** 접었다 펴는 두 자리 — 안에 들어갈 것은 부모가 그려 준다 */
   charms: React.ReactNode;
@@ -280,7 +280,7 @@ export default function HipMe({
             ))}
             <a href={`mailto:${law.email}`}>문의</a>
           </p>
-          <small>{law.biz}</small>
+          <LawLine links={false} />
         </div>
         </div>
       </div>

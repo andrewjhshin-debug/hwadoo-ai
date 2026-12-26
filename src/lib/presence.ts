@@ -1,58 +1,39 @@
 // ─────────────────────────────────────────────────────────────
-// 실시간 접속 추적 — Firebase Realtime Database 기반.
-// · 탭이 열리면 presence/{sessionId} = true 를 기록하고
-//   onDisconnect 으로 탭이 닫히는 순간 서버가 자동으로 지운다.
-// · watchOnlineCount 로 전체 접속자 수를 실시간으로 받아볼 수 있다.
+// 실시간 접속 추적 — 얇은 문. 진짜 일은 presenceCore.ts 가 한다.
+//
+// 12-25 속도 점검: layout 의 Sidebar·MobileTabBar 가 이 파일을 물어서
+// firebase/database(128KB)가 모든 화면 첫 짐에 실렸다. 접속자 수는 첫 그림에
+// 필요 없다 — 화면이 한가해진 뒤에 불러온다. 부르는 쪽은 그대로다.
 // ─────────────────────────────────────────────────────────────
 
-import {
-  onDisconnect,
-  onValue,
-  ref,
-  remove,
-  set,
-} from "firebase/database";
-import { rtdb } from "./firebase";
+type Core = typeof import("./presenceCore");
 
-// 탭마다 고유한 세션 ID — 새로고침해도 같은 ID를 유지한다
-function sessionId(): string {
-  const KEY = "hwadoo-presence-sid";
-  try {
-    let id = sessionStorage.getItem(KEY);
-    if (!id) {
-      id =
-        Math.random().toString(36).slice(2) + Date.now().toString(36);
-      sessionStorage.setItem(KEY, id);
-    }
-    return id;
-  } catch {
-    return Math.random().toString(36).slice(2);
-  }
+/** 한가할 때 core 를 불러 run 을 돌린다. 돌려받은 해제 함수는 그 전에 불려도 안전하다 */
+function later(run: (m: Core) => () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  let off: (() => void) | null = null;
+  let dead = false;
+  const go = () => {
+    import("./presenceCore")
+      .then((m) => { if (dead) return; off = run(m); })
+      .catch(() => {});
+  };
+  const w = window as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+  const idle = w.requestIdleCallback ? w.requestIdleCallback(go, { timeout: 3000 }) : null;
+  const timer = idle === null ? window.setTimeout(go, 1500) : 0;
+  return () => {
+    dead = true;
+    if (idle !== null) w.cancelIdleCallback?.(idle); else window.clearTimeout(timer);
+    off?.();
+  };
 }
 
 // 접속 시작 — 해제 함수를 반환한다 (useEffect cleanup에 쓴다)
 export function initPresence(): () => void {
-  const sid = sessionId();
-  const myRef = ref(rtdb, `presence/${sid}`);
-  const connRef = ref(rtdb, ".info/connected");
-
-  const unsub = onValue(connRef, (snap) => {
-    if (snap.val() !== true) return;
-    // 연결이 끊기면 서버가 자동 삭제
-    onDisconnect(myRef).remove().catch(() => {});
-    set(myRef, true).catch(() => {});
-  });
-
-  return () => {
-    unsub();
-    remove(myRef).catch(() => {});
-  };
+  return later((m) => m.initPresence());
 }
 
 // 전체 접속자 수 실시간 구독 — 해제 함수를 반환한다
 export function watchOnlineCount(cb: (n: number) => void): () => void {
-  const presRef = ref(rtdb, "presence");
-  return onValue(presRef, (snap) => {
-    cb(snap.exists() ? Object.keys(snap.val() as object).length : 0);
-  });
+  return later((m) => m.watchOnlineCount(cb));
 }

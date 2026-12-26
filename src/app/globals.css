@@ -1350,6 +1350,13 @@ h1:has(.hip-hall-n) { letter-spacing: .02em !important; font-size: 14px !importa
 .hip-cat-pick select { font-size: 13.5px !important; color: #1a1a1c !important; font-weight: 600; }
 
 
+/* 첫 화면 미리 그리기(12-25) — 장부를 읽기 전엔 빈 뜰을 그려 두고, 화두를 품은 사람
+   (layout 머리의 한 줄이 html[data-holding] 을 단다)에게만 가리고 숨 쉬는 원을 보인다 */
+.home-pre { display: contents; }
+.home-pre-wait { display: none; }
+html[data-holding] .home-pre-on { display: none; }
+html[data-holding] .home-pre-wait { display: flex; flex: 1; align-items: center; justify-content: center; padding: 96px 0; }
+
 /* 서비스 소개·약관·사업자 정보 줄은 내 도량에만 — 형: 「다른 데선 빼, 공간 차지하고 프로답지 못하다」 */
 body:not(:has(.hip-me-head)) .site-foot { display: none; }
 .hip-write-btn {
@@ -1819,7 +1826,7 @@ html[data-focus="1"] .hip-global-header { display: none !important; }
 .hip-q .sentence-keep > button { padding: 4px !important; }
 .hip-q .sentence-error { font-size: 12px; }
 .hip-q .sentence-keep > button svg { width: 17px !important; height: 21px !important; flex-basis: 17px !important; }
-.hip-q-focus { display: inline-block; vertical-align: middle; width: 29px; height: 29px; padding: 0; border: 0; border-radius: 50%; background: url("/images/hwadu-focus-enso.webp") center / 21px 21px no-repeat; opacity: .7; }
+.hip-q-focus { display: inline-block; vertical-align: middle; width: 29px; height: 29px; padding: 0; border: 0; border-radius: 50%; background: url("/images/hwadu-focus-enso-s.webp") center / 21px 21px no-repeat; opacity: .7; }
 .hip-q-focus:active { transform: scale(.9); }
 /* 형(12-13): 「화두 딱 가운데 쯤」 — 머리와 바닥 사이 빈자리를 4:1 로 나눠 물음을 화면 가운데께로 내린다 */
 .hip-home-mid::before { content: ""; flex: 4 1 0; }

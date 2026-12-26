@@ -6,6 +6,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 type 짝 = { name: string; sex: string };
 const cache = new Map<string, { at: number; ids: string[]; partner: Record<string, 짝> }>();
+// 손잡은 짝 줄(최대 2000)은 ids 와 상관없이 같다 — 60초 들고 있는다. ids 만 바꿔 부르면 매번 2000건을 읽혔다(12-25 점검)
+type 짝줄 = { pair: string[]; names: Record<string, string>; sex: Record<string, string> };
+let pairsHeld: { at: number; rows: 짝줄[] } | null = null;
 
 /** 글쓴이가 청실홍실로 이어진 사람이면 그 글에 「이어짐」, 그리고 이어진 이의 법명·음양(글 머리에 끈을 걸려고).
  *  형: 「매칭되면 매칭된 사람은 법명이 뜨도록」 — 법명은 이미 게시판에 쓰는 가명이다 */
@@ -29,9 +32,12 @@ export async function GET(req: Request) {
     // 청실홍실은 「손잡고 절로」를 둘 다 받은 짝(hand)만 건다. 한 사람에 하나뿐이라 고를 것도 없다.
     // ponytail: 손잡은 짝 전체를 한 번에 읽는다(색인 없이). 수천 쌍이 넘으면 pair array-contains-any + hand 복합 색인으로
     const 글쓴이 = new Set(authors);
-    const snap = await db.collection("yeon-pairs").where("hand", "==", true).select("pair", "names", "sex").limit(2000).get();
-    for (const d of snap.docs) {
-      const v = d.data(), pr = v.pair as string[], names = (v.names ?? {}) as Record<string, string>, sexes = (v.sex ?? {}) as Record<string, string>;
+    if (!pairsHeld || Date.now() - pairsHeld.at > 60_000) {
+      const snap = await db.collection("yeon-pairs").where("hand", "==", true).select("pair", "names", "sex").limit(2000).get();
+      pairsHeld = { at: Date.now(), rows: snap.docs.map((d) => { const v = d.data(); return { pair: (v.pair ?? []) as string[], names: (v.names ?? {}) as Record<string, string>, sex: (v.sex ?? {}) as Record<string, string> }; }) };
+    }
+    for (const v of pairsHeld.rows) {
+      const pr = v.pair, names = v.names, sexes = v.sex;
       for (const u of pr) {
         if (!글쓴이.has(u)) continue;
         paired.add(u);

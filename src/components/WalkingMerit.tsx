@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { startAmbient } from "@/lib/sound";
 import { watchAuth } from "@/lib/sync";
 import { isAdminAccount } from "@/lib/config";
+import { isIOS } from "@/lib/install";
 export default function WalkingMerit() {
   const walk = useWalking();
   // 검수(2026-11-24): 걸음 센서·위치 보정 진단 줄은 점검용이다 — 관리자 계정에서만 보인다(형이 직접 포행을 점검한다)
@@ -22,7 +23,7 @@ export default function WalkingMerit() {
     <p className="walking-merit-notice" role="status">{walk.hidden && walk.on && !hasNativeSteps() ? "화면이 가려져 감지가 쉬고 있어요. 돌아오면 다시 셉니다." : walk.notice}</p>
     {점검 && <dl className="walking-diagnostics"><div><dt>걸음 센서</dt><dd>{sensor}</dd></div><div><dt>위치 보정</dt><dd>{walk.gps === "live" ? "위치 수신 중" : walk.gps === "denied" ? "사용 불가" : walk.gps === "waiting" ? "위치 기다리는 중" : "꺼짐"}</dd></div></dl>}
     {/* 검수(2026-11-24): 크롬 사이트 설정 안내는 웹에서만 — 설치 앱은 크롬이 아니다 */}
-    {walk.motion === "silent" && !hasNativeSteps() && <p className="walking-merit-guide">Chrome 사이트 설정에서 ‘동작 센서’를 허용해 주세요. 실내에서는 위치 보정도 어려울 수 있어요.</p>}
-    {walk.motion === "denied" && <p className="walking-merit-guide">동작 센서 권한을 허용한 뒤 OFF → ON으로 다시 시작해 주세요.</p>}
+    {walk.motion === "silent" && !hasNativeSteps() && !isIOS() && <p className="walking-merit-guide">Chrome 사이트 설정에서 ‘동작 센서’를 허용해 주세요. 실내에서는 위치 보정도 어려울 수 있어요.</p>}
+    {walk.motion === "denied" && <p className="walking-merit-guide">{isIOS() ? "브라우저를 완전히 닫았다가 다시 열고, 물으면 ‘허용’을 눌러 주세요." : "동작 센서 권한을 허용한 뒤 OFF → ON으로 다시 시작해 주세요."}</p>}
   </section>;
 }
