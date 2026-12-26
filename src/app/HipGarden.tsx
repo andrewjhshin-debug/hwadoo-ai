@@ -184,6 +184,7 @@ export function HipGardenEmpty({
             ))}
           </div>
 
+        <div className="hip-law-roll">
         <div className="hip-screen-mid">
           {/* ── 큰 것 하나 — 연꽃 ──
               형: 「오늘의 물음을 받으시겠습니까에서 불상 치워버리고」.
@@ -253,6 +254,7 @@ export function HipGardenEmpty({
           새 화두 받기
         </button>
         <LawLine />
+        </div>
 
         {/* ── 문 ──
             형: 「로그인 화면은 오늘의 물음을 받으시겠습니까가 좋겠다.
@@ -373,6 +375,8 @@ export function HipGardenHolding({
           <HipTop />
         </HipHeader>
 
+        <div className="hip-law-roll">
+        <div className="hip-law-page">
         <div className="hip-screen-mid hip-home-mid">
           {/* 큰 것 하나 — 오브제가 아니라 **물음**이다 */}
           {/* 형(12-13): 「집중하기는 저장 옆에 작게」 — ○ 는 간직 표 옆에 붙는다.
@@ -476,7 +480,9 @@ export function HipGardenHolding({
               )}
             </div>
           )}
-          <LawLine />
+        </div>
+        </div>
+        <LawLine />
         </div>
       </div>
     </HipShell>

@@ -633,9 +633,14 @@ export async function loginWithGoogle() {
   //    (403 disallowed_useragent). 팝업이 오류 화면만 띄우고 닫으면 아무 일도 없었다.
   //    카톡은 카카오로, 네이버는 네이버로 들이고, 나머지는 바깥 브라우저로 내보낸다. ──
   const 안 = 남의앱();
-  if (안 === "kakao" || 안 === "naver") { loginWith(안); return; }
+  if (안 === "kakao" || 안 === "naver") {
+    // 구글과는 딴 계정이다 — 말없이 보내면 구글로 쓰던 사람은 기록이 사라진 줄 안다
+    const 이름 = 안 === "kakao" ? "카카오" : "네이버";
+    if (window.confirm(`이 앱 안에서는 구글 로그인이 막혀 있어요.\n${이름}로 들어갈까요?\n\n구글로 쓰던 분은 크롬·사파리에서 열어 주세요.`)) loginWith(안);
+    return;
+  }
   if (안) {
-    if (/Android/i.test(navigator.userAgent)) window.location.href = `intent://${window.location.host}${window.location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
+    if (/Android/i.test(navigator.userAgent)) window.location.href = `intent://${window.location.host}${window.location.pathname}${window.location.search}#Intent;scheme=https;package=com.android.chrome;end`;
     else {
       // 아이폰의 남의 앱 안 — 바깥으로 내보낼 길이 없다. 내 도량에서 한 줄로 알린다(여태는 말없이 화면만 다시 떴다)
       sessionStorage.setItem("hwadu-login-fail", "inapp");
