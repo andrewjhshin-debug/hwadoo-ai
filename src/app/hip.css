@@ -4178,12 +4178,13 @@ html[data-theme="light"] {
      물음 글자를 줄이는 셈(Q)이 가운데 칸의 키를 재므로 그 칸은 건드리지 않는다 */
   .hip-law-roll {
     flex: 1; min-height: 0; align-self: stretch; margin: 0 -26px; padding: 0 26px;
-    display: flex; flex-direction: column; align-items: center;
+    display: flex; flex-direction: column;
     overflow: hidden auto; scrollbar-width: none;
   }
   .hip-law-roll > * { flex-shrink: 0; }
   .hip-law-roll > .hip-screen-mid { flex: 1 0 auto; overflow: visible; }
-  .hip-law-page { flex: 0 0 100%; width: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+  .hip-law-page { flex: 0 0 100%; width: 100%; min-height: 0; display: flex; flex-direction: column; }
+  @media (min-width: 768px) { .hip-law-roll { padding: 0; align-items: center; } .hip-law-roll > *, .hip-law-page > * { width: 100%; } }
 }
 
 /* ── 키캡 두 겹 — 윗알만 내려간다 ──────────────────────────────
