@@ -31,6 +31,8 @@ export const DONATION_URL: string | null = null;
 
 // 문의·광고 이메일 (하이웍스 정리 전까지 gmail로 통일)
 export const CONTACT_EMAIL = "admin@ibod.co.kr";
+// 카톡 문의 — 형이 만든 1:1 오픈채팅(12-28). 형 번호는 안 보인다. 링크가 바뀌면 여기만.
+export const KAKAO_CHAT = "https://open.kakao.com/o/skb6un3i";
 
 // 사업자 정보 — 전자상거래법상 하단 표기 의무. 연락처는 070 회선이 나오면
 // 그 번호로 바꾼다(그전까지는 이메일로 갈음).

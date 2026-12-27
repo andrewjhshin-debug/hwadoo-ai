@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CONTACT_EMAIL, SLOGAN } from "@/lib/config";
+import { CONTACT_EMAIL, KAKAO_CHAT, SLOGAN } from "@/lib/config";
 import BackLink from "@/components/BackLink";
 
 export const metadata: Metadata = {
@@ -178,6 +178,15 @@ export default function AboutPage() {
 
       <p className="rise rise-d3 mt-4 text-center text-xs text-hanji-faint">
         문의 —{" "}
+        <a
+          href={KAKAO_CHAT}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline decoration-gold/25 underline-offset-4 transition-colors hover:text-hanji-dim"
+        >
+          카톡
+        </a>{" "}
+        ·{" "}
         <a
           href={`mailto:${CONTACT_EMAIL}`}
           className="underline decoration-gold/25 underline-offset-4 transition-colors hover:text-hanji-dim"

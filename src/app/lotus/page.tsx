@@ -31,7 +31,7 @@ import { LOTUS_OPEN } from "@/lib/config";
 import { YeonkkotGold } from "@/components/icons";
 import type { User } from "firebase/auth";
 import { loginWithGoogle, watchAuth } from "@/lib/sync";
-import { CONTACT_EMAIL, PAY_READY } from "@/lib/config";
+import { CONTACT_EMAIL, KAKAO_CHAT, PAY_READY } from "@/lib/config";
 import { isIOS } from "@/lib/install";
 import { LOTUS_PRICES } from "@/lib/lotusProducts";
 import LawLine from "@/components/LawLine";
@@ -212,7 +212,7 @@ function LotusClosed() {
         <div className="pro-row lotus-term"><span>받는 길</span><em>하루 공덕 다 채우기 · 회향 · 첫 선물 {FIRST_GRANT}송이</em></div>
         <Link href="/pilgrimage" className="pro-row"><span>절 참배하고 받기</span><i>›</i></Link>
       </div>
-      <p className="pro-note">받은 연꽃은 받은 날부터 7일 안에 씁니다. 문의 {CONTACT_EMAIL}</p>
+      <p className="pro-note">받은 연꽃은 받은 날부터 7일 안에 씁니다. <a href={KAKAO_CHAT} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>카톡 문의</a></p>
     </div>
   );
   return (
@@ -238,7 +238,7 @@ function LotusClosed() {
         <div className="pro-row lotus-term"><span>받은 연꽃</span><em>첫 선물({FIRST_GRANT}송이)·공덕 교환·회향·이벤트 · 받은 날부터 7일 · 환불·양도 안 됨</em></div>
         <div className="pro-row lotus-term"><span>쓰임</span><em>호감 {LIKE}송이(진심 3) · 쪽지방 열기 {ROOM}송이 · 번호·카톡 열기 각자 5송이 · 공양 올리기 · 인연 한 사람 더</em></div>
       </div>
-      <p className="pro-note">받은 연꽃부터 먼저 씁니다. 문의 {CONTACT_EMAIL}</p>
+      <p className="pro-note">받은 연꽃부터 먼저 씁니다. <a href={KAKAO_CHAT} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>카톡 문의</a></p>
 
       <div style={{ marginTop: 24 }}>
         <button type="button" className="pro-btn" disabled>연꽃 구매 준비 중</button>
@@ -350,7 +350,8 @@ function LotusInner() {
             {step === "done" ? `연꽃 ${got}송이를 넣었습니다` : "결제를 확인하고 있습니다"}
           </p>
           <p className="mt-2 break-keep text-[12.5px] leading-7 text-hanji-dim">
-            {step === "done" ? `구매일부터 1년 · 문의 ${CONTACT_EMAIL}` : `확인되면 연꽃이 들어옵니다. 다시 결제하지 마세요. 문의 ${CONTACT_EMAIL}`}
+            {step === "done" ? "구매일부터 1년 · " : "확인되면 연꽃이 들어옵니다. 다시 결제하지 마세요. "}
+            <a href={KAKAO_CHAT} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>카톡 문의</a>
           </p>
           {step === "done" && (
             <Link href="/gathering" className="mt-7 inline-block rounded-full bg-[#1c1a17] px-6 py-3 text-[13px] font-semibold text-white">
@@ -456,7 +457,7 @@ function LotusInner() {
               <li>· 유효기간 — 구매일부터 1년.</li>
               <li>
                 · 환불 — 사용하지 않은 연꽃은 결제일로부터 7일 이내 전액
-                환불됩니다. 일부 사용 시 남은 수량 기준으로 환불합니다. 문의:{" "}
+                환불됩니다. 일부 사용 시 남은 수량 기준으로 환불합니다. <a href={KAKAO_CHAT} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>카톡 문의</a> ·{" "}
                 {CONTACT_EMAIL}
               </li>
               {/* 검수(2026-11-24): 오타 「섮여」→「섞여」 */}

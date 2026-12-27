@@ -12,7 +12,7 @@ import { isIOS, isStandalone } from "@/lib/install";
 import { pushState, enablePush, disablePush, updateBells, type PushState } from "@/lib/push";
 import { BELLS, loadBellsLocal, saveBellsLocal } from "@/lib/bells";
 import { watchAuth } from "@/lib/sync";
-import { CONTACT_EMAIL } from "@/lib/config";
+import { CONTACT_EMAIL, KAKAO_CHAT } from "@/lib/config";
 import { 초대하기 } from "@/components/InviteCatch";
 import "./preferences.css";
 import BackLink from "@/components/BackLink";
@@ -94,7 +94,8 @@ export default function PreferencesPage() {
     <p className="pro-sec">도움</p>
     <div className="pro-rows">
       {uid && <button className="pro-row" type="button" onClick={() => void 초대하기(uid)}><span>친구 초대</span><i aria-hidden style={{ marginLeft: "auto" }}>›</i></button>}
-      <a className="pro-row" href={`mailto:${CONTACT_EMAIL}`}><span>문의</span><em>{CONTACT_EMAIL}</em><i aria-hidden>›</i></a>
+      <a className="pro-row" href={KAKAO_CHAT} target="_blank" rel="noopener noreferrer"><span>카톡 문의</span><i aria-hidden style={{ marginLeft: "auto" }}>›</i></a>
+      <a className="pro-row" href={`mailto:${CONTACT_EMAIL}`}><span>메일 문의</span><em>{CONTACT_EMAIL}</em><i aria-hidden>›</i></a>
       <Link className="pro-row" href="/about"><span>서비스 소개</span><i aria-hidden style={{ marginLeft: "auto" }}>›</i></Link>
     </div>
   </main></HipRoom>;

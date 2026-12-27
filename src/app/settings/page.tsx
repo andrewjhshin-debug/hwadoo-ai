@@ -17,7 +17,7 @@ import { loginWithGoogle, logout, reauthGoogle, watchAuth } from "@/lib/sync";
 import { useConfirm } from "@/components/Confirm";
 import LawLine from "@/components/LawLine";
 import {
-  CONTACT_EMAIL,
+  KAKAO_CHAT,
   DONATION_URL,
   isAdminAccount,
   PUSH_VAPID_KEY,
@@ -845,7 +845,7 @@ export default function SettingsPage() {
             { href: "/privacy", label: "개인정보" },
             { href: "/youth", label: "청소년보호" },
           ],
-          email: CONTACT_EMAIL,
+          ask: KAKAO_CHAT,
         }}
         account={
           user ? (
@@ -1821,11 +1821,13 @@ export default function SettingsPage() {
             </Link>
           ))}
           <a
-            href={`mailto:${CONTACT_EMAIL}`}
+            href={KAKAO_CHAT}
+            target="_blank"
+            rel="noopener noreferrer"
             className="flex items-center justify-between rounded-[10px] px-2 py-3 text-[13px] text-hanji-dim transition-colors hover:bg-gold/5 hover:text-hanji"
           >
             문의
-            <span className="text-[11px] text-hanji-faint">{CONTACT_EMAIL}</span>
+            <span className="text-hanji-faint">›</span>
           </a>
         </div>
         {/* 사업자 정보 — 전자상거래법상 표기 의무 */}

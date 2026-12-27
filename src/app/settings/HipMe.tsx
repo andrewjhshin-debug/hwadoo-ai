@@ -56,7 +56,7 @@ export type HipMeProps = {
   /** 도량 안내 · 사업자 정보 — 법으로 두어야 하는 것들 */
   law: {
     links: { href: string; label: string }[];
-    email: string;
+    ask: string;
   };
   /** 접었다 펴는 두 자리 — 안에 들어갈 것은 부모가 그려 준다 */
   charms: React.ReactNode;
@@ -278,7 +278,7 @@ export default function HipMe({
                 {l.label}
               </a>
             ))}
-            <a href={`mailto:${law.email}`}>문의</a>
+            <a href={law.ask} target="_blank" rel="noopener noreferrer">문의</a>
           </p>
           <LawLine links={false} />
         </div>

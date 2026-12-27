@@ -25,7 +25,7 @@ import HiddenCat from "@/components/HiddenCat";
 import NativeShare from "@/components/NativeShare";
 import LawLine from "@/components/LawLine";
 import {
-  CONTACT_EMAIL,
+  KAKAO_CHAT,
   SITE_NAME,
   SITE_URL,
   SLOGAN,
@@ -189,7 +189,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 청소년보호정책
               </Link>
               <a
-                href={`mailto:${CONTACT_EMAIL}`}
+                href={KAKAO_CHAT}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="transition-colors hover:text-hanji-dim"
               >
                 문의
