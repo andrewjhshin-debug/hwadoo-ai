@@ -391,20 +391,8 @@ service cloud.firestore {
 
     // ── 연꽃 주문 — 계좌이체 입금 확인 대기열 ──
     match /orders/{orderId} {
-      // 주문 넣기 — 로그인한 본인 이름으로, 시작은 pending.
-      // 송이수·값은 상품표와 정확히 맞아야 한다 (조작 주문 차단).
-      allow create: if request.auth != null
-        && request.auth.uid == request.resource.data.uid
-        && request.resource.data.status == "pending"
-        && ((request.resource.data.productId == "lotus-1"
-             && request.resource.data.n == 1
-             && request.resource.data.price == 1000)
-          || (request.resource.data.productId == "lotus-10"
-              && request.resource.data.n == 10
-              && request.resource.data.price == 9000)
-          || (request.resource.data.productId == "lotus-30"
-              && request.resource.data.n == 30
-              && request.resource.data.price == 24000));
+      // 주문은 서버(api/pay)만 적는다 — 손님이 가짜 주문서를 끼워 넣지 못하게
+      allow create: if false;
       // 읽기 — 내 주문 + 뒷방 · 처리(지급·삭제)는 뒷방만
       allow read: if dmIsAdmin()
         || (request.auth != null && request.auth.uid == resource.data.uid);

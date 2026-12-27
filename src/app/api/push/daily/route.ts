@@ -16,6 +16,7 @@ import { getMessaging, type TokenMessage } from "firebase-admin/messaging";
 import { getStorage } from "firebase-admin/storage";
 import { adminApp, BATCH, cleanDeadTokens, pushMessage } from "@/lib/firebaseAdmin";
 import { SITE_URL } from "@/lib/config";
+import { 결제정리 } from "@/lib/kakaopay";
 import { milestoneMail, sendMail } from "@/lib/mail";
 
 export const dynamic = "force-dynamic";
@@ -222,6 +223,7 @@ export async function GET(request: Request) {
 
   const db = getFirestore(app);
   const messaging = getMessaging(app);
+  await 결제정리(db).catch((e) => console.error("결제정리", (e as Error)?.message));
   const proofCleared = await clearExpiredYeonProofs(app, db, Date.now()).catch(() => 0);
 
   // 화두 하루·사흘·이레 익음 메일 — 푸시 구독 여부와 무관하게 계정 전체를 살핀다.

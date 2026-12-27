@@ -39,6 +39,9 @@ export function 쓰임말(why: string): string {
     "candle-extend": "공양 하루 더",
     giwa: "기와 불사",
     deung: "연등 공양",
+    buy: "연꽃 구매",
+    refund: "환불",
+    "refund-back": "환불 취소",
     zen: "선지식 묻기",
     "zen-refund": "선지식 묻기 돌려받음",
   };

@@ -4,7 +4,7 @@ import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
 import { EXTEND_DAYS } from "@/lib/candleSpec";
 import { isAdminAccount } from "@/lib/config";
-import { 갖춘지갑 } from "@/lib/wallet";
+import { 연꽃쓰기 } from "@/lib/walletSpend";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -44,10 +44,9 @@ export async function POST(req: Request) {
 
   const db = getFirestore(app);
   const candle = db.doc(`candles/${id}`);
-  const wallet = db.doc(`wallets/${uid}`);
   try {
     const out = await db.runTransaction(async (tx) => {
-      const [candleSnap, walletSnap] = await Promise.all([tx.get(candle), tx.get(wallet)]);
+      const candleSnap = await tx.get(candle);
       const c = candleSnap.data();
       if (!candleSnap.exists || !c) return null;
       // ── 남도 늘려 줄 수 있다 ────────────────────────────────
@@ -67,16 +66,7 @@ export async function POST(req: Request) {
       // 끝없이 쌓이지 않게 — 아흔 날이 천장이다. 넘으면 값을 안 받는다
       if (지금까지 + EXTEND_DAYS * DAY > 이제 + 90 * DAY) return "full" as const;
 
-      if (!free) {
-        // 지갑을 읽는 셈도 한 군데다 — 옛 지갑({lotus}만)도 셋으로 갖춘다
-        const 지갑 = 갖춘지갑(walletSnap.data());
-        if (지갑.lotus < 1) return "no-lotus" as const;
-        tx.set(
-          wallet,
-          { lotus: 지갑.lotus - 1, paid: 지갑.paid, free: Math.max(0, 지갑.free - 1) },
-          { merge: true }
-        );
-      }
+      if (!free && !(await 연꽃쓰기(tx, db, uid, 1, "candle-extend"))) return "no-lotus" as const;
       tx.update(candle, {
         until: 지금까지 + EXTEND_DAYS * DAY,
         // 누가 보태 주었나 — 사연 판에서 「n명이 함께」로 읽는다

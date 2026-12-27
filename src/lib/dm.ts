@@ -228,8 +228,7 @@ export async function getLotus(): Promise<number> {
     // 걸려 있는데 머리에는 「연꽃 0」이 떠 있었다. 안 준 게 아니라 아직
     // 안 적었을 뿐이다. 적히기 전에도 **가진 만큼**을 말한다.
     if (!snap.exists()) return FIRST_GRANT;
-    const n = snap.data().lotus;
-    return typeof n === "number" && n > 0 ? n : 0;
+    return Math.max(0, 갖춘지갑(snap.data()).lotus); // 시든 것은 빼고 — 서버가 거둘 때와 같은 수
   } catch {
     return 0;
   }

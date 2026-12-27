@@ -83,6 +83,7 @@ import {
 } from "@/lib/dm";
 import {
   deleteOrder,
+  refundOrder,
   fetchOrders,
   fulfillOrder,
   type LotusOrder,
@@ -137,7 +138,7 @@ const TAB_NOTE: Record<Tab, string> = {
   reports:
     "쪽지 대화에서 들어온 신고 — 살펴서 처리하고, 하단에서 시험용 연꽃도 채웁니다.",
   orders:
-    "연꽃 주문 — 계좌이체 입금을 통장에서 확인한 뒤 [지급]을 누르면 지갑에 채워집니다.",
+    "연꽃 주문 — 카카오페이 결제는 저절로 지급됩니다. 환불은 안 쓴 산 연꽃만큼 여기서 합니다.",
   offerings:
     "법당 공양 — 신고를 기다리지 않고 최근 공양을 살펴봅니다. 가리기는 법당에서만 내리고, 필요하면 다시 올릴 수 있습니다.",
 };
@@ -703,7 +704,7 @@ export default function AdminPage() {
       setContent(c);
       setFeedback(f);
       setReports(r);
-      setOrders(o);
+      setOrders(o.filter((x) => x.status !== "ready" && x.status !== "failed")); // 결제창만 연 것·안 된 것은 뺀다
       // 명단 칸 — 적는 중이 아닐 때만 서버 명단으로 채운다
       if (!donorsDirty.current) setDonorsText(c.donors.join("\n"));
       setError(null);
@@ -2099,7 +2100,7 @@ export default function AdminPage() {
                     <p className="text-[13px] text-hanji">
                       연꽃 {o.n}송이 · {o.price.toLocaleString("ko-KR")}원
                       <span className="ml-2 rounded-full border border-ink-3 px-2 py-0.5 text-[10px] text-gold-soft">
-                        {o.status === "pending" ? "입금 확인 대기" : "지급 완료"}
+                        {o.status === "pending" ? "입금 확인 대기" : o.status === "approving" ? "결제 확인 중" : o.status === "refunding" ? "환불 확인 중" : o.status === "refunded" ? `환불 ${o.refundN}송이 · ${o.refundWon?.toLocaleString("ko-KR")}원` : "지급 완료"}
                       </span>
                     </p>
                     <p className="mt-1 text-[11.5px] leading-5 text-hanji-dim">
@@ -2122,7 +2123,21 @@ export default function AdminPage() {
                           입금 확인 — 지급
                         </button>
                       )}
-                      <button
+                      {o.method === "kakaopay" && (o.status === "paid" || o.status === "refunding") && (
+                        <button
+                          disabled={busy === o.id}
+                          onClick={async () => {
+                            if (!(await confirm("환불할까요?", "안 쓴 산 연꽃만큼 카카오페이로 돌려줍니다.", { confirm: "환불", cancel: "그만" }))) return;
+                            let r = { s: "ok" };
+                            await act(o.id, async () => { r = await refundOrder(o.id); });
+                            if (r.s !== "ok") setError(r.s === "none" ? "남은 산 연꽃이 없어 환불할 것이 없습니다." : r.s === "wait" ? "카카오페이 답을 못 받았습니다. 2분 뒤 환불을 다시 눌러 주세요." : "카카오페이가 환불을 거절했습니다. 연꽃은 되돌렸습니다.");
+                          }}
+                          className={`${smallBtn} border-gold/50 text-gold hover:bg-gold/10`}
+                        >
+                          환불
+                        </button>
+                      )}
+                      {o.method !== "kakaopay" && <button
                         disabled={busy === o.id}
                         onClick={() =>
                           eraseForever(o.id, () => deleteOrder(o.id))
@@ -2130,7 +2145,7 @@ export default function AdminPage() {
                         className={`${smallBtn} border-ink-3 text-hanji-faint hover:border-vermilion/50 hover:text-hanji`}
                       >
                         지우기
-                      </button>
+                      </button>}
                     </div>
                   </li>
                 ))}

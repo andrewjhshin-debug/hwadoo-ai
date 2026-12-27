@@ -11,12 +11,9 @@
 //
 // 「공양」이라는 말은 우리 정서의 중심이라 버리지 않는다. 다만 **쓰는
 // 자리에만** 둔다 — 법당·초·회향. 결제 화면은 법당이 아니라 상거래 화면이다.
-// · PG 심사가 늦어져 계좌이체(무통장입금)로 직접 받는다:
-//   [상품 선택] → [수취 계정 확인] → [결제하기] → 입금 안내(계좌·금액)
-//   → 입금자명 적고 [입금했습니다] → orders 문서 + 관리자 메일 →
-//   뒷방 '주문' 탭에서 입금 확인 후 [지급].
+// · [상품 선택] → [결제하기] → 카카오페이 → /api/pay/return 이 승인·지급 → 여기로 돌아온다(?pay=).
+//   값과 지급은 서버(lib/kakaopay)만 정한다.
 // · 연꽃은 계정 지갑(wallets/{uid})에 지급되므로 로그인이 필수다.
-// · PG가 열리면 입금 안내 자리에 결제창 호출만 바꿔 끼우면 된다.
 //
 // 화면 원칙 — 사는 자리는 망설임이 적어야 한다.
 // · 수량은 알약 토글 하나로 고르고, 고른 값은 큰 숫자 하나로만 보여 준다.
@@ -26,7 +23,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import type { 지갑 } from "@/lib/wallet";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { flowEvent } from "@/lib/flow-events";
 import { LIKE, ROOM } from "@/lib/dmLadder";
 import Link from "next/link";
@@ -34,7 +31,9 @@ import { LOTUS_OPEN } from "@/lib/config";
 import { YeonkkotGold } from "@/components/icons";
 import type { User } from "firebase/auth";
 import { loginWithGoogle, watchAuth } from "@/lib/sync";
-import { BANK_INFO, CONTACT_EMAIL, PAY_READY } from "@/lib/config";
+import { CONTACT_EMAIL, PAY_READY } from "@/lib/config";
+import { isIOS } from "@/lib/install";
+import { LOTUS_PRICES } from "@/lib/lotusProducts";
 import LawLine from "@/components/LawLine";
 import { useNativeApp } from "@/components/WebOnly";
 import { FIRST_GRANT, getLotus, 내지갑 } from "@/lib/dm";
@@ -42,7 +41,6 @@ import { 내자취, 쓰임말, type 자취 } from "@/lib/walletLog";
 import { Yeonkkot } from "@/components/icons";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { createOrder } from "@/lib/orders";
 import { LotusMark } from "@/components/icons";
 import BackLink from "@/components/BackLink";
 import { 초대하기 } from "@/components/InviteCatch";
@@ -61,16 +59,14 @@ type Product = {
 const PRODUCTS: Product[] = [
   {
     id: "lotus-1",
-    n: 1,
-    price: 1000,
+    ...LOTUS_PRICES["lotus-1"],
     each: 1000,
     label: "연꽃 1개 · 이용권",
     pill: "한 송이",
   },
   {
     id: "lotus-10",
-    n: 10,
-    price: 9000,
+    ...LOTUS_PRICES["lotus-10"],
     each: 900,
     label: "연꽃 10개 · 이용권",
     pill: "열 송이",
@@ -78,8 +74,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "lotus-30",
-    n: 30,
-    price: 24000,
+    ...LOTUS_PRICES["lotus-30"],
     each: 800,
     label: "연꽃 30개 · 이용권",
     pill: "서른 송이",
@@ -87,7 +82,7 @@ const PRODUCTS: Product[] = [
 ];
 
 // 토글은 빈 자리가 있으면 미완성으로 보인다 — 가장 많이 찾는 갈래를 미리 물려 둔다.
-// 고르는 것일 뿐 결제가 아니고, 동의 체크와 입금 단계가 뒤에 그대로 남아 있다.
+// 고르는 것일 뿐 결제가 아니고, 동의 체크와 카카오페이 단계가 뒤에 있다.
 const DEFAULT_PRODUCT =
   PRODUCTS.find((p) => p.best) ?? PRODUCTS[0];
 
@@ -263,24 +258,52 @@ function LotusInner() {
   // 게다가 /youth 에 「본인확인은 결제 개시와 함께 도입 예정」이라고
   // 우리가 적어 두었다 — 그 말을 지키지 않고 결제를 먼저 여는 꼴이었다.
   const [born, setBorn] = useState("");
-  // 단계 — 고르기(pick) → 입금 안내(pay) → 접수 완료(done)
-  const [step, setStep] = useState<"pick" | "pay" | "done">("pick");
+  // 단계 — 고르기(pick) → 카카오페이를 다녀와 지급(done) · 답이 늦으면 확인 중(wait)
+  const [step, setStep] = useState<"pick" | "wait" | "done">("pick");
+  const [got, setGot] = useState(0); // 이번에 받은 송이 — 지갑도 이 수로 다시 읽는다
   const [error, setError] = useState("");
-  // 입금자명 — 통장에서 이 이름으로 찾는다
-  const [depositor, setDepositor] = useState("");
-  const [orderBusy, setOrderBusy] = useState(false);
-  const orderLock = useRef(false);
-  const orderRequest = useRef<{ key: string; id: string } | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState(""); // 돌아온 자리 맨 위 한 줄(그만둠·안 됨)
+  const [order, setOrder] = useState(""); // 확인 중인 주문 번호
+  // 카카오페이에서 뒤로 돌아오면 멈춘 화면이 그대로 살아난다 — 단추를 풀어 준다
+  useEffect(() => {
+    const back = (e: PageTransitionEvent) => { if (e.persisted) setBusy(false); };
+    window.addEventListener("pageshow", back);
+    return () => window.removeEventListener("pageshow", back);
+  }, []);
 
   useEffect(() => watchAuth(setUser), []);
 
-  const receiveTo = user?.email ?? "";
+  // 카카오페이에서 돌아왔다 — 주소의 ?pay= 를 읽고 지운다(새로고침에 또 뜨지 않게)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search), pay = q.get("pay");
+    if (!pay) return;
+    window.history.replaceState(window.history.state, "", "/lotus");
+    if (pay === "ok") { setGot(Number(q.get("n")) || 0); setStep("done"); }
+    else if (pay === "wait") { setOrder(q.get("o") ?? ""); setStep("wait"); }
+    else setNote(pay === "cancel" ? "결제를 그만두었습니다." : "결제가 되지 않았습니다. 다시 시도해 주세요.");
+  }, []);
 
-  // 결제하기 — 주문을 확정하고 입금 안내 단계로 간다.
-  // PG 가 열리면 이 자리에서 결제창을 호출하면 된다.
-  const handlePay = () => {
+  // 답이 끊긴 결제가 있으면 마무리한다 — 확인 중 화면에서는 몇 번 더 묻는다
+  useEffect(() => {
+    if (!PAY_READY || !user) return;
+    let stop = false, left = step === "wait" ? 6 : 1, timer = 0;
+    const look = async () => {
+      const r = await fetch("/api/pay/check", { method: "POST", headers: { authorization: `Bearer ${await user.getIdToken()}`, "content-type": "application/json" }, body: JSON.stringify({ o: order }) }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+      if (stop) return;
+      if (r?.n > 0) { setGot(r.n); setStep("done"); return; }
+      if (r?.fail && step === "wait") { setStep("pick"); setNote("결제가 되지 않았습니다. 다시 시도해 주세요."); return; }
+      if (--left > 0) timer = window.setTimeout(() => void look(), 4000);
+    };
+    void look();
+    return () => { stop = true; window.clearTimeout(timer); };
+  }, [user, step, order]);
+
+  // 결제하기 — 서버가 주문을 적고 카카오페이 주소를 돌려준다. 그 창으로 간다.
+  const handlePay = async () => {
+    if (busy) return;
     setError("");
+    setNote("");
     if (!user) {
       setError("연꽃은 계정 지갑에 지급됩니다 — 먼저 로그인해 주세요.");
       return;
@@ -300,58 +323,47 @@ function LotusInner() {
       return;
     }
     flowEvent("checkout_started");
-    setStep("pay");
-  };
-
-  // 입금했습니다 — 주문을 접수하고 뒷방(관리자)에게 알린다
-  const submitOrder = async () => {
-    if (!depositor.trim() || orderLock.current) return;
-    orderLock.current = true;
-    const key = `${user?.uid}:${picked.id}:${depositor.trim()}`;
-    if (orderRequest.current?.key !== key) orderRequest.current = { key, id: crypto.randomUUID() };
-    setError("");
-    setOrderBusy(true);
+    setBusy(true);
     try {
-      await createOrder({
-        productId: picked.id,
-        n: picked.n,
-        price: picked.price,
-        depositor,
-      }, orderRequest.current.id);
-      flowEvent("order_submitted");
-      setStep("done");
+      const r = await fetch("/api/pay/ready", {
+        method: "POST",
+        headers: { authorization: `Bearer ${await user.getIdToken()}`, "content-type": "application/json" },
+        body: JSON.stringify({ productId: picked.id, born: 해 }),
+      });
+      if (!r.ok) throw new Error(String(r.status));
+      const url = await r.json();
+      window.location.href = isIOS() || /Android/i.test(navigator.userAgent) ? url.mobile : url.pc;
     } catch {
-      setError("접수하지 못했습니다 — 잠시 뒤 다시 시도해 주세요.");
-    } finally {
-      setOrderBusy(false);
-      orderLock.current = false;
+      setError("카카오페이를 열지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+      setBusy(false);
     }
   };
 
   return (
     <div className="pro-page flex-1">
       <h1 className="pro-title"><BackLink />연꽃 지갑</h1>
+      {/* 결제하고 온 사람이 먼저 볼 것은 됐는지다 — 지갑 위에 세운다 */}
+      {note && step === "pick" && <p role="status" className="mb-6 text-center text-[13px] leading-6 text-[var(--pro-bad)]">{note}</p>}
+      {step !== "pick" && (
+        <section role="status" className="rise mb-8 rounded-[14px] border border-gold/40 bg-gold/5 px-5 py-9 text-center">
+          <p className="break-keep font-serif text-[18px] leading-8 text-hanji">
+            {step === "done" ? `연꽃 ${got}송이를 넣었습니다` : "결제를 확인하고 있습니다"}
+          </p>
+          <p className="mt-2 break-keep text-[12.5px] leading-7 text-hanji-dim">
+            {step === "done" ? `구매일부터 1년 · 문의 ${CONTACT_EMAIL}` : `확인되면 연꽃이 들어옵니다. 다시 결제하지 마세요. 문의 ${CONTACT_EMAIL}`}
+          </p>
+          {step === "done" && (
+            <Link href="/gathering" className="mt-7 inline-block rounded-full bg-[#1c1a17] px-6 py-3 text-[13px] font-semibold text-white">
+              인연 게시판으로
+            </Link>
+          )}
+        </section>
+      )}
       <header className="rise flex flex-col items-center">
         {/* 사러 온 자리에서 제일 먼저 궁금한 것은 「지금 내가 몇 송이인가」다.
             아래 지갑 칸까지 내려가야 보이던 것을 머리에 올렸다. */}
-        <MyLotus />
+        <MyLotus key={got} />
       </header>
-
-      {/* ── 걸음 — 셋 중 어디쯤인지 막대 하나로 ── */}
-      <div className="rise mt-7 flex items-center gap-3">
-        <div className="h-[5px] flex-1 overflow-hidden rounded-full bg-ink-3">
-          <div
-            className="h-full rounded-full bg-gold transition-all duration-500"
-            style={{
-              width:
-                step === "pick" ? "34%" : step === "pay" ? "67%" : "100%",
-            }}
-          />
-        </div>
-        <span className="text-[10px] tracking-[0.3em] text-hanji-faint">
-          {step === "pick" ? "고르기" : step === "pay" ? "입금" : "지급"}
-        </span>
-      </div>
 
       {step === "pick" ? (
         <>
@@ -497,129 +509,21 @@ function LotusInner() {
               </span>
             </label>
             {error && (
-              <p className="mt-3 text-[12px] leading-6 text-vermilion">
+              <p className="mt-3 text-[12px] leading-6 text-[var(--pro-bad)]">
                 {error}
               </p>
             )}
             <button
               onClick={handlePay}
-              disabled={!PAY_READY}
+              disabled={!PAY_READY || busy}
               className="btn-obang mt-5 w-full rounded-full py-3.5 text-[13px] tracking-[0.2em] text-hanji transition-opacity enabled:hover:opacity-90 disabled:opacity-40"
             >
-              결제하기 · {won(picked.price)}
+              {busy ? "카카오페이 여는 중" : <>결제하기 · {won(picked.price)}</>}
             </button>
             {!PAY_READY && <p className="mt-2 text-center text-[11.5px] text-hanji-faint">결제 준비 중</p>}
           </section>
         </>
-      ) : step === "pay" ? (
-        /* ── 입금 안내 — 계좌이체로 직접 받는다 ── */
-        <section className="rise mt-8 rounded-[14px] border border-gold/40 bg-gold/5 px-5 py-7 text-center">
-          <p className="text-[11px] tracking-[0.06em] text-gold-soft">
-            입금 안내
-          </p>
-          {/* 보낼 금액이 이 화면의 주인공이라 숫자를 가장 크게 세운다 */}
-          <p className="mt-5 font-serif text-[44px] font-light leading-none text-hanji">
-            {won(picked.price)}
-          </p>
-          <p className="mt-4 text-[12px] tracking-wide text-hanji-dim">
-            {picked.label} · 받는 계정 {receiveTo}
-          </p>
-          {BANK_INFO ? (
-            <>
-              <div className="mt-6 rounded-[12px] border border-gold/40 px-4 py-5">
-                {/* 결제 지시 문구 — 금액이 위에 크게 있어도 원문 그대로 남긴다 */}
-                <p className="text-[12px] tracking-wide text-hanji-faint">
-                  아래 계좌로 {won(picked.price)}을 보내 주세요
-                </p>
-                <p className="mt-2.5 font-serif text-[17px] text-hanji">
-                  {BANK_INFO.bank} {BANK_INFO.account}
-                </p>
-                <p className="mt-1.5 text-[11.5px] text-hanji-faint">
-                  예금주 {BANK_INFO.holder}
-                </p>
-              </div>
-              <button type="button" className="mt-3 text-xs underline underline-offset-4" onClick={async () => {
-                try { if (!BANK_INFO) return; await navigator.clipboard.writeText(BANK_INFO.account); setCopied(true); }
-                catch { setError("계좌번호를 길게 눌러 복사해 주세요"); }
-              }}>{copied ? "계좌 복사됨" : "계좌 복사"}</button>
-              <input
-                aria-label="입금자명"
-                value={depositor}
-                onChange={(e) => setDepositor(e.target.value.slice(0, 30))}
-                placeholder="입금자명 — 보낸 분 이름 그대로"
-                className="mt-4 w-full rounded-full border border-ink-3 bg-transparent px-4 py-3 text-center text-[13px] text-hanji outline-none transition-colors placeholder:text-hanji-faint focus:border-gold/40"
-              />
-              {error && (
-                <p className="mt-3 text-[12px] leading-6 text-vermilion">
-                  {error}
-                </p>
-              )}
-              <button
-                onClick={submitOrder}
-                disabled={orderBusy || !depositor.trim()}
-                className="btn-obang mt-4 w-full rounded-full py-3.5 text-[13px] tracking-[0.2em] text-hanji transition-opacity enabled:hover:opacity-90 disabled:opacity-40"
-              >
-                {orderBusy ? "접수하는 중…" : "입금했습니다"}
-              </button>
-              <p className="mt-3 break-keep text-[11px] leading-5 text-hanji-faint">
-                입금이 확인되면 연꽃이 지급됩니다 — 보통 반나절 이내.
-              </p>
-            </>
-          ) : (
-            <div className="mt-6 rounded-[12px] border border-dashed border-gold/40 px-4 py-5">
-              <p className="break-keep text-[13px] leading-7 text-hanji-dim">
-                입금 계좌를 준비하고 있습니다.
-              </p>
-            </div>
-          )}
-          <button
-            onClick={() => {
-              setStep("pick");
-              setAgree(false);
-              setDepositor("");
-              setError("");
-            }}
-            className="mt-5 text-[12px] tracking-[0.15em] text-hanji-faint transition-colors hover:text-hanji-dim"
-          >
-            수량 변경
-          </button>
-        </section>
-      ) : (
-        /* ── 접수 완료 ── */
-        <section className="rise mt-8 rounded-[14px] border border-gold/40 bg-gold/5 px-5 py-9 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-gold/40 bg-gold/10">
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="h-5 w-5 text-gold"
-            >
-              <path d="M4.5 10.5 8.5 14.5 15.5 6" />
-            </svg>
-          </span>
-          <p className="mt-5 break-keep font-serif text-[18px] leading-8 text-hanji">
-            접수되었습니다
-          </p>
-          <p className="mt-2 break-keep text-[12.5px] leading-7 text-hanji-dim">
-            입금이 확인되는 대로 {picked.label}가 계정에 지급됩니다.
-          </p>
-          {/* 언제·어디서 확인하는지와 문의처는 결제 뒤 안내라 그대로 남긴다 */}
-          <p className="mt-3 break-keep text-[11.5px] leading-6 text-hanji-faint">
-            보통 반나절 이내 — 지급되면 인연 게시판 오른쪽 위 연꽃 수가
-            바뀝니다. 문의: {CONTACT_EMAIL}
-          </p>
-          <Link
-            href="/gathering"
-            className="mt-7 inline-block rounded-full bg-[#1c1a17] font-semibold text-white px-6 py-3 text-[13px]"
-          >
-            인연 게시판으로
-          </Link>
-        </section>
-      )}
+      ) : null}
 
       <div className="mt-10 text-center">
         <Link

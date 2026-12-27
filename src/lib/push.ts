@@ -58,6 +58,7 @@ export type PushState = "on" | "off" | "denied" | "unsupported";
 // (아이폰 사파리는 홈 화면에 추가해야 serviceWorker + Notification 이 생긴다)
 export async function isPushBrowserSupported(): Promise<boolean> {
   if (typeof window === "undefined") return false;
+  if (nativePush()) return true; // 앱은 네이티브 알림 — 웹뷰에 Notification 이 없다고 「못 받음」이라 적던 것(12-27)
   if (!("serviceWorker" in navigator)) return false;
   if (!("Notification" in window)) return false;
   try {

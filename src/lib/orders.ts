@@ -1,9 +1,6 @@
 // ─────────────────────────────────────────────────────────────
-// 연꽃 주문 — 계좌이체(무통장입금) 직접 수납.
-// PG 심사가 늦어져, 입금 → 뒷방 확인 → 지급의 손 흐름으로 연다.
-// 흐름: /lotus 에서 [입금했습니다] → orders 문서(pending) 생성 +
-// 관리자에게 메일 → 뒷방 '주문' 탭에서 입금 확인 → [지급] 을 누르면
-// grantLotus 로 지갑에 채워지고 문서가 paid 로 바뀐다.
+// 연꽃 주문 — 뒷방이 읽고 환불하는 자리. 주문은 서버(lib/kakaopay)만 적는다.
+// status 가 pending 인 것은 예전 계좌이체 주문이다(지급은 뒷방에서 손으로).
 // ─────────────────────────────────────────────────────────────
 
 import {
@@ -11,15 +8,13 @@ import {
   deleteDoc,
   doc,
   getDocs,
-  getDoc,
-  setDoc,
   orderBy,
   query,
-  serverTimestamp,
   updateDoc,
 } from "firebase/firestore";
 import { auth, db } from "./firebase";
 import { grantLotus } from "./dm";
+import { LOTUS_PRICES } from "./lotusProducts";
 
 export type LotusOrder = {
   id: string;
@@ -29,59 +24,12 @@ export type LotusOrder = {
   n: number; // 연꽃 수
   price: number; // 원
   depositor: string; // 입금자명 — 통장에서 이 이름을 찾는다
-  status: "pending" | "paid";
+  status: "pending" | "paid" | "ready" | "approving" | "failed" | "refunding" | "refunded";
+  method?: "kakaopay";
+  refundN?: number;
+  refundWon?: number;
   createdAt?: { seconds: number };
 };
-
-// 주문 넣기 — 로그인한 본인 이름으로만 (연꽃은 계정 지갑에 지급되므로)
-export async function createOrder(input: {
-  productId: string;
-  n: number;
-  price: number;
-  depositor: string;
-}, requestId?: string) {
-  const u = auth.currentUser;
-  if (!u) throw new Error("로그인이 필요합니다");
-  const orderRef = requestId ? doc(db, "orders", requestId) : doc(collection(db, "orders"));
-  const order = {
-    uid: u.uid,
-    email: u.email ?? null,
-    productId: input.productId,
-    n: input.n,
-    price: input.price,
-    depositor: input.depositor.trim().slice(0, 30),
-    status: "pending" as const,
-    createdAt: serverTimestamp(),
-  };
-  try { await setDoc(orderRef, order); }
-  catch (error) {
-    // A committed order whose response was lost is still the same purchase.
-    // Never overwrite it: ordinary users cannot update order documents.
-    const previous = await getDoc(orderRef).catch(() => null);
-    const saved = previous?.data();
-    if (saved?.uid !== u.uid || saved?.productId !== input.productId || saved?.n !== input.n || saved?.price !== input.price || saved?.depositor !== order.depositor) throw error;
-    return orderRef.id;
-  }
-  // 관리자에게 메일 한 통 — 실패해도 주문 자체는 이미 접수됐다
-  try {
-    const idToken = await u.getIdToken();
-    void fetch("/api/mail/order", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${idToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        n: input.n,
-        price: input.price,
-        depositor: input.depositor.trim().slice(0, 30),
-      }),
-    });
-  } catch {
-    // 조용히
-  }
-  return orderRef.id;
-}
 
 // 뒷방 — 주문 전부 (최신순)
 export async function fetchOrders(): Promise<LotusOrder[]> {
@@ -91,13 +39,9 @@ export async function fetchOrders(): Promise<LotusOrder[]> {
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as LotusOrder);
 }
 
-// 상품표 — /lotus 의 PRODUCTS 와 같은 값. 지급 전에 송이수·값을 재검증해,
+// 지급 전에 송이수·값을 재검증해,
 // 조작된 주문(예: 1,000원에 1,000송이)이 사람 손을 속여도 여기서 걸린다.
-const VALID_ORDERS: Record<string, { n: number; price: number }> = {
-  "lotus-1": { n: 1, price: 1000 },
-  "lotus-10": { n: 10, price: 9000 },
-  "lotus-30": { n: 30, price: 24000 },
-};
+const VALID_ORDERS = LOTUS_PRICES;
 
 // 입금 확인 — 지갑에 채우고 주문을 paid 로
 export async function fulfillOrder(o: LotusOrder): Promise<"넣음" | "이미"> {
@@ -116,6 +60,19 @@ export async function fulfillOrder(o: LotusOrder): Promise<"넣음" | "이미"> 
   // grantLotus 가 「이미」를 돌려주고 도장만 다시 찍힌다 — 두 번 안 나간다
   await updateDoc(doc(db, "orders", o.id), { status: "paid" });
   return 결과;
+}
+
+/** 카카오페이 환불 — 안 쓴 산 연꽃만큼. 서버가 셈하고 취소한다 */
+export async function refundOrder(id: string): Promise<{ s: "ok" | "none" | "fail" | "wait"; n: number; won: number }> {
+  const u = auth.currentUser;
+  if (!u) throw new Error("로그인이 필요합니다");
+  const r = await fetch("/api/pay/refund", {
+    method: "POST",
+    headers: { authorization: `Bearer ${await u.getIdToken()}`, "content-type": "application/json" },
+    body: JSON.stringify({ id }),
+  });
+  if (!r.ok) throw new Error("환불하지 못했습니다");
+  return r.json();
 }
 
 // 잘못 들어온 주문 지우기 — 뒷방만

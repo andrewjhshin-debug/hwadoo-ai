@@ -62,9 +62,10 @@ export type 지갑 = {
  */
 export function 갖춘지갑(d: FirebaseFirestore.DocumentData | undefined): 지갑 {
   const lotus = typeof d?.lotus === "number" ? d.lotus : 0;
-  const paid = typeof d?.paid === "number" ? d.paid : 0;
+  // 합(lotus)이 잣대다 — 예전에 합만 줄인 길이 있어 갈래가 합을 넘는 지갑이 남아 있다
+  const paid = Math.min(lotus, typeof d?.paid === "number" ? d.paid : 0);
   // 결제가 열린 적이 없으니 옛 지갑은 전부 무상분이 맞다
-  const free0 = typeof d?.free === "number" ? d.free : Math.max(0, lotus - paid);
+  const free0 = Math.min(lotus - paid, typeof d?.free === "number" ? d.free : Infinity);
   const freeUntil = typeof d?.freeUntil === "number" ? d.freeUntil : 0;
 
   // 기한이 없는 옛 무상분은 안 건드린다 — 소급해서 뺏지 않는다

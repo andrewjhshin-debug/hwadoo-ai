@@ -12,6 +12,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useCallback, useEffect, useState } from "react";
+import Ticking from "@/components/Ticking";
 import Link from "next/link";
 import { loadMerit } from "@/lib/merit";
 import { 오늘읽기, 날수 } from "@/lib/today";
@@ -101,7 +102,7 @@ export default function DrawPage() {
   const [book, setBook] = useState<DrawBook | null>(null);
   const [got, setGot] = useState<Fortune | null>(null);
   const [flipped, setFlipped] = useState(false);
-  const [waiting, setWaiting] = useState(0); // 자정까지 남은 밀리초
+  const [midnight, setMidnight] = useState(0);
 
   // 서랍은 붙고 난 뒤에 읽는다 — 서버 그림과 어긋나지 않게
   const refresh = useCallback(() => {
@@ -120,7 +121,8 @@ export default function DrawPage() {
 
   useEffect(() => {
     const tick = () => {
-      setWaiting(msToMidnight());
+      const t = Date.now();
+      setMidnight(t + msToMidnight(t)); // 하루 내내 같은 값이라 다시 그리지 않는다
       // 자정을 넘겼는데 화면이 어제에 머물면 안 된다 — 새 장을 놓는다
       const now = dayKey();
       setBook((prev) => (prev && prev.day !== now ? loadDraw() : prev));
@@ -202,7 +204,7 @@ export default function DrawPage() {
         </button>
       </div>
       {/* 큰 카운트다운이 뽑은 패보다 먼저 눈에 들어왔다 — 패 밑 작은 한 줄로 */}
-      {open && <p className="mt-4 text-[13px] tabular-nums text-hanji-faint">다음 운세까지 {fmtLeft(waiting)}</p>}
+      {open && <p className="mt-4 text-[13px] tabular-nums text-hanji-faint">다음 운세까지 <Ticking until={midnight}>{fmtLeft}</Ticking></p>}
 
       {/* ── 얹힌 것 ── */}
       {/* 「이어서 N일」 칩을 뗐다 — 오늘 한 번 뽑으면 그만인 자리에

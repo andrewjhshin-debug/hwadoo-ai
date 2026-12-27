@@ -8,6 +8,7 @@ import HipRoom from "@/components/HipRoom";
 import { isSoundMuted, setSoundMuted, SOUND_MUTE_EVENT, isVibeOff, setVibeOff } from "@/lib/soundPreference";
 import { wakeSound } from "@/lib/sound";
 import { getWalking, subscribeWalking, toggleWalking, WALKING_EMPTY } from "@/lib/walking";
+import { isIOS, isStandalone } from "@/lib/install";
 import { pushState, enablePush, disablePush, updateBells, type PushState } from "@/lib/push";
 import { BELLS, loadBellsLocal, saveBellsLocal } from "@/lib/bells";
 import { watchAuth } from "@/lib/sync";
@@ -61,6 +62,8 @@ export default function PreferencesPage() {
     setBells(next); saveBellsLocal(next); void updateBells(next);
   };
   const canPush = push !== "loading" && push !== "unsupported";
+  // 아이폰 사파리는 홈 화면에 담아야 알림이 생긴다 — 칸이 말없이 사라지면 없는 기능인 줄 안다(12-27)
+  const needHome = push === "unsupported" && isIOS() && !isStandalone();
 
   return <HipRoom here="/settings/preferences" lanes={false} rail="/settings"><main className="pro-page">
     <h1 className="pro-title"><BackLink />설정</h1>
@@ -74,6 +77,11 @@ export default function PreferencesPage() {
         ))}
       </div>
       {notice && <p role="status" className="pro-note" data-bad>{notice}</p>}
+    </>}
+
+    {needHome && <>
+      <p className="pro-sec">알림</p>
+      <div className="pro-rows"><div className="pro-row"><span>알림 받기</span><em>홈 화면에 추가하면 켤 수 있어요</em></div></div>
     </>}
 
     <p className="pro-sec">기기</p>

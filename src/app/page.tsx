@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Enso from "@/components/Enso";
+import Ticking from "@/components/Ticking";
 import NotesDrawer from "@/components/NotesDrawer";
 import ShareButton from "@/components/ShareButton";
 import { useConfirm } from "@/components/Confirm";
@@ -166,7 +167,7 @@ export default function Home() {
   // 다녀오면 그 뒤로는 그냥 화면이 있다 — 형: 「두둥 하면서 튀지 말고」
   const [seenOnce, setSeenOnce] = useState(false);
   const [publicPool, setPublicPool] = useState<PublicHwadu[]>([]);
-  const [remaining, setRemaining] = useState(0);
+  const [nowMin, setNowMin] = useState(0); // 1분마다 — 초는 Ticking 이 혼자 센다
   const [sharedAnswers, setSharedAnswers] = useState<SharedAnswer[]>([]);
   // 나눔에 부쳤는지 — 회향 화면에 조용히 알린다
   const [shareDone, setShareDone] = useState(false);
@@ -495,16 +496,18 @@ export default function Home() {
   const hwadu = current ? getHwadu(current.hwaduId) : null;
   const unlocked = current ? isUnlocked(current) : false;
 
-  // 카운트다운 — 달이 차오르기를 기다리는 그 화면에서만 1초마다 센다.
-  // (다른 화면에서까지 돌면 아무도 보지 않는 시계가 배터리만 축낸다)
+  // 달이 차오르기를 기다리는 화면 — 막대는 1분마다, 차는 순간에는 바로 다시 그린다.
+  // (여기서 1초마다 세면 첫 화면이 통째로 1초마다 다시 그려진다)
   const needsCountdown =
     !!current && !current.journal && !writing && !focusMode && !unlocked;
   useEffect(() => {
     if (!needsCountdown || !current) return;
-    const tick = () => setRemaining(unlockAt(current) - Date.now());
+    const tick = () => setNowMin(Date.now());
     tick();
-    const t = setInterval(tick, 1000);
-    return () => clearInterval(t);
+    const t = setInterval(tick, 60_000);
+    const full = setTimeout(tick, Math.min(2 ** 31 - 1, Math.max(0, unlockAt(current) - Date.now()) + 50));
+    document.addEventListener("visibilitychange", tick); // 폰을 재웠다 켜면 시계가 밀린다
+    return () => { clearInterval(t); clearTimeout(full); document.removeEventListener("visibilitychange", tick); };
   }, [needsCountdown, current]);
 
   // 되살린 초안이 한 줄로 눌리지 않게, 붓을 들 때 글칸 높이를 글에 맞춘다
@@ -937,14 +940,13 @@ export default function Home() {
 
   // 달이 차오르는 정도 — 받은 때부터 열리는 때까지를 한 줄 막대로 보인다.
   // 문장으로 "얼마 남았습니다"를 되풀이하는 것보다 눈에 한 번에 들어온다.
-  // remaining 은 이 화면에서만 1초마다 갱신된다(needsCountdown) — 아직 재지
-  // 못한 첫 순간에는 0으로 두어 막대가 가득 찬 채 번쩍이지 않게 한다.
+  // 아직 재지 못한 첫 순간(nowMin 0)에는 0으로 두어 막대가 가득 찬 채 번쩍이지 않게 한다.
   const moonSpan = unlockAt(current) - current.receivedAt;
   const moonPct =
-    remaining > 0 && moonSpan > 0
+    nowMin > 0 && moonSpan > 0
       ? Math.min(
           100,
-          Math.max(0, Math.round(((moonSpan - remaining) / moonSpan) * 100))
+          Math.max(0, Math.round(((nowMin - current.receivedAt) / moonSpan) * 100))
         )
       : 0;
 
@@ -965,7 +967,7 @@ export default function Home() {
       day={dayCount(current)}
       unlocked={unlocked}
       pct={moonPct}
-      remaining={remaining > 0 ? formatCountdown(remaining) : ""}
+      until={unlockAt(current)}
       onOpen={() => {
         setDraft((d) => d || loadDraft(current.hwaduId));
         setWriting(true);
@@ -1052,48 +1054,7 @@ export default function Home() {
               <span className="[text-indent:0.3em]">붓을 들다</span>
             </button>
           </div>
-        ) : (
-          /* 아직 차오르는 중 —
-             판 두 장(달 카드 · 참구법 카드)이 화두 아래에 층층이 서 있었다.
-             형: 「힙하고 미니멀하게」. 테두리와 바탕을 걷고 **한 덩이**로
-             내린다. 남는 것은 숫자와 실선 하나, 그리고 오늘의 한 줄뿐이다. */
-          <div className="mt-12 flex w-full max-w-md flex-col items-center md:hidden">
-            <span className="flex items-center gap-2 text-[10px] tracking-[0.34em] text-hanji-faint">
-              {/* .moon 의 본디 크기가 15px — 따로 키우지 않는다 */}
-              <span className="moon shrink-0" />
-              달이 차오르는 중 · {dayCount(current)}일째
-            </span>
-            {remaining > 0 && (
-              // 전체 문장은 aria-label 로 그대로 읽힌다 — 토막은 눈을 위한 것
-              <div
-                className="mt-5 flex items-end justify-center gap-4"
-                aria-label={`${formatCountdown(remaining)} 남음`}
-              >
-                {countdownParts(remaining).map((p) => (
-                  <span key={p.unit} className="flex items-baseline gap-1">
-                    <span className="font-serif text-[34px] font-light leading-none tabular-nums text-hanji-dim">
-                      {p.value}
-                    </span>
-                    <span className="text-[10.5px] text-hanji-faint">
-                      {p.unit}
-                    </span>
-                  </span>
-                ))}
-              </div>
-            )}
-            {/* 실 한 올 — 막대가 아니라 선이다. 다 차면 금이 끝까지 간다 */}
-            <div className="mt-6 h-px w-full max-w-[17rem] overflow-hidden bg-[var(--hip-edge-soft)]">
-              <div
-                className="h-full bg-gold transition-[width] duration-1000"
-                style={{ width: `${moonPct}%` }}
-              />
-            </div>
-            {/* 오늘의 참구법 — 따로 선 판이었다. 달 밑 한 줄로 내린다 */}
-            <p className="mt-6 max-w-[21rem] break-keep text-center text-[12.5px] font-light leading-7 text-hanji-dim">
-              {todayGuide(dayCount(current))}
-            </p>
-          </div>
-        )}
+        ) : null}
 
         {/* ── 웹은 원래대로 ── 형: 「웹은 원래대로 두고」.
             달 카드와 참구법 카드 두 장을 768px 위에서만 그대로 세운다 */}
@@ -1104,7 +1065,7 @@ export default function Home() {
                 <span className="moon shrink-0" />
                 달이 차오르는 중 · {dayCount(current)}일째
               </span>
-              {remaining > 0 && (
+              <Ticking until={unlockAt(current)}>{(remaining) => remaining > 0 && (
                 <div
                   className="mt-4 flex items-end justify-center gap-3.5"
                   aria-label={`${formatCountdown(remaining)} 남음`}
@@ -1120,7 +1081,7 @@ export default function Home() {
                     </span>
                   ))}
                 </div>
-              )}
+              )}</Ticking>
               <div className="mt-5 h-[4px] w-full overflow-hidden rounded-full bg-ink-3">
                 <div
                   className="h-full rounded-full bg-gold transition-[width] duration-1000"

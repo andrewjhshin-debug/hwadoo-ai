@@ -46,6 +46,10 @@ export async function POST(req: Request) {
     profileData?.photoProof?.path,
   ].filter((path): path is string => typeof path === "string" && (path.startsWith(`yeon/${uid}/`) || path.startsWith(`yeon-proof/${uid}/`)));
 
+  // 열어 둔 결제창부터 닫는다 — 탈퇴한 뒤에 승인되면 받을 사람 없이 돈만 나간다
+  const 열린결제 = await db.collection("orders").where("uid", "==", uid).where("status", "==", "ready").limit(400).get();
+  await Promise.all(열린결제.docs.map((d) => d.ref.update({ status: "failed" })));
+
   // 먼저 화면에서 사라지는 개인정보부터 걷고, 실패하더라도 인증 계정은
   // 마지막까지 남겨 재시도할 수 있게 한다.
   await Promise.all([

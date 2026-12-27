@@ -139,7 +139,7 @@ export async function GET(req: Request) {
   // ── 돈 ── 주문은 수가 적으니 끌어와서 직접 센다
   type 주문 = { id: string; n: number; price: number; status: string; depositor: string; email: string | null; at: number };
   const 주문들: 주문[] =
-    주문문서?.docs.map((d) => {
+    주문문서?.docs.filter((d) => !["ready", "failed"].includes(d.get("status"))).map((d) => { // 결제창만 연 것·안 된 것은 장부가 아니다
       const x = d.data();
       return {
         id: d.id,

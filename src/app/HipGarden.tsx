@@ -1,6 +1,8 @@
 "use client";
 import SocialLogin from "@/components/SocialLogin";
 import { Share } from "@/components/icons";
+import Ticking from "@/components/Ticking";
+import { formatCountdown } from "@/lib/store";
 
 // ─────────────────────────────────────────────────────────────
 // 뜰 — 폰 판. 한지 활자.
@@ -98,7 +100,7 @@ function Q({ question, source, tail }: { question: string; source?: string | nul
       <p ref={자} className={`hip-q hip-q-${qSize(question)}`}>
         {question}
         {/* 형: 「이거 글 옆으로」 — 간직하기 표는 물음 끝에 붙는다 */}
-        {tail}
+        {tail && <span className="hip-q-tail">{tail}</span>}
       </p>
       {source && <p className="hip-q-by">{source}</p>}
     </>
@@ -330,7 +332,7 @@ export function HipGardenHolding({
   day,
   unlocked,
   pct,
-  remaining,
+  until,
   onOpen,
   onNotes,
   onFocus,
@@ -346,8 +348,8 @@ export function HipGardenHolding({
   unlocked: boolean;
   /** 달이 차오른 정도 0~100 */
   pct: number;
-  /** 남은 시간 한 마디 — 읽어 주는 말로만 쓴다(화면에는 며칠째인지만) */
-  remaining: string;
+  /** 달이 차는 때(ms) — 초는 Ticking 이 혼자 센다 */
+  until: number;
   onOpen: () => void;
   onNotes: () => void;
   onFocus: () => void;
@@ -414,9 +416,9 @@ export function HipGardenHolding({
             <u>·</u>
             {nalcha(day)}
           </p>
-          {!unlocked && remaining && (
+          {!unlocked && <Ticking until={until}>{(left) => left > 0 && (
             <p className="hip-count">
-              {remaining.split(" ").map((w, i) => {
+              {formatCountdown(left).split(" ").map((w, i) => {
                 const num = w.match(/^\d+/)?.[0] ?? "";
                 return (
                   <span key={i}>
@@ -426,7 +428,7 @@ export function HipGardenHolding({
                 );
               })}
             </p>
-          )}
+          )}</Ticking>}
           {/* ── 줄은 **줄어든다** ──────────────────────────────
               형: 「달 차는 거, 말은 차는 거지만 채워진 게 줄어드는 게
                    더 동기부여 되지 않을까 고민해 보고 고쳐 봐」
@@ -440,7 +442,7 @@ export function HipGardenHolding({
           <div
             className="hip-rule"
             role="img"
-            aria-label={unlocked ? "달이 찼습니다" : `${remaining} 남음`}
+            aria-label={unlocked ? "달이 찼습니다" : `달이 ${pct}% 찼습니다`}
           >
             <i style={{ width: `${unlocked ? 100 : 100 - pct}%` }} data-left="1" />
           </div>

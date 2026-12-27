@@ -18,8 +18,8 @@ export const SITE_TAGLINE = "AI는 답하지 않습니다. 당신에게 묻습�
 // **여는 법은 이 한 줄을 true 로 바꾸는 것뿐이다.** 들머리를 여기저기
 // 지워 두면 다시 열 때 빠뜨린다. 문만 잠근다.
 export const LOTUS_OPEN = true; // 12-25 카카오페이 재심사 — 구매 화면을 「결제하기」 직전까지 연다. 결제는 PAY_READY 가 잠근다. 앱은 lotus/page.tsx 가 닫아 둔다(플레이 결제 정책)
-/** 결제 손잡이 — PG 승인 뒤 결제창을 붙이고 true. false 면 [결제하기]가 「결제 준비 중」으로 꺼져 있다 */
-export const PAY_READY = false;
+/** 결제 손잡이 — Vercel 환경변수 NEXT_PUBLIC_PAY_READY=1 이면 열린다(KAKAOPAY_CID·KAKAOPAY_SECRET_KEY 도 함께). 없으면 [결제하기]가 「결제 준비 중」으로 꺼져 있다 */
+export const PAY_READY = process.env.NEXT_PUBLIC_PAY_READY === "1";
 
 /** 베타 딱지 — 정식으로 열 때 false */
 export const BETA = true;

@@ -32,7 +32,8 @@
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
-import { FIRST_GRANT, isAdminAccount } from "@/lib/config";
+import { isAdminAccount } from "@/lib/config";
+import { 연꽃쓰기 } from "@/lib/walletSpend";
 import { isLanternColor } from "@/lib/lanternSpec";
 // 치수는 candleSpec 에서 — @/lib/candle 을 물면 서버에서
 // 브라우저용 Firebase(initializeApp)가 깨어난다
@@ -129,7 +130,6 @@ export async function POST(req: Request) {
   }
 
   const db = getFirestore(app);
-  const wallet = db.doc(`wallets/${uid}`);
   const candle = db.doc(`candles/${uid}_${stamp}`);
 
   // 주인의 지갑은 줄지 않는다 — dm.ts 의 spendLotus 와 같은 셈
@@ -142,21 +142,9 @@ export async function POST(req: Request) {
       const already = await tx.get(candle);
       if (already.exists) return { ok: true as const, again: true, lanternColor: already.data()?.lanternColor };
 
-      if (!free) {
-        const snap = await tx.get(wallet);
-        if (!snap.exists) {
-          // 첫 손길 — 지갑이 아예 없으면 FIRST_GRANT 송이를 쥐여 주고 거둔다.
-          // 브라우저는 이걸 setDoc → updateDoc 두 걸음으로 했다. 여기서는
-          // 만들면서 바로 한 송이를 뺀 값으로 적는다 — 한 걸음이다.
-          // (문서가 이미 있으면 이 가지로 안 오니 두 번 받을 수 없다)
-          if (FIRST_GRANT < lotusCost) return { ok: false as const, again: false };
-          tx.set(wallet, { lotus: FIRST_GRANT - lotusCost });
-        } else {
-          const n = snap.data()?.lotus as unknown;
-          if (typeof n !== "number" || n < lotusCost) return { ok: false as const, again: false };
-          tx.update(wallet, { lotus: FieldValue.increment(-lotusCost) });
-        }
-      }
+      // 산 것·받은 것을 나눠 거두는 셈은 한 군데다 — 여기서 lotus 만 빼면 환불액이 틀어진다
+      const 쓰임 = gift === "giwa" || gift === "deung" ? gift : publicCandle ? "candle-public" : "candle";
+      if (!free && !(await 연꽃쓰기(tx, db, uid, lotusCost, 쓰임))) return { ok: false as const, again: false };
       tx.set(candle, {
         tier: "candle",
         gift,
