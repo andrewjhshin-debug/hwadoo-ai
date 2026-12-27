@@ -19,6 +19,7 @@
 // POST { uid, act: "photos-off" | "stop" | "open" }
 // ─────────────────────────────────────────────────────────────
 
+import { UID } from "@/lib/uid";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
@@ -55,7 +56,7 @@ export async function POST(req: Request) {
   const uid = typeof body?.uid === "string" ? body.uid : "";
   const act = body?.act;
   const path = typeof body?.path === "string" ? body.path : "";
-  if (!/^[A-Za-z0-9]{6,64}$/.test(uid))
+  if (!UID.test(uid))
     return Response.json({ error: "bad-target" }, { status: 400 });
   const 할것 = ["photos-off", "stop", "open", "photo-ok", "photo-no", "proof-ok", "proof-no"];
   if (typeof act !== "string" || !할것.includes(act))

@@ -1,6 +1,7 @@
 // 사진 더 보기 — 🪷1 로 이레 동안 그 사람 사진을 다 본다.
 // 형: 「돈 더 뜯으려면」. 카드에는 앞 두 장만 오고(yeonPick 무료사진), 나머지 주소는
 // 여기서 값을 치른 뒤에만 서버가 준다. photo-unlock/{보는이}_{대상} = { until }
+import { UID } from "@/lib/uid";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
@@ -25,7 +26,7 @@ export async function POST(req: Request) {
     주인 = isAdminAccount({ uid, email: d.email, emailVerified: d.email_verified });
   } catch { return Response.json({ error: "bad-token" }, { status: 401 }); }
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
-  const target = typeof b?.target === "string" && /^[A-Za-z0-9]{6,64}$/.test(b.target) ? b.target : "";
+  const target = typeof b?.target === "string" && UID.test(b.target) ? b.target : "";
   if (!target || target === uid) return Response.json({ error: "bad-target" }, { status: 400 });
   const db = getFirestore(app);
   // 판에 서는 문턱(firestore.rules isOpen · /api/avatar 와 같다) + 막은 사이는 안 된다

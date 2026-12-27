@@ -1,3 +1,4 @@
+import { DOC_ID } from "@/lib/uid";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
 
   const body = (await req.json().catch(() => null)) as { id?: unknown } | null;
   const id = typeof body?.id === "string" ? body.id : "";
-  if (!/^[A-Za-z0-9_-]{8,160}$/.test(id)) return Response.json({ error: "bad-id" }, { status: 400 });
+  if (!DOC_ID.test(id)) return Response.json({ error: "bad-id" }, { status: 400 });
 
   const db = getFirestore(app);
   const candle = db.doc(`candles/${id}`);

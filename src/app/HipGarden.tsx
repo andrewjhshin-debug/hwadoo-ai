@@ -1,5 +1,6 @@
 "use client";
 import SocialLogin from "@/components/SocialLogin";
+import { Share } from "@/components/icons";
 
 // ─────────────────────────────────────────────────────────────
 // 뜰 — 폰 판. 한지 활자.
@@ -388,6 +389,7 @@ export function HipGardenHolding({
               <>
                 <KeepSentence text={saveText ?? question} source={source} />
                 <button type="button" onClick={onFocus} aria-label="집중하기" className="hip-q-focus" />
+                <button type="button" aria-label="나누기" className="hip-q-share" onClick={() => void navigator.share?.({ title: "화두", text: `화두 — ${saveText ?? question}`, url: "https://www.hwa-du.com/" }).catch(() => {})}><Share /></button>
               </>
             }
           />

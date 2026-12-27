@@ -6,6 +6,7 @@
 //
 // POST { pair } → { thread } | 402 need-lotus
 // ─────────────────────────────────────────────────────────────
+import { PAIR } from "@/lib/uid";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
@@ -27,7 +28,7 @@ export async function POST(req: Request) {
     주인 = isAdminAccount({ uid: d.uid, email: d.email, emailVerified: d.email_verified });
   } catch { return Response.json({ error: "bad-token" }, { status: 401 }); }
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
-  const pairKey = typeof b?.pair === "string" && /^[A-Za-z0-9]{6,64}_[A-Za-z0-9]{6,64}$/.test(b.pair) ? b.pair : "";
+  const pairKey = typeof b?.pair === "string" && PAIR.test(b.pair) ? b.pair : "";
   if (!pairKey) return Response.json({ error: "bad-pair" }, { status: 400 });
   const db = getFirestore(app);
   const 짝 = db.doc(`yeon-pairs/${pairKey}`);

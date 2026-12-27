@@ -6,6 +6,7 @@
 // 저장소는 읽기가 잠겨 있다 — 서버가 확인하고 짧은 서명 주소로 돌려보낸다.
 // 꺼져 있거나 사진이 없으면 404 → 화면은 음양 문양으로 돌아간다.
 // ─────────────────────────────────────────────────────────────
+import { UID } from "@/lib/uid";
 import { getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
 import { isYeonPhotoPath, shortPhotoUrl } from "@/lib/yeonPhotoServer";
@@ -22,8 +23,8 @@ const NONE = { status: 404, headers: { "cache-control": "public, max-age=60, s-m
 const HELD = "public, max-age=120, s-maxage=120";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ uid: string }> }) {
-  const { uid } = await params;
-  if (!/^[A-Za-z0-9]{6,64}$/.test(uid)) return new Response(null, NONE);
+  const uid = (await params).uid.replace("%3A", ":"); // 주소 칸은 콜론이 %3A 로 온다
+  if (!UID.test(uid)) return new Response(null, NONE);
   const app = adminApp();
   if (!app) return new Response(null, { status: 503 });
   const d = (await getFirestore(app).doc(`yeon-profiles/${uid}`).get()).data() as

@@ -14,6 +14,7 @@
 //   → { matched: bool, thread?: id }
 // ─────────────────────────────────────────────────────────────
 
+import { UID } from "@/lib/uid";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
@@ -41,7 +42,7 @@ export async function POST(req: Request) {
     | null;
   const to = typeof body?.to === "string" ? body.to : "";
   const act = body?.act === "pass" ? "pass" : "hap";
-  if (!/^[A-Za-z0-9]{6,64}$/.test(to) || to === me)
+  if (!UID.test(to) || to === me)
     return Response.json({ error: "bad-target" }, { status: 400 });
 
   const db = getFirestore(app);

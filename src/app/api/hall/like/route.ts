@@ -6,6 +6,7 @@
 // 같은 사람에게는 하루 한 번 — 알림 열쇠에 날짜를 넣어 두 번째는 저절로 묻힌다.
 // 열쇠에 보낸 이 uid 를 그대로 넣으면 받는 쪽 알림 문서 이름으로 새어 나간다 — 해시로 가린다.
 // ─────────────────────────────────────────────────────────────
+import { UID } from "@/lib/uid";
 import { createHash } from "node:crypto";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
   let uid = "";
   try { uid = (await getAuth(app).verifyIdToken(token)).uid; } catch { return Response.json({ error: "bad-token" }, { status: 401 }); }
   const b = (await req.json().catch(() => null)) as { to?: unknown } | null;
-  const to = typeof b?.to === "string" && /^[A-Za-z0-9]{6,64}$/.test(b.to) ? b.to : "";
+  const to = typeof b?.to === "string" && UID.test(b.to) ? b.to : "";
   if (!to || to === uid) return Response.json({ error: "bad-to" }, { status: 400 });
   const db = getFirestore(app);
   // 서로 막은 사이면 조용히 끝

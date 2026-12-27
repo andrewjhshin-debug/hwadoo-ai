@@ -2,6 +2,7 @@
 //
 // 문턱: 들어온 이는 **가입 하루 안**의 새 계정, 한 사람은 한 번만 초대받는다(invites/{새 uid}),
 // 초대한 이는 평생 스무 명까지. 자기 자신은 안 된다.
+import { isSocialUid, UID } from "@/lib/uid";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
@@ -12,15 +13,26 @@ export const runtime = "nodejs";
 
 const 상한 = 20;
 
+/** 내 남은 초대 */
+export async function GET(req: Request) {
+  const app = adminApp();
+  if (!app) return Response.json({ error: "server-not-ready" }, { status: 503 });
+  const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/, "");
+  let uid = "";
+  try { uid = (await getAuth(app).verifyIdToken(token)).uid; } catch { return Response.json({ error: "bad-token" }, { status: 401 }); }
+  const n = (await getFirestore(app).doc(`invite-counts/${uid}`).get()).data()?.n;
+  return Response.json({ left: Math.max(0, 상한 - (typeof n === "number" ? n : 0)), of: 상한 }, { headers: { "Cache-Control": "no-store" } });
+}
+
 export async function POST(req: Request) {
   const app = adminApp();
   if (!app) return Response.json({ error: "server-not-ready" }, { status: 503 });
   const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/, "");
   let me = "";
-  // 메일이 확인된 계정만(구글 로그인은 늘 확인됨) — 익명·가짜 계정으로 연꽃을 찍어 내지 못하게
-  try { const t = await getAuth(app).verifyIdToken(token); if (!t.email_verified) throw 0; me = t.uid; } catch { return Response.json({ error: "bad-token" }, { status: 401 }); }
+  // 메일이 확인된 계정(구글)이나 카카오·네이버로 들어온 계정만 — 익명·가짜 계정으로 연꽃을 찍어 내지 못하게
+  try { const t = await getAuth(app).verifyIdToken(token); if (!t.email_verified && !isSocialUid(t.uid)) throw 0; me = t.uid; } catch { return Response.json({ error: "bad-token" }, { status: 401 }); }
   const b = (await req.json().catch(() => null)) as { ref?: unknown } | null;
-  const ref = typeof b?.ref === "string" && /^[A-Za-z0-9]{6,64}$/.test(b.ref) ? b.ref : "";
+  const ref = typeof b?.ref === "string" && UID.test(b.ref) ? b.ref : "";
   if (!ref || ref === me) return Response.json({ error: "bad-ref" }, { status: 400 });
   const [나, 그이] = await Promise.all([getAuth(app).getUser(me), getAuth(app).getUser(ref).catch(() => null)]);
   if (!그이) return Response.json({ error: "bad-ref" }, { status: 400 });

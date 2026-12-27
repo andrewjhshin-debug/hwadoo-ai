@@ -12,6 +12,7 @@
 //
 // yeon-likes · yeon-pairs 는 규칙에 칸이 없다 — 서버만 읽고 쓴다.
 // ─────────────────────────────────────────────────────────────
+import { UID } from "@/lib/uid";
 import { randomBytes } from "node:crypto";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
@@ -25,8 +26,6 @@ import { 알림쓰기 } from "@/lib/alertsServer";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-
-const ID = /^[A-Za-z0-9]{6,64}$/;
 
 export async function POST(req: Request) {
   const app = adminApp();
@@ -44,7 +43,7 @@ export async function POST(req: Request) {
   const to = typeof b?.to === "string" ? b.to : "";
   const line = typeof b?.line === "string" ? b.line.trim().replace(/[<>]/g, "").slice(0, 80) : "";
   const sincere = b?.sincere === true;
-  if (!ID.test(to) || to === me) return Response.json({ error: "bad-target" }, { status: 400 });
+  if (!UID.test(to) || to === me) return Response.json({ error: "bad-target" }, { status: 400 });
   // 샘플 글의 가짜 계정에는 아무것도 가지 않는다 — 값을 받고 없는 사람에게 보내면 기만이다
   if (to.startsWith("hwaduSample")) return Response.json({ error: "sample" }, { status: 409 });
 

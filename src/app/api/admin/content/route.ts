@@ -15,6 +15,7 @@
 // POST { kind, act, candleId?, commentId?, postId? }
 // ─────────────────────────────────────────────────────────────
 
+import { DOC_ID } from "@/lib/uid";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
@@ -24,7 +25,7 @@ import { adminAudit } from "@/lib/adminAudit";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const idOk = (v: unknown) => typeof v === "string" && /^[A-Za-z0-9_-]{6,180}$/.test(v);
+const idOk = (v: unknown) => typeof v === "string" && DOC_ID.test(v);
 
 export async function POST(req: Request) {
   const app = adminApp();

@@ -607,7 +607,7 @@ service cloud.firestore {
 
     // 하루 세 번 셈 — 내 것만 본다(오늘 몇 번 남았나를 앱이 묻는다)
     match /giving/{id} {
-      allow read: if request.auth != null && id.split('_')[0] == request.auth.uid;
+      allow read: if request.auth != null && id.matches(request.auth.uid + '_.*');
       allow write: if false;
     }
 

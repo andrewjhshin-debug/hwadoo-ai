@@ -12,6 +12,7 @@
 // 규칙으로는 절대 안 연다. 뒷방 주인인지 여기서 본다.
 // ─────────────────────────────────────────────────────────────
 
+import { UID } from "@/lib/uid";
 import { getAuth } from "firebase-admin/auth";
 import { FieldPath, getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
@@ -40,7 +41,7 @@ export async function GET(req: Request) {
   if (!뒷방) return Response.json({ error: "not-admin" }, { status: 403 });
 
   const after = new URL(req.url).searchParams.get("after") ?? "";
-  if (after && !/^[A-Za-z0-9_-]{1,128}$/.test(after)) return Response.json({ error: "bad-cursor" }, { status: 400 });
+  if (after && !UID.test(after)) return Response.json({ error: "bad-cursor" }, { status: 400 });
   // Bound reads and URL signing per request. Always offer a cursor, even when a
   // scanned page contains no pending photos, so later signups cannot starve.
   const pageSize = 40;

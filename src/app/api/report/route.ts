@@ -1,6 +1,7 @@
 // 신고 접수 — 브라우저가 reports에 바로 쓰게 두면 같은 계정이 무한히
 // 신고를 밀어 넣을 수 있다. 서버가 대상·횟수·자동 보호 조치를 함께 본다.
 
+import { DOC_ID, UID } from "@/lib/uid";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
@@ -10,8 +11,8 @@ export const runtime = "nodejs";
 
 const WINDOW = 7 * 86_400_000;
 const HOLD_AT = 3;
-const uidOk = (value: unknown) => typeof value === "string" && /^(?:(?:kakao|naver):)?[A-Za-z0-9_-]{6,128}$/.test(value) /* 카카오·네이버 uid 는 접두어가 붙는다 */;
-const idOk = (value: unknown) => typeof value === "string" && /^[A-Za-z0-9_-]{6,180}$/.test(value);
+const uidOk = (value: unknown) => typeof value === "string" && UID.test(value);
+const idOk = (value: unknown) => typeof value === "string" && DOC_ID.test(value);
 
 export async function POST(req: Request) {
   const app = adminApp();

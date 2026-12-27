@@ -7,6 +7,7 @@
 //
 // 값: 열 때 각자 🪷5, 또는 한 사람이 🪷9 로 둘 몫을 낸다. 한 번 낸 사람은
 // 거뒀다 다시 열어도 또 안 낸다(paid 표).
+import { PAIR } from "@/lib/uid";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
@@ -20,7 +21,6 @@ export const runtime = "nodejs";
 const ID = /^[A-Za-z0-9]{6,64}$/;
 type 문서 = { [uid: string]: unknown; paid?: Record<string, boolean> };
 
-const PAIR = /^[A-Za-z0-9]{6,64}_[A-Za-z0-9]{6,64}$/;
 
 /** 쪽지방(thread) 또는 청실홍실 짝(pair) — 짝이면 쪽지방 없이도 번호를 연다(형: 「호감 받으면 번호나 카톡 아이디 열기」) */
 async function 펴기(req: Request, threadId: unknown, pairKey?: unknown) {

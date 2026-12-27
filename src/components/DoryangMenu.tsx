@@ -23,6 +23,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useNativeApp } from "@/components/WebOnly";
 import { DONATION_URL } from "@/lib/config";
+import { 초대하기 } from "@/components/InviteCatch";
+import { watchAuth } from "@/lib/sync";
 
 /** 머리의 ☰ 단추가 쏘는 신호 — 판은 layout 에 한 번만 놓인다 */
 export const MENU_EVENT = "hwadu-menu";
@@ -86,6 +88,8 @@ const GROUPS: { title: string; rooms: [string, string, string][] }[] = [
 export default function DoryangMenu() {
   const [open, setOpen] = useState(false);
   const here = usePathname();
+  const [uid, setUid] = useState("");
+  useEffect(() => watchAuth((u) => setUid(u?.uid ?? "")), []);
   const native = useNativeApp(); // 앱에선 「차 한 잔」(카카오페이 송금)을 뺀다
 
   // ── 뒤로가기는 판만 닫는다 ──
@@ -126,6 +130,7 @@ export default function DoryangMenu() {
   return (
     <div className="hip-menu" role="dialog" aria-modal="true" aria-label="전체 메뉴">
       <div className="hip-menu-top">
+        {uid && <button type="button" className="hip-menu-invite" onClick={() => void 초대하기(uid)}>친구 초대</button>}
         <button type="button" className="hip-top-ico" aria-label="닫기" onClick={close}>
           <svg viewBox="0 0 24 24" aria-hidden>
             <path d="M6 6l12 12M18 6 6 18" />

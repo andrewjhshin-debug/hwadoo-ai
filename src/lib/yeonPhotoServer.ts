@@ -10,7 +10,7 @@ const READ_FOR_MS = 5 * 60_000;
 export function isYeonPhotoPath(uid: string, value: unknown): value is string {
   return typeof value === "string"
     && value.startsWith(`yeon/${uid}/`)
-    && /^[A-Za-z0-9._/-]{1,220}$/.test(value)
+    && /^[A-Za-z0-9._:/-]{1,220}$/.test(value)
     && /^[A-Za-z0-9_-]+\.(?:jpe?g|png|webp)$/.test(value.slice(`yeon/${uid}/`.length));
 }
 
@@ -18,7 +18,7 @@ export function isYeonPhotoPath(uid: string, value: unknown): value is string {
 export function isYeonProofPath(uid: string, value: unknown): value is string {
   return typeof value === "string"
     && value.startsWith(`yeon-proof/${uid}/`)
-    && /^[A-Za-z0-9._/-]{1,220}$/.test(value)
+    && /^[A-Za-z0-9._:/-]{1,220}$/.test(value)
     && /^[A-Za-z0-9_-]+\.(?:jpe?g|png|webp)$/.test(value.slice(`yeon-proof/${uid}/`.length));
 }
 

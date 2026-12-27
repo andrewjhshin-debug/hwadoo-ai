@@ -10,6 +10,7 @@
 // GET  ?pair=  → { state: none|mine|theirs|hand, me, them, other }
 // POST { pair, act: propose|accept|decline|release }
 // ─────────────────────────────────────────────────────────────
+import { PAIR } from "@/lib/uid";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore, type Transaction, type Firestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
@@ -18,7 +19,6 @@ import { 알림쓰기 } from "@/lib/alertsServer";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const PAIR = /^[A-Za-z0-9]{6,64}_[A-Za-z0-9]{6,64}$/;
 type 짝 = { pair?: string[]; names?: Record<string, string>; sex?: Record<string, string>; hand?: boolean; handBy?: Record<string, boolean> };
 
 async function 누구(req: Request) {

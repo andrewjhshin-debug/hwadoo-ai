@@ -26,6 +26,7 @@
 // POST { id, act: "cheer" | "pour" }
 // ─────────────────────────────────────────────────────────────
 
+import { DOC_ID } from "@/lib/uid";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
@@ -54,7 +55,7 @@ export async function POST(req: Request) {
     | null;
   const id = typeof body?.id === "string" ? body.id : "";
   const act = body?.act === "pour" ? "pour" : "cheer";
-  if (!/^[A-Za-z0-9_-]{4,80}$/.test(id))
+  if (!DOC_ID.test(id))
     return Response.json({ error: "bad-id" }, { status: 400 });
 
   const db = getFirestore(app);

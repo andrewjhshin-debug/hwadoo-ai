@@ -45,6 +45,7 @@ import { db } from "@/lib/firebase";
 import { createOrder } from "@/lib/orders";
 import { LotusMark } from "@/components/icons";
 import BackLink from "@/components/BackLink";
+import { 초대하기 } from "@/components/InviteCatch";
 
 // 상품 — 가격은 부가세 포함, 송이당 값이 딱 떨어지게
 type Product = {
@@ -107,9 +108,11 @@ function MyLotus() {
   const [now] = useState(() => Date.now());
   // 형: 「받은 연꽃 산 연꽃 좋다 회향 받은 연꽃 이런 식으로 구분」 · 「연꽃 모양은 넣지 말고」 — 큰 수 하나 + 납작한 줄
   const [w, setW] = useState<지갑 | null>(null);
+  const [uid, setUid] = useState("");
   const [회향, 회향잡기] = useState<number | null>(null);
   useEffect(() => {
     const off = watchAuth((u) => {
+      setUid(u?.uid ?? "");
       if (!u) { setW(null); 회향잡기(null); return; }
       void 내지갑().then(setW).catch(() => setW(null));
       void getDoc(doc(db, "hoehyang-inbox", u.uid)).then((d) => 회향잡기(Number(d.get("total") ?? 0))).catch(() => 회향잡기(null));
@@ -129,6 +132,7 @@ function MyLotus() {
         <div className="pro-row"><span>받은 연꽃</span><em>{w.free.toLocaleString("ko-KR")}송이{남은날 > 0 ? ` · ${남은날}일 뒤 사라짐` : ""}</em></div>
         {회향 !== null && <div className="pro-row"><span>회향 받은 연꽃</span><em>지금까지 {회향.toLocaleString("ko-KR")}송이</em></div>}
         <LotusHistory />
+        <button type="button" className="pro-row" onClick={() => void 초대하기(uid)}><span>친구 초대</span><em>둘 다 한 송이</em><i aria-hidden>›</i></button>
       </div>
       <p className="pro-note">호감 {LIKE}송이 · 쪽지방 {ROOM}송이. 받은 연꽃부터 씁니다.</p>
     </div>

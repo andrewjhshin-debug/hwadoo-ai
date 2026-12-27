@@ -6,6 +6,7 @@
 // 인연판에 서는 문턱(/api/avatar 와 같다)을 지난 사람만 나이·지역·절을 보인다.
 // 아니면 빈 답 — 화면은 좌복에 적힌 법명만 쓴다.
 // ─────────────────────────────────────────────────────────────
+import { UID } from "@/lib/uid";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
@@ -21,7 +22,7 @@ export async function GET(req: Request) {
   let me = "";
   try { me = (await getAuth(app).verifyIdToken(token)).uid; } catch { return Response.json({ error: "bad-token" }, { status: 401 }); }
   const uid = new URL(req.url).searchParams.get("uid") ?? "";
-  if (!/^[A-Za-z0-9]{6,64}$/.test(uid)) return Response.json({ error: "bad-uid" }, { status: 400 });
+  if (!UID.test(uid)) return Response.json({ error: "bad-uid" }, { status: 400 });
   // 서로 막은 사이면 아무것도 안 보인다
   const [막1, 막2] = await getFirestore(app).getAll(getFirestore(app).doc(`yeon-blocks/${me}/list/${uid}`), getFirestore(app).doc(`yeon-blocks/${uid}/list/${me}`));
   if (막1.exists || 막2.exists) return Response.json({}, { headers: { "cache-control": "no-store" } });

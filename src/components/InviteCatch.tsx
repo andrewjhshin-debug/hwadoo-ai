@@ -4,6 +4,9 @@
 import { useEffect } from "react";
 import { watchAuth } from "@/lib/sync";
 import { pingLotus } from "@/components/LotusCount";
+import { 공유판 } from "@/components/NativeShare";
+import { auth } from "@/lib/firebase";
+import { UID } from "@/lib/uid";
 
 const KEY = "hwadu.invite-ref";
 
@@ -11,25 +14,30 @@ export default function InviteCatch() {
   useEffect(() => {
     try {
       const r = new URLSearchParams(location.search).get("ref");
-      if (r && /^[A-Za-z0-9]{6,64}$/.test(r)) localStorage.setItem(KEY, r);
+      if (r && UID.test(r)) localStorage.setItem(KEY, r);
     } catch { /* 못 적으면 그만 */ }
     return watchAuth(async (u) => {
       let ref: string | null = null;
       try { ref = localStorage.getItem(KEY); } catch { /* */ }
       if (!u || !ref) return;
-      try { localStorage.removeItem(KEY); } catch { /* */ }
       const r = await fetch("/api/invite", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${await u.getIdToken()}` }, body: JSON.stringify({ ref }) }).catch(() => null);
-      if (r?.ok) pingLotus();
+      if (!r || r.status >= 500) return; // 못 닿았으면 표를 남겨 다음에 다시 — 먼저 지우면 연꽃을 잃는다
+      try { localStorage.removeItem(KEY); } catch { /* */ }
+      if (r.ok) pingLotus();
     });
   }, []);
   return null;
 }
 
-/** 내 초대 고리 — 공유 판이 있으면 그걸로, 없으면 복사 */
+/** 내 초대 링크 판 */
 export async function 초대하기(uid: string) {
-  const url = `https://hwa-du.com/?ref=${uid}`;
+  const 남은 = async () => {
+    try {
+      const r = await fetch("/api/invite", { headers: { authorization: `Bearer ${await auth.currentUser!.getIdToken()}` } });
+      return r.ok ? ((await r.json()) as { left: number; of: number }) : null;
+    } catch { return null; }
+  };
   try {
-    if (navigator.share) await navigator.share({ title: "화두", url });
-    else await navigator.clipboard.writeText(url);
+    await 공유판({ title: "화두", text: "이 링크로 화두에 가입하면 우리 둘 다 연꽃 한 송이", url: `https://www.hwa-du.com/?ref=${encodeURIComponent(uid)}` }, { 남은 });
   } catch { /* 닫음 */ }
 }
