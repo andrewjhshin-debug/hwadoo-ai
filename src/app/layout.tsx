@@ -18,6 +18,7 @@ import ConfirmProvider from "@/components/Confirm";
 import FreshChunks from "@/components/FreshChunks";
 import VisitLedger from "@/components/VisitLedger";
 import ScrollTop from "@/components/ScrollTop";
+import LoginSheet from "@/components/LoginSheet";
 import InstallBanner from "@/components/InstallBanner";
 import WalkingRuntime from "@/components/WalkingRuntime";
 import InviteCatch from "@/components/InviteCatch";
@@ -218,8 +219,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <HoehyangPop />
         {/* 실이 끊어진 순간 — 그게 보상이라 어느 화면에서든 떠야 한다 */}
         <SilCut />
-        {/* 홈 화면에 담기 — 세션마다 한 번, 탭바 위에 낮게 깔려 묻는다 */}
+        {/* 홈 화면에 담기 — 첫 화두를 받은 뒤 딱 한 번, 탭바 위에 낮게 깔려 묻는다 */}
         <InstallBanner />
+        <LoginSheet />
         <WalkingRuntime />
         <HiddenCat />
         <NativeShare />

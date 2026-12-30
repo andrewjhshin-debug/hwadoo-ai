@@ -235,7 +235,7 @@ function SkinDots({
              ring-2 에 offset-2 까지 주니 점보다 테가 굵었다. 한 겹으로. */
           className={`h-[16px] w-[16px] rounded-full transition-all ${
             pick === k.id
-              ? "scale-125 ring-[1.5px] ring-[#ef7ba4]"
+              ? "scale-125 ring-[1.5px] ring-[#1c1a17]"
               : "ring-1 ring-black/12 hover:scale-110"
           }`}
           style={{ background: k.dot }}

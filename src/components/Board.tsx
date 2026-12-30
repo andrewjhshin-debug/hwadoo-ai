@@ -13,7 +13,8 @@ import LotusCount from "@/components/LotusCount";
 import { useCallback, useEffect, useState } from "react";
 import type { User } from "firebase/auth";
 import { isAdminAccount } from "@/lib/config";
-import { loginWithGoogle, watchAuth } from "@/lib/sync";
+import { askLogin } from "@/lib/askLogin";
+import { watchAuth } from "@/lib/sync";
 import {
   addComment,
   bowToPost,
@@ -191,10 +192,10 @@ export default function Board({
         <div className="mt-4 border border-ink-3 bg-ink-2/50 px-5 py-4 text-center">
           <p className="text-[13px] text-hanji-dim">{texts.loginNotice}</p>
           <button
-            onClick={() => loginWithGoogle().catch(() => {})}
+            onClick={() => void askLogin()}
             className="mt-3 border border-ink-3 px-6 py-2 text-xs tracking-[0.2em] text-hanji-dim transition-colors hover:border-gold/40 hover:text-hanji"
           >
-            구글로 로그인
+            로그인
           </button>
         </div>
       )}

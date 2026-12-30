@@ -542,6 +542,8 @@ function stopSync() {
 
 // ── 컴포넌트에서 쓰는 세 가지 ──────────────────────────────
 
+/** 이 기기에서 지난번 들어온 길(kakao·naver·google) — SocialLogin 이 표를 단다 */
+export const LAST_LOGIN = "hwadu.login.last";
 export function watchAuth(cb: (user: User | null) => void): () => void {
   // 구글에 다녀온 길이 있으면 여기서 받아 낸다 — 화면마다 따로 부를
   // 필요 없이, 인증을 보는 사람이면 누구든 한 번 물어보면 된다
@@ -550,6 +552,8 @@ export function watchAuth(cb: (user: User | null) => void): () => void {
     // 뒷방 주인 깃발 — 자리(육도·계급)와 연꽃이 이걸 본다
     setOwner(isAdminAccount(user));
     if (user) {
+      const 길 = user.uid.split(":")[0];
+      try { localStorage.setItem(LAST_LOGIN, 길 === "kakao" || 길 === "naver" ? 길 : "google"); } catch { /* 못 적어도 그만 */ }
       // 여러 화면이 저마다 부르더라도 계정당 한 번만 시작한다
       const begin = (retry: boolean) => {
         startSync(user.uid).catch(() => {

@@ -4,17 +4,19 @@
 // 홈 화면에 담기 배너 — 화면 아래(모바일 탭바 위)에 낮게 깔려
 // "화두를 홈 화면에 앱처럼 담을까요?" 하고 조용히 묻는다.
 // · 이미 앱으로 열렸으면(standalone) 절대 보이지 않는다.
-// · '다음에'는 localStorage 에만 적는다 — 탭을 닫고 다시 오면 또 묻는다.
+// · 첫 화두를 받은 사람에게, 딱 한 번만 묻는다(12-30) — 처음 온 사람 앞을 막고, 올 때마다 다시 떴다.
+//   그 뒤로 담고 싶으면 설정 「홈 화면에 추가」.
 // · [담기]: 받아 둔 프롬프트가 있으면 열고, 아이폰이면 사파리 안내로,
 //   둘 다 아니면 브라우저 메뉴 안내로 얼굴을 바꾼다.
 // · 마운트 1.5초 뒤 스르륵 올라온다 — 첫 화면을 방해하지 않는 때를 고른다.
 // ────────────────────────────────────────────────────────────────
 
 import { useEffect, useState } from "react";
+import { loadStore } from "@/lib/store";
 import { 남의앱 } from "@/lib/sync";
 import { canInstall, isInstalledHere, isIOS, isStandalone, onInstallChange, promptInstall } from "@/lib/install";
 
-// 영구 비표시 키 — 한 번 담거나 닫으면 다시는 묻지 않는다
+// 한 번 떴다는 표 — 다시는 묻지 않는다
 const LATER_KEY = "hwadoo-install-done";
 
 // 배너의 얼굴 — 묻기 / 아이폰 안내 / 브라우저 메뉴 안내
@@ -50,11 +52,13 @@ export default function InstallBanner() {
     if (isStandalone()) return;
     // 카톡·인스타 안 브라우저에선 담을 길이 없다 — 「사파리 공유 단추」는 틀린 안내였다
     if (남의앱()) return;
-    // 이 세션에서 '다음에'라 했으면 조용히 있는다 — 새 세션이면 또 묻는다
+    // 화두를 받아 본 적이 없거나 이미 물었으면 조용히 있는다
+    const 서랍 = loadStore();
+    if (!서랍.current && !서랍.received && !서랍.history.length) return;
     try {
-      if (sessionStorage.getItem(LATER_KEY)) return;
+      if (localStorage.getItem(LATER_KEY)) return;
     } catch {
-      // 저장소가 막힌 브라우저 — 그래도 묻는다
+      return; // 저장소가 막힌 브라우저 — 물었는지 못 적으니 안 묻는다
     }
     let 살아있음 = true;
     let t = 0;
@@ -64,7 +68,10 @@ export default function InstallBanner() {
     void isInstalledHere().then((깔림) => {
       if (!살아있음 || 깔림) return;
       setPhase("ask");
-      t = window.setTimeout(() => setShown(true), 1500);
+      t = window.setTimeout(() => {
+        setShown(true);
+        try { localStorage.setItem(LATER_KEY, "1"); } catch { /* 다음에 한 번 더 뜰 뿐 */ }
+      }, 1500);
     });
     return () => {
       살아있음 = false;
@@ -72,15 +79,7 @@ export default function InstallBanner() {
     };
   }, []);
 
-  // 이 세션에는 그만 묻는다
-  const close = () => {
-    try {
-      sessionStorage.setItem(LATER_KEY, "1");
-    } catch {
-      // 못 적어도 화면에서는 내린다
-    }
-    setPhase(null);
-  };
+  const close = () => setPhase(null);
 
   // [담기] — 프롬프트가 잡혀 있으면 열고, 아니면 형편에 맞는 안내로 바꾼다
   const handleInstall = async () => {

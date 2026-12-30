@@ -1,0 +1,15 @@
+/* 선지식 — 한마디만 먹 판에, 나머지는 가는 금으로만 가른다 */
+.now { padding: 44px 24px 26px; border-radius: var(--pro-r); background: #1f1b18; color: #f6ede4; text-align: center; }
+.now blockquote { margin: 0; font: 300 21px/1.85 var(--font-serif); word-break: keep-all; animation: in 1.2s ease both; }
+.now span, .shelf blockquote span { display: block; }
+.who { margin: 26px 0 0; font: 500 13.5px/1.5 var(--font-sans); color: #e8c58a; }
+.who small, .shelf small { margin-left: 6px; font-size: 12px; font-weight: 400; opacity: .8; }
+.now button { min-height: 44px; margin-top: 18px; padding: 0 20px; border: 1px solid rgba(232, 197, 138, .45); border-radius: 999px; background: none; color: #e8c58a; font: 500 13.5px/1 var(--font-sans); cursor: pointer; }
+.now button:active { background: rgba(232, 197, 138, .14); }
+.shelf { margin-top: 14px; }
+.shelf figure { margin: 0; padding: 22px 2px; }
+.shelf figure + figure { border-top: 1px solid var(--pro-line); }
+.shelf blockquote { margin: 0; font: 400 16px/1.85 var(--font-serif); word-break: keep-all; color: var(--pro-ink); }
+.shelf figcaption { margin-top: 10px; font: 500 13px/1.4 var(--font-sans); color: var(--pro-gold); }
+@keyframes in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .now blockquote { animation: none; } }

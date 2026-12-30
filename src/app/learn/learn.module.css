@@ -4,10 +4,13 @@
 
 .road { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .st { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; border-radius: 20px; background: #fff; box-shadow: 0 6px 20px -14px rgba(60, 40, 20, 0.3); text-align: left; cursor: pointer; color: #17140f; }
-.st:disabled { opacity: 0.45; cursor: default; }
+/* 아직 안 열린 걸음 — 옅게 지우지 않고 그림자만 걷는다. 이름은 읽혀야 다음이 궁금하다(12-30) */
+.st:disabled { background: rgba(255, 255, 255, 0.55); box-shadow: inset 0 0 0 1px var(--pro-line); cursor: default; }
+.st:disabled .tx b { color: #4a443d; }
+.st:disabled .tx small { color: var(--pro-faint); }
 .n { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; flex: none; font-family: var(--font-serif); font-size: 18px; background: #f4efe7; color: #8a8074; }
 .st[data-d="1"] .n { background: #1c1a17; color: #e7bf62; }
-.st[data-now="1"] { box-shadow: 0 0 0 1.5px #1c1a17; }
+.st[data-now="1"] { box-shadow: inset 0 0 0 1.5px #1c1a17; } /* 바깥 테는 통 끝에서 잘렸다 */
 .st[data-now="1"] .n { color: #17140f; }
 .tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tx b { font-family: var(--font-serif); font-weight: 500; font-size: 16px; }

@@ -46,7 +46,8 @@ import {
 import InyeonThread, { InyeonThreadBadge } from "@/components/InyeonThread";
 import LikeSheet from "@/components/LikeSheet";
 import { loadStore } from "@/lib/store";
-import { loginWithGoogle, watchAuth } from "@/lib/sync";
+import { askLogin } from "@/lib/askLogin";
+import { watchAuth } from "@/lib/sync";
 import { keepDraft, takeDraft } from "@/lib/draft";
 import { pingLotus } from "@/components/LotusCount";
 import { bumpPost } from "@/lib/community";
@@ -219,7 +220,7 @@ function GoPostBox({ p, open }: { p: Post; open: () => void }) {
           <span className="hip-go-box-title">{p.title}</span>
           <span className="yA-go-sub">{[p.templeName, p.capacity ? `${수}/${p.capacity}명` : `${수}명`].filter(Boolean).join(" · ")}</span>
         </span>
-        {!지남 && !!p.capacity && p.capacity > 수 && <span className="yA-seat">자리 {p.capacity - 수}</span>}
+        {예시(p.authorUid) ? <span className="yA-seat">예시</span> : !지남 && !!p.capacity && p.capacity > 수 && <span className="yA-seat">자리 {p.capacity - 수}</span>}
       </button>
     </div>
   );
@@ -247,7 +248,7 @@ function GoPanel({ p }: { p: Post }) {
     바쁨잡기(true);
     const r = await 보내기(body);
     바쁨잡기(false);
-    if (r === "login") { await loginWithGoogle(); return; }
+    if (r === "login") { await askLogin(); return; }
     if (r === "full") 말잡기("인원이 다 찼어요");
     else if (r !== "ok") 말잡기("안 됐어요. 잠시 뒤 다시 눌러 주세요");
     else 말잡기("");
@@ -278,6 +279,8 @@ function GoPanel({ p }: { p: Post }) {
       <div className="hip-go-panel-act">
         {들어감 ? (
           <button type="button" data-on="1" onClick={() => 방잡기(true)}>대화방</button>
+        ) : 예시(p.authorUid) ? (
+          <button type="button" disabled>예시 글이에요</button>
         ) : 기다림 ? (
           <button type="button" onClick={() => void 누름({ on: false })}>승인 기다리는 중 · 취소</button>
         ) : (
@@ -770,6 +773,8 @@ export default function GatheringBoard({
         // 도배되면 갓 온 사람에게 버려진 판으로 보인다 (댓글·자리는 남아
         // 있으니, 링크로 직접 열면 여전히 닿는다)
         !p.deleted &&
+        // 날 지난 예시 약속은 아예 뺀다 — 빈 판 같아서가 아니라, 없는 사람의 지난 약속이라서(12-30)
+        !(예시(p.authorUid) && !!p.meetDate && p.meetDate < visitDayKey()) &&
         (categoryFilter === "all" || (p.category ?? "together") === categoryFilter)
     );
     // 끌어올린 글(bumpUntil, 🪷3·하루)이 먼저, 그다음 새 글
@@ -778,7 +783,8 @@ export default function GatheringBoard({
     const 오늘 = visitDayKey();
     const 지남 = (p: Post) => (!!p.meetDate && p.meetDate < 오늘 ? 1 : 0);
     list.sort(
-      (a, b) => 지남(a) - 지남(b) || 위(b) - 위(a) || (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0)
+      // 진짜 사람 글이 예시보다 먼저(12-30)
+      (a, b) => 지남(a) - 지남(b) || Number(예시(a.authorUid)) - Number(예시(b.authorUid)) || 위(b) - 위(a) || (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0)
     );
     return list;
   }, [posts, categoryFilter, 찾을말]);
@@ -934,7 +940,7 @@ export default function GatheringBoard({
   const submitComment = async (p: Post, body: string, parentId?: string) => {
     const textBody = body.trim();
     // 손님은 다 쓰고 나서 「다시 눌러 주세요」만 받았다 — 로그인으로 보낸다
-    if (!user) { keepDraft(`go-${p.id}`, body); loginWithGoogle().catch(() => {}); return; }
+    if (!user) { keepDraft(`go-${p.id}`, body); void askLogin(); return; }
     if (!textBody || cBusy) return;
     takeDraft(`go-${p.id}`);
     setCBusy(true);
@@ -979,7 +985,7 @@ export default function GatheringBoard({
   // 댓글 좋아요/싫어요 — 계정당 하나. 갈아타면 앞의 것은 거둬진다.
   const vote = async (p: Post, c: Comment, dir: VoteDir) => {
     // 손님 셈은 서버가 받지 않는다 — 숫자만 오르는 거짓 화면 대신 로그인으로
-    if (!user) { loginWithGoogle().catch(() => {}); return; }
+    if (!user) { void askLogin(); return; }
     const cur = votes[c.id];
     const deltas: { up?: number; down?: number } = {};
     let next: Record<string, VoteDir>;
@@ -1345,7 +1351,7 @@ export default function GatheringBoard({
                 {mine ? (
                   <p className="yA-match-none">아직 이어진 인연이 없어요</p>
                 ) : !user ? (
-                  <button type="button" className="pro-btn" onClick={() => loginWithGoogle().catch(() => {})}>로그인하고 호감 보내기</button>
+                  <button type="button" className="pro-btn" onClick={() => void askLogin()}>로그인하고 호감 보내기</button>
                 ) : dmVisible(user.uid) ? (
                   <button type="button" className="pro-btn" onClick={() => openLantern(p, p.authorUid, p.authorName, p.gender)}>호감 보내기</button>
                 ) : (
@@ -1415,7 +1421,7 @@ export default function GatheringBoard({
               {/* 검수(2026-11-24): 글 안에선 아래 띠가 숨어 손님이 로그인할 길이 없었다 — 글쓰기 칸과 같은 단추 */}
               {!user && (
                 <button
-                  onClick={() => loginWithGoogle().catch(() => {})}
+                  onClick={() => void askLogin()}
                   className="ml-2 rounded-full border border-transparent bg-[#1c1a17] px-2.5 py-1 text-[11px] font-semibold text-white transition-opacity"
                 >
                   로그인
@@ -1456,7 +1462,7 @@ export default function GatheringBoard({
                 로그인은 새로고침 없이 끝나 채워 둔 절·날짜가 그대로 남는다 */}
             {!user ? (
               <button
-                onClick={() => loginWithGoogle().catch(() => {})}
+                onClick={() => void askLogin()}
                 className="rounded-full border border-transparent bg-[#1c1a17] px-4 py-2 text-[12px] font-semibold text-white transition-opacity"
               >
                 로그인

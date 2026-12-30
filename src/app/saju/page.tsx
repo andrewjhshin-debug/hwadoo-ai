@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import HipRoom from "@/components/HipRoom";
 import { auth } from "@/lib/firebase";
-import { loginWithGoogle, watchAuth } from "@/lib/sync";
+import { askLogin } from "@/lib/askLogin";
+import { watchAuth } from "@/lib/sync";
 import { SAJU_FOCUS, SAJU_PRODUCT, ELEMENTS, type SajuInput, type SajuChart } from "@/lib/saju";
 import type { SajuReading } from "@/lib/saju-reading";
 import { BANK_INFO, CONTACT_EMAIL } from "@/lib/config";
@@ -61,7 +62,7 @@ export default function SajuPage() {
       <img className="saju-ink-pavilion" src="/obj/sanshingak-ink-v1.webp" width={960} height={410} alt="산신과 호랑이 그림을 모신 작은 수묵 산신각" />
     </div>
     {error && <p role="alert" className="saju-error">{error}</p>}
-    {user === undefined ? <p role="status">불러오는 중…</p> : !user ? <div className="saju-start"><button type="button" className="saju-primary" disabled={!!busy} onClick={() => void run("login", async () => { await loginWithGoogle(); })}>{busy === "login" ? "들어가는 중…" : "구글로 로그인하고 운세 보기"}</button><p className="saju-sub">무료 · 카카오·네이버는 <Link href="/settings">내 도량</Link>에서</p></div> : <>
+    {user === undefined ? <p role="status">불러오는 중…</p> : !user ? <div className="saju-start"><button type="button" className="saju-primary" disabled={!!busy} onClick={() => void run("login", async () => { await askLogin(); })}>{busy === "login" ? "들어가는 중…" : "로그인하고 운세 보기"}</button><p className="saju-sub">무료</p></div> : <>
       {report && <div className="saju-toolbar"><button type="button" disabled={!!busy} onClick={() => { selection.current = ""; setSelected(""); setCheckout(false); setError(""); }}>다시 빌기</button></div>}
       {!report ? <form className="saju-form" onSubmit={e => { e.preventDefault(); void run("preview", async () => { const version = generation.current; const data = await api("POST", { action: "preview", input, consent }); if (version !== generation.current) return; selection.current = data.id; await refresh(); if (version === generation.current) { setSelected(data.id); setCheckout(false); } }); }}>
         <div className="saju-birth-head"><span>생년월일</span><div className="saju-pills">{(["solar", "lunar"] as const).map(mode => <button type="button" key={mode} aria-pressed={input.calendar === mode} onClick={() => setInput(v => ({ ...v, calendar: mode, leap: false }))}>{mode === "solar" ? "양력" : "음력"}</button>)}</div></div>

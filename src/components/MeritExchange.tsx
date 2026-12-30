@@ -11,8 +11,8 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { onAuthStateChanged, type User } from "firebase/auth";
+import { askLogin } from "@/lib/askLogin";
 import { auth } from "@/lib/firebase";
 import {
   exchangeable,
@@ -167,12 +167,9 @@ export default function MeritExchange() {
         {!user ? (
           <p className="break-keep text-[12px] leading-6 text-hanji-dim">
             로그인하면 바꿀 수 있어요.
-            <Link
-              href="/settings"
-              className="ml-1.5 text-gold underline-offset-4 hover:underline"
-            >
-              내 도량
-            </Link>
+            <button type="button" onClick={() => void askLogin()} className="ml-1.5 text-gold underline-offset-4 hover:underline">
+              로그인
+            </button>
           </p>
         ) : can < 1 ? (
           <p className="break-keep text-[12px] leading-6 text-hanji-faint">

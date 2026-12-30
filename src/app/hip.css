@@ -221,6 +221,7 @@ html[data-theme="light"] {
     color: #17140f;
   }
   /* 다만 **먹으로 채운** 알약 위에서는 반대다 */
+  [class~="bg-gold"][class~="text-ink"],
   [class~="bg-hanji"][class~="text-ink"] {
     color: #f6f3ec;
   }
@@ -1101,13 +1102,13 @@ html[data-theme="light"] {
       #fbfaf8;
   }
   .hip-chips button[data-on="1"] {
-    border-color: #ef7ba4;
+    border-color: #1c1a17;
     color: #17140f;
-    background: rgba(242, 120, 159, 0.12);
+    background: rgba(26, 23, 20, 0.06);
   }
   .hip-switch[data-on="1"] {
-    background: #ef7ba4;
-    border-color: #ef7ba4;
+    background: #1c1a17;
+    border-color: #1c1a17;
   }
   .hip-switch[data-on="1"] i {
     background: #fff;
@@ -1405,15 +1406,15 @@ html[data-theme="light"] {
   [class~="rounded-[16px]"] { border-radius: 26px; }
   [class~="rounded-[18px]"] { border-radius: 30px; }
 
-  /* ── 빛깔 — 금 자리에 분홍, 알림 자리에 민트 ──
-     금은 먹빛 위의 색이다. 흰 위에서는 힘이 없다. 이 판의 점은 분홍이다. */
-  html [class~="text-gold"] { color: #d9628d; }
+  /* ── 빛깔 — 글자는 흰 바탕에서 읽히는 금, 채움은 먹, 알림 자리에 민트 ──
+     한동안 금 자리를 다 분홍으로 갈았는데, 분홍은 연꽃 자리만이다(12-30 에 거뒀다) */
+  html [class~="text-gold"] { color: #a9792a; }
   /* 작은 머리말(text-gold-soft)까지 분홍이면 앱 전체가 분홍 글씨투성이다 — 분홍은 연꽃 자리만. 머리말은 흰 바탕에서 읽히는 금 */
   html [class~="text-gold-soft"] { color: #a9792a; }
-  html [class~="border-gold"] { border-color: #ef7ba4; }
-  html [class~="bg-gold"] { background-color: #ef7ba4; }
+  html [class~="border-gold"] { border-color: #1c1a17; }
+  html [class~="bg-gold"] { background-color: #1c1a17; }
   html [class~="bg-gold/10"],
-  html [class~="bg-gold/15"] { background-color: rgba(242, 120, 159, 0.1); }
+  html [class~="bg-gold/15"] { background-color: rgba(169, 121, 42, 0.1); }
   html [class~="text-vermilion"] { color: #2fa98f; }
 
   /* ── 아래 띠 · 머리띠 — 흰 판 위에 떠 있게 ── */
@@ -2179,8 +2180,8 @@ html[data-theme="light"] {
     color: #8b8175;
   }
   .hip-bells button[data-on="1"] {
-    border-color: #ef7ba4;
-    background: rgba(242, 120, 159, 0.1);
+    border-color: #1c1a17;
+    background: rgba(26, 23, 20, 0.06);
     color: #17140f;
   }
 }
@@ -3735,11 +3736,11 @@ html[data-theme="light"] {
   #sb_aura stop { stop-color: #5cc2ac !important; }
   #sb_aura stop:first-child { stop-opacity: 0.34 !important; }
   svg circle[fill="url(#sb_aura)"] { opacity: 0.9; }
-  /* 고리와 파문 — 분홍 */
-  main svg circle[stroke="var(--color-gold)"] { stroke: #ef7ba4 !important; }
+  /* 고리와 파문 — 금 */
+  main svg circle[stroke="var(--color-gold)"] { stroke: #dda01c !important; }
 
-  /* 백팔배 — 손잡이(슬라이더)까지 분홍으로 */
-  [class*="accent-[#D9B45B]"] { accent-color: #ef7ba4; }
+  /* 손잡이(슬라이더)·체크 — 먹 */
+  [class*="accent-[#D9B45B]"] { accent-color: #1c1a17; }
 }
 
 /* 연꽃 — 꽃잎은 가늘게, 연밥은 꽃잎이 겹치는 자리까지.
@@ -6511,7 +6512,7 @@ html[data-theme="light"] {
   .hip-yeon-agree input {
     width: 19px;
     height: 19px;
-    accent-color: #ef7ba4;
+    accent-color: #1c1a17;
     flex: 0 0 auto;
   }
   .hip-yeon-row[data-off="1"] { opacity: 0.4; }

@@ -25,7 +25,8 @@ import YeonWaiting from "@/components/YeonWaiting";
 import InyeonThread from "@/components/InyeonThread";
 import LikeSheet from "@/components/LikeSheet";
 import { useConfirm } from "@/components/Confirm";
-import { loginWithGoogle, watchAuth } from "@/lib/sync";
+import { askLogin } from "@/lib/askLogin";
+import { watchAuth } from "@/lib/sync";
 import { 나이, 내프로필, 물음들, type 인연프로필 } from "@/lib/yeon";
 import {
   오늘뽑기,
@@ -256,7 +257,7 @@ export default function TodayInyeonPage() {
     if (act === "hap" && !가안인가) { 호감대상잡기({ uid: 이.uid, name: 이.name || "도반", sex: 이.sex || "" }); return; }
     // 가안은 서버에 없는 사람이다. 물으면 not-today 가 돌아온다
     // 손님이 가안에 호감을 누르면 가짜 「닿았습니다」 대신 로그인으로(12-23 점검: 속은 기분)
-    if (가안인가 && act === "hap" && !있나) { loginWithGoogle().catch(() => {}); return; }
+    if (가안인가 && act === "hap" && !있나) { void askLogin(); return; }
     if (가안인가) {
       닿은이잡기(이);
       치우기(이.uid);

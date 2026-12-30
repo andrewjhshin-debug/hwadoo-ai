@@ -18,7 +18,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { User } from "firebase/auth";
 import { isAdminAccount } from "@/lib/config";
-import { loginWithGoogle, watchAuth } from "@/lib/sync";
+import { askLogin } from "@/lib/askLogin";
+import { watchAuth } from "@/lib/sync";
 import { useConfirm } from "@/components/Confirm";
 import { TEMPLES } from "@/lib/pilgrimage";
 import { here as whereAmI, nearestTemple, type Spot } from "@/lib/templeProof";
@@ -466,7 +467,7 @@ function Composer({
             <div className="rounded-[16px] border border-ink-3 px-5 py-10 text-center">
               <p className="text-[13px] text-hanji-dim">시절인연은 로그인한 분만 걸 수 있습니다.</p>
               <button
-                onClick={() => void loginWithGoogle()}
+                onClick={() => void askLogin()}
                 className="mt-4 rounded-full bg-[#1c1a17] font-semibold text-white px-5 py-2.5 text-[13px]"
               >
                 로그인하고 걸기

@@ -9,13 +9,12 @@
 // (뒷방의 손질을 읽지 못하면 내장 어록 그대로 조용히 보인다)
 //
 // 어록 문장은 한 글자도 손대지 않는다 — 그게 이 화면의 내용이다.
-// 바꾼 것은 담는 그릇뿐: 한 구절에 카드 하나, 스승은 금빛 뱃지 한 글자,
-// 여섯째 구절부터는 <details> 로 접는다. 스물여섯 구절이 한 번에
-// 쏟아지면 첫 구절조차 읽히지 않는다. 접은 것은 지운 것이 아니다.
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useState } from "react";
-import { Dharmachakra } from "@/components/icons";
+import BackLink from "@/components/BackLink";
+import HipRoom from "@/components/HipRoom";
+import s from "./masters.module.css";
 import { randomSaying, SAYINGS, splitSentences, type Saying } from "@/lib/sayings";
 import { fetchAdminContent, mergeSayings } from "@/lib/adminContent";
 
@@ -52,36 +51,32 @@ export default function MastersPage() {
     });
   };
 
-  // 형: 「선지식은 중요하다 — 무게감 있고 신비롭게」. 갈래·구절 수 같은 말은 걷는다.
+  // 형: 「선지식은 중요하다 — 무게감 있고 신비롭게」. 무게는 먹 판 하나가 진다. 갈래·구절 수 같은 말은 걷는다.
   return (
-    <div className="hip-masters">
-      <header>
-        <p>善知識</p>
-      </header>
+    <HipRoom here="/masters" lanes={false} rail="/settings"><main className="pro-page">
+      <h1 className="pro-title"><BackLink />선지식</h1>
 
       {saying && (
-        <section className="hip-masters-now">
+        <section className={s.now}>
           <blockquote key={saying.text}>
             {splitSentences(saying.text).map((line, i) => <span key={i}>{line}</span>)}
           </blockquote>
-          <p className="hip-masters-who">
+          <p className={s.who}>
             {saying.name}
             {saying.source && <small>『{saying.source}』</small>}
           </p>
-          <button onClick={another}>다른 한마디</button>
+          <button type="button" onClick={another}>다른 한마디</button>
         </section>
       )}
 
-      <div className="hip-masters-rule" aria-hidden><Dharmachakra className="h-4 w-4" /></div>
-
-      <section className="hip-masters-shelf">
-        {pool.map((s, i) => (
-          <figure key={`${s.name}-${i}`}>
-            <blockquote>{splitSentences(s.text).map((line, j) => <span key={j}>{line}</span>)}</blockquote>
-            <figcaption>{s.name}{s.source && <small>『{s.source}』</small>}</figcaption>
+      <section className={s.shelf}>
+        {pool.map((x, i) => (
+          <figure key={`${x.name}-${i}`}>
+            <blockquote>{splitSentences(x.text).map((line, j) => <span key={j}>{line}</span>)}</blockquote>
+            <figcaption>{x.name}{x.source && <small>『{x.source}』</small>}</figcaption>
           </figure>
         ))}
       </section>
-    </div>
+    </main></HipRoom>
   );
 }

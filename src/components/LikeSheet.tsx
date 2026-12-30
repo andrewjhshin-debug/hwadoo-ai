@@ -6,7 +6,8 @@ import Link from "next/link";
 import { flowEvent } from "@/lib/flow-events";
 import { useEffect, useState } from "react";
 import type { User } from "firebase/auth";
-import { watchAuth, loginWithGoogle } from "@/lib/sync";
+import { askLogin } from "@/lib/askLogin";
+import { watchAuth } from "@/lib/sync";
 import { keepDraft, takeDraft } from "@/lib/draft";
 import { isAdminAccount } from "@/lib/config";
 import { LIKE, LIKE_SINCERE } from "@/lib/dmLadder";
@@ -30,7 +31,7 @@ export default function LikeSheet({ to, name, sex, onClose, onDone }: { to: stri
     if (상태 === "busy") return;
     상태잡기("busy");
     const r = await 호감보내기(to, 말, sincere);
-    if (r === "login") { 상태잡기(""); keepDraft(`like-${to}`, 말); await loginWithGoogle(); return; }
+    if (r === "login") { 상태잡기(""); keepDraft(`like-${to}`, 말); await askLogin(); return; }
     takeDraft(`like-${to}`);
     if (r === "need-lotus") { 상태잡기("lotus"); return; }
     if (r === "fail") { 상태잡기("fail"); return; }

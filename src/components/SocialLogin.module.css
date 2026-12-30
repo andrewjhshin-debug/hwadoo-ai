@@ -1,11 +1,17 @@
-.row { display: flex; gap: 8px; width: 100%; margin-top: 8px; }
+.col { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .btn {
-  flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
-  height: 44px; border: 0; border-radius: 999px; font-size: 14px; font-weight: 600; letter-spacing: 0;
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; height: 50px; border: 0; border-radius: var(--pro-r, 14px); font: 600 15px/1 var(--font-sans); letter-spacing: -0.01em; cursor: pointer;
 }
-.btn svg { width: 16px; height: 16px; }
-.btn:active { transform: scale(.97); }
+.btn svg { width: 18px; height: 18px; }
+.btn:active { opacity: .8; }
+.btn:disabled { opacity: .5; cursor: default; }
 .btn:focus-visible { outline: 2px solid #1c1a17; outline-offset: 2px; }
+.btn em { position: absolute; right: 14px; font: 500 11.5px/1 var(--font-sans); opacity: .75; }
 .kakao { background: #fee500; color: rgba(0, 0, 0, .85); }
 .naver { background: #03c75a; color: #fff; }
-.naver svg { width: 12px; height: 12px; }
+.naver svg { width: 14px; height: 14px; }
+.google { background: #fff; color: #1f1f1f; box-shadow: inset 0 0 0 1px #d9d2c8; }
+.bad { margin: 4px 0 0; text-align: center; font: 400 13px/1.5 var(--font-sans); color: #b3372c; }
+.law { margin: 6px 0 0; text-align: center; font: 400 12px/1.6 var(--font-sans); color: var(--pro-faint, #857c70); }
+.law a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

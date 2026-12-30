@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { askLogin } from "@/lib/askLogin";
 import { auth } from "@/lib/firebase";
 import { watchAuth } from "@/lib/sync";
 import { DAILY_TOTAL_CAP, MERIT_EVENT, fillToday, todayRoom } from "@/lib/merit";
@@ -85,7 +85,7 @@ export default function DailyLotusReward() {
 
   if (!open) return status === "idle" || (status === "login" && hushed) ? null : <div className="daily-lotus-status" role="status">
     <Yeonkkot className="h-6 w-6" />
-    {status === "claiming" ? <span>연꽃을 받는 중…</span> : status === "login" ? <><span>오늘 몫을 채웠어요.</span><Link href="/settings">로그인하고 연꽃 받기</Link><button type="button" aria-label="닫기" onClick={() => { sessionStorage.setItem("hwadu-lotus-hush", new Date().toDateString()); setHushed(true); }} style={{ background: "transparent", color: "#9a8e82" }}>✕</button></> : <><span>연꽃 지급을 확인하지 못했어요.</span><button type="button" onClick={() => void check(true)}>다시 받기</button></>}
+    {status === "claiming" ? <span>연꽃을 받는 중…</span> : status === "login" ? <><span>오늘 몫을 채웠어요.</span><button type="button" onClick={() => void askLogin()}>로그인하고 연꽃 받기</button><button type="button" aria-label="닫기" onClick={() => { sessionStorage.setItem("hwadu-lotus-hush", new Date().toDateString()); setHushed(true); }} style={{ background: "transparent", color: "#9a8e82" }}>✕</button></> : <><span>연꽃 지급을 확인하지 못했어요.</span><button type="button" onClick={() => void check(true)}>다시 받기</button></>}
   </div>;
   return <div className="daily-lotus-veil">
     <section className="daily-lotus-card" role="dialog" aria-modal="true" aria-labelledby="daily-lotus-title">

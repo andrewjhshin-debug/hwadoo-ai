@@ -29,7 +29,8 @@ import {
   fetchMyThreads,
   DM_SEEN_EVENT,
 } from "@/lib/dm";
-import { loginWithGoogle, logout, watchAuth } from "@/lib/sync";
+import { askLogin } from "@/lib/askLogin";
+import { logout, watchAuth } from "@/lib/sync";
 import { initPresence } from "@/lib/presence";
 import LotusCount from "@/components/LotusCount";
 import SoundMuteToggle from "@/components/SoundMuteToggle";
@@ -218,13 +219,8 @@ export default function Sidebar() {
 
   const handleLogin = async () => {
     setLoginBusy(true);
-    try {
-      await loginWithGoogle();
-    } catch {
-      // 팝업 닫힘 등 — 조용히 넘어간다
-    } finally {
-      setLoginBusy(false);
-    }
+    await askLogin();
+    setLoginBusy(false);
   };
 
   // 눌린 대로 그 화면을 연다 — 모바일 서랍은 항상 닫고, 같은 경로여도 이동한다
@@ -647,13 +643,13 @@ export default function Sidebar() {
               <button
                 onClick={handleLogin}
                 disabled={loginBusy}
-                title="구글로 로그인"
+                title="로그인"
                 className={`flex w-full items-center gap-2.5 rounded-[10px] border border-ink-3 py-2.5 text-[13.5px] text-hanji-dim transition-colors hover:text-hanji disabled:opacity-50 ${
                   slim ? "justify-center px-0" : "px-3"
                 }`}
               >
                 <Person className="h-4 w-4" />
-                {!slim && (loginBusy ? "여는 중…" : "구글로 로그인")}
+                {!slim && (loginBusy ? "여는 중…" : "로그인")}
               </button>
               {!slim && (
                 <p className="mt-2 px-1 text-[11px] leading-5 text-hanji-faint">

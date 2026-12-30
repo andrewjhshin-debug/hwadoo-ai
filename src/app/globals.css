@@ -1159,27 +1159,6 @@ body:has(.hip-hall) .hip-daybar, body:has(.hip-gather-page) .hip-daybar { displa
 .hip-yeon-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px; }
 .hip-yeon-badges span { padding: 3px 9px; border-radius: 999px; background: #eef7f2; color: #2f7a57; font-size: 11.5px; }
 
-/* 선지식 — 앱의 연분홍 종이 위에, 한마디만 깊은 먹자주 판에. 무겁고 고요하게, 앱과 한 결로.
-   형: 「무게감 있고 신비롭게」「앱 톤과 어울리게」 */
-.hip-masters { padding: 56px 20px 140px; color: #2a2326; }
-.hip-masters header p { text-align: center; font-family: var(--font-serif); font-size: 13px; letter-spacing: .9em; color: #c0457a; }
-.hip-masters-now { margin-top: 28px; min-height: 56vh; padding: 56px 28px 44px; border-radius: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-  background: radial-gradient(90% 60% at 50% 0%, rgba(242,120,159,.22), transparent 70%), radial-gradient(80% 50% at 50% 100%, rgba(201,164,92,.16), transparent 70%), linear-gradient(180deg, #3a2a31, #1f1619);
-  box-shadow: 0 24px 60px rgba(58,32,44,.28); color: #f6ede4; }
-.hip-masters-now blockquote { font-family: var(--font-serif); font-weight: 300; font-size: 22px; line-height: 1.9; word-break: keep-all; color: #fbf3ea; text-shadow: 0 0 26px rgba(242,170,190,.3); animation: hip-masters-in 2.4s ease both; }
-.hip-masters-now blockquote span, .hip-masters-shelf blockquote span { display: block; }
-.hip-masters-who { margin-top: 32px; font-family: var(--font-serif); font-size: 13px; letter-spacing: .3em; color: #e8c58a; animation: hip-masters-in 2.4s .6s ease both; }
-.hip-masters-who small { display: block; margin-top: 6px; font-size: 11px; letter-spacing: .2em; color: #b59a86; }
-.hip-masters-now button { margin-top: 44px; padding: 11px 32px; border: 1px solid rgba(232,197,138,.5); border-radius: 999px; background: transparent; color: #e8c58a; font-size: 12.5px; letter-spacing: .4em; }
-.hip-masters-now button:active { background: rgba(232,197,138,.14); }
-.hip-masters-rule { display: flex; justify-content: center; margin: 48px 0 32px; color: #c0457a; opacity: .45; }
-.hip-masters-shelf { display: flex; flex-direction: column; gap: 36px; padding: 0 6px; }
-.hip-masters-shelf figure { margin: 0; padding-left: 14px; border-left: 2px solid #f6c9d7; }
-.hip-masters-shelf blockquote { font-family: var(--font-serif); font-weight: 400; font-size: 16px; line-height: 1.9; word-break: keep-all; color: #2a2326; }
-.hip-masters-shelf figcaption { margin-top: 10px; font-size: 12px; letter-spacing: .2em; color: #c0457a; }
-.hip-masters-shelf small { margin-left: 6px; font-size: 11px; color: #9a8f92; }
-@keyframes hip-masters-in { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: none; } }
-body:has(.hip-masters) .hip-daybar { display: none; }
 /* 인연판은 게시판이 본질 — 문 둘은 얇게, 바로 글로 */
 .hip-yeon-doors { margin-bottom: 4px !important; padding: 6px 0 !important; }
 .hip-yeon-doors a { padding: 7px 10px !important; font-size: 13.5px !important; }
@@ -1647,11 +1626,11 @@ textarea[data-short="1"] + .hip-qa-min { display: block; }
 /* ── 폰 검수 ── */
 /* 머리띠(HipHeader) 없는 옛 판 — 「오늘의 공덕」 띠가 제목 위에 얹혔다(굿즈·비움·간화선·순례·외우기·약관…).
    띠가 보이는 판이면 그만큼 본문을 내린다. 띠를 숨기는 판(법당·인연·선지식·알림)은 빼고 */
-@media (max-width: 767px) {
+@media (min-width: 0px) { /* 12-30: 폰 폭에만 걸려 있어 PC 에서 약관·연꽃·랭킹 들 제목이 머리글에 깔렸다 */
   /* 본문을 내리는 대신 **굴림 통을 머리 아래에서 시작**시킨다 — 본문만 내리면 굴리는 순간 글이 투명한 머리·공덕 띠 밑으로
      흘러 들어가 글자끼리 포개졌다(약관·순례·차 한 잔·랭킹·서고…). 시작선은 HipRoom 판의 머리 자리(.hip-header-slot)와 같다.
      머리와 띠를 둘 다 걷는 판(체험하기·대시보드·제 머리를 따로 세우는 쪽지)은 뺀다 */
-  body:not(:has(.hip-room, .hip-hall, .hip-gather-page, .hip-masters, .hip-alerts, .try-page, main.desk, .yA-head-slot)) #scroll-box { margin-top: calc(var(--hip-header-top, 18px) + var(--hip-header-height, 40px) + 38px); }
+  body:not(:has(.hip-room, .hip-hall, .hip-gather-page, .hip-alerts, .try-page, main.desk, .yA-head-slot)) #scroll-box { margin-top: calc(var(--hip-header-top, 18px) + var(--hip-header-height, 40px) + 38px); }
 }
 /* 알림 — 제 머리(← 알림)가 있으니 공덕 띠를 걷고, 폭을 끝까지 */
 body:has(.hip-alerts) .hip-daybar { display: none !important; }
@@ -1798,7 +1777,7 @@ body:has(.hip-only) :is(.dharma-sheet, .dharma-scrim) { display: none; }
 .dharma-today a { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px; border-radius: 14px; background: #f7f4ef; color: #1a1a1c; font-size: 12px; text-decoration: none; text-align: center; }
 .dharma-today a i { width: 18px; height: 18px; border-radius: 50%; border: 1.6px solid #ddd6cb; display: grid; place-items: center; font-style: normal; font-size: 10px; color: #fff; }
 .dharma-today a[data-done="1"] { color: #9aa0a8; }
-.dharma-today a[data-done="1"] i { background: #f2789f; border-color: #f2789f; }
+.dharma-today a[data-done="1"] i { background: #1c1a17; border-color: #1c1a17; }
 .dharma-today a span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .dharma-today a small { font-size: 10.5px; color: #9aa0a8; }
 .dharma-rooms { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
@@ -1820,8 +1799,12 @@ body:has(.hip-only) :is(.dharma-sheet, .dharma-scrim) { display: none; }
 
 /* 홈의 오늘의 수행 세 칸 — 흰 카드(낮 팔레트). 법륜 판의 것과 같은 칸 */
 .hip-garden-today { width: 100%; }
-.hip-garden-today .dharma-today { margin-bottom: 12px; min-height: 62px; }
-.hip-garden-today .dharma-today a { background: #fff; box-shadow: 0 2px 10px rgba(26,23,20,.06); }
+/* 첫 화면 — 물음과 단추가 먼저, 오늘 할 일은 그 아래 가는 줄 셋(12-30) */
+.hip-garden-today .dharma-today { flex-direction: column; gap: 0; margin: 20px 0 6px; min-height: 139px; border-top: 1px solid var(--pro-line); }
+.hip-garden-today .dharma-today a { flex: none; flex-direction: row; gap: 12px; height: 46px; padding: 0 2px; border-radius: 0; border-bottom: 1px solid var(--pro-line); background: none; font: 500 14.5px/1 var(--font-sans); }
+.hip-garden-today .dharma-today a small { margin-left: auto; font-size: 13.5px; color: var(--pro-sub); }
+.hip-garden-today .dharma-today a:not([data-done]):not(:has(small))::after { content: "›"; margin-left: auto; font-size: 17px; color: #bdb5aa; }
+.hip-screen:has(.hip-garden-today) .hip-ask { margin-top: 18px; font-size: 29px; }
 /* 오늘의 공덕 이름표 옆 숫자·며칠째 */
 .hip-daybar-label b { font-weight: 600; color: #e03a78; }
 .hip-daybar-label em { font-style: normal; margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: #fff; color: #b07d26; box-shadow: 0 0 0 1px rgba(176,125,38,.25); }
@@ -1829,7 +1812,7 @@ body:has(main.desk) .hip-daybar { display: none !important; }
 
 /* 늘 깔린 머리띠(GlobalHeader) — 방이 제 머리띠를 그리면 숨고, 머리띠를 일부러 걷은 방에서도 숨는다 */
 .hip-global-header:has(~ .hip-app-header) { display: none !important; }
-body:is(:has(.hip-hall), :has(.hip-gather-page), :has(.hip-masters), :has(.hip-alerts), :has(.try-page), :has(.hasim-solo), :has(.mung-sit), :has(main.desk)) .hip-global-header,
+body:is(:has(.hip-hall), :has(.hip-gather-page), :has(.hip-alerts), :has(.try-page), :has(.hasim-solo), :has(.mung-sit), :has(main.desk)) .hip-global-header,
 html[data-focus="1"] .hip-global-header { display: none !important; }
 /* 청옥 금룡 — 용이 고리 오른쪽 끝 가까이 서면 폭이 판(hip-screen-mid, 양옆 26px 여백) 끝에서 잘렸다.
    고리는 다른 염주와 같은 크기 그대로 두고(형: 「옥이 작다, 각도가 다르다」), 그 판을 바깥 통 여백(26px)만큼 양옆으로 넓혀 화면 끝까지 쓰게 한다 */

@@ -17,6 +17,7 @@ import Link from "next/link";
 import { addMerit, loadMerit, MERIT_VALUE, stageOf } from "@/lib/merit";
 import { grantCharm } from "@/lib/charm";
 import { buzz, clickBead, strikeMoktak } from "@/lib/sound";
+import { askLogin } from "@/lib/askLogin";
 import { auth } from "@/lib/firebase";
 import {
   loadSutra,
@@ -247,11 +248,10 @@ function Board({
                 "연꽃을 챙기는 중이에요…"
               ) : (
                 <>
-                  한 번도 보지 않고 외웠어요. 연꽃은 로그인해야 받을 수 있어요 —{" "}
-                  <Link href="/settings" className="text-gold underline underline-offset-2">
-                    내 도량
-                  </Link>
-                  에서 들어오세요.
+                  한 번도 보지 않고 외웠어요. 연꽃은 로그인해야 받을 수 있어요.{" "}
+                  <button type="button" onClick={() => void askLogin()} className="text-gold underline underline-offset-2">
+                    로그인
+                  </button>
                 </>
               )}
             </p>

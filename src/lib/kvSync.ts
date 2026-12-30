@@ -25,6 +25,7 @@ const DENY = [
   // 이 기기에만 맞는 것 — 소리 길·진동·알림 토큰·걸음 센서·설치·캐시·쓰다 만 글
   "hwadoo.sound", "hwadoo-sound", "hwadoo.vibe-off", "hwadoo-theme", "hwadu.push.", "hwadu.posts.cache",
   "hwadu.hip.swipe", "hwadoo-presence", "hwadoo-install", "hwadoo-sidebar", "hwadu.walking.",
+  "hwadu.login.", // 지난번 로그인 길 — 이 기기 이야기
   "hwadu.invite-ref", "hwadu.freshen", "hwadu.hoe.", "hwadoo-notes-draft", "hwadoo-draft-", "hwadu.kv.",
   // 다니는 절 = 종교(민감정보) — 따로 동의받기 전엔 계정에 싣지 않는다(개인정보 방침 1-1)
   "hwadu.card.v1",

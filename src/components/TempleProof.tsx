@@ -14,7 +14,7 @@ import { useEffect, useState } from "react";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { MY_TEMPLE_EVENT, myTempleName } from "@/lib/myTemple";
-import { loginWithGoogle } from "@/lib/sync";
+import { askLogin } from "@/lib/askLogin";
 import { CHARM_BY_ID, GRADE } from "@/lib/charm";
 import {
   daysAgoLabel,
@@ -84,7 +84,7 @@ export default function TempleProof({
     if (busy) return;
     // 검수(2026-11-24): 손님에겐 눌러도 아무 일 없는 단추였다 — 누르면 로그인부터
     if (!user) {
-      await loginWithGoogle().catch(() => {});
+      await askLogin();
       return;
     }
     setBusy(true);

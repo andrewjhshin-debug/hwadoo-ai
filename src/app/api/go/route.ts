@@ -72,6 +72,8 @@ export async function POST(req: Request) {
     // 날 지난 약속엔 새로 손 못 든다(취소·승인은 된다)
     if (on && 글.authorUid !== uid && typeof 글.meetDate === "string" && 글.meetDate < 오늘) return Response.json({ error: "past" }, { status: 400 });
     const 글쓴이 = 글.authorUid === uid;
+    // 예시 글엔 신청을 안 받는다 — 승인해 줄 사람이 없다(취소는 된다). 12-30
+    if (on && !글쓴이 && 글.authorUid?.startsWith("hwaduSample")) return Response.json({ error: "sample" }, { status: 409 });
     const 누구 = typeof b?.uid === "string" && UID.test(b.uid) ? b.uid : "";
     const out = await db.runTransaction(async (tx) => {
       const cur = ((await tx.get(ref)).data() ?? {}) as { people?: Record<string, 가는사람>; wait?: Record<string, 가는사람> };

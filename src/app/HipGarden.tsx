@@ -1,5 +1,4 @@
 "use client";
-import SocialLogin from "@/components/SocialLogin";
 import { Share } from "@/components/icons";
 import Ticking from "@/components/Ticking";
 import { formatCountdown } from "@/lib/store";
@@ -145,18 +144,10 @@ export function HipGardenEmpty({
   audience,
   onAudience,
   onReceive,
-  join,
 }: {
   audience: "adult" | "student";
   onAudience: (a: "adult" | "student") => void;
   onReceive: () => void;
-  /** 손님이 단추를 눌렀을 때 — 문을 연다. 아니면 null */
-  join?: {
-    busy: boolean;
-    error: string;
-    onJoin: () => void;
-    onClose: () => void;
-  } | null;
 }) {
   return (
     <HipShell here="/">
@@ -188,6 +179,7 @@ export function HipGardenEmpty({
           </div>
 
         <div className="hip-law-roll">
+        <div className="hip-law-page">
         <div className="hip-screen-mid">
           {/* ── 큰 것 하나 — 연꽃 ──
               형: 「오늘의 물음을 받으시겠습니까에서 불상 치워버리고」.
@@ -245,8 +237,6 @@ export function HipGardenEmpty({
         {/* 뜰에는 소리가 **한 줄도** 없었다. 들어와서 맨 처음 누르는
             자리가 이것인데 아무 소리도 안 나니, 형에게는 앱 전체가
             벙어리로 읽혔다. 물음이 건너오는 순간에 경쇠 한 번. */}
-        {/* 형: 「적용해」 — 오늘의 수행 세 칸을 첫 화면에. 들어오자마자 오늘 할 일이 보인다 */}
-        <div className="hip-garden-today"><TodayStrip /></div>
         <button
           onClick={() => {
             strikeBell(0.45);
@@ -256,42 +246,11 @@ export function HipGardenEmpty({
         >
           새 화두 받기
         </button>
+        {/* 형: 「적용해」 — 오늘의 수행 세 칸을 첫 화면에. 들어오자마자 오늘 할 일이 보인다 */}
+        <div className="hip-garden-today"><TodayStrip /></div>
+        </div>
         <LawLine />
         </div>
-
-        {/* ── 문 ──
-            형: 「로그인 화면은 오늘의 물음을 받으시겠습니까가 좋겠다.
-            대신 그거 로그인 안 한 상태에서 눌리면 가입부터 유도」.
-            화면을 따로 만들지 않는다. 이 화면이 곧 로그인 화면이고,
-            손님이 단추를 눌렀을 때에야 문이 열린다 — 들어오기 전에
-            문지기부터 만나는 앱은 되고 싶지 않다. */}
-        {join && (
-          <div className="hip-gate" role="dialog" aria-label="시작하기">
-            <button
-              className="hip-gate-veil"
-              onClick={join.onClose}
-              aria-label="닫기"
-            />
-            <div className="hip-gate-card">
-              {/* 형: 「이 말 없애고」 — 「물음은 받는 이가 있어야 건네집니다」.
-                  바로 위에 「오늘의 물음을 받으시겠습니까」가 이미 있는데
-                  그 아래 또 한 마디를 얹고 있었다. 같은 말을 두 번 하면
-                  둘 다 안 읽힌다. 단추 하나면 족하다. */}
-              <button
-                onClick={join.onJoin}
-                disabled={join.busy}
-                className="hip-strike"
-              >
-                {join.busy ? "여는 중" : "구글로 시작하기"}
-              </button>
-              <SocialLogin />
-              {join.error && <p className="hip-gate-bad">{join.error}</p>}
-              <button onClick={join.onClose} className="hip-gate-later">
-                다음에
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     </HipShell>
   );

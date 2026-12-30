@@ -25,7 +25,8 @@ import {
 import Question from "@/components/Question";
 import { KeepSentence } from "@/components/SavedSentences";
 import { HipGardenEmpty, HipGardenHolding, HipGardenOnly } from "./HipGarden";
-import { loginWithGoogle, watchAuth } from "@/lib/sync";
+import { askLogin } from "@/lib/askLogin";
+import { watchAuth } from "@/lib/sync";
 import { fetchPublicHwadu, markSeen, type PublicHwadu } from "@/lib/thrown";
 import { plainThoughts } from "@/lib/thoughts";
 import {
@@ -160,9 +161,6 @@ export default function Home() {
   // 화면을 따로 만들지 않는다 — 이 화면이 곧 로그인 화면이다.
   // 손님인지 아닌지는 단추를 눌렀을 때에야 갈린다.
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
-  const [askJoin, setAskJoin] = useState(false);
-  const [joinBusy, setJoinBusy] = useState(false);
-  const [joinErr, setJoinErr] = useState("");
   // 들어올 때의 연출을 **처음 한 번만** 튼다. 화두만 보기를 한 번이라도
   // 다녀오면 그 뒤로는 그냥 화면이 있다 — 형: 「두둥 하면서 튀지 말고」
   const [seenOnce, setSeenOnce] = useState(false);
@@ -256,35 +254,6 @@ export default function Home() {
   // 도량 단추(DoryangMenu)가 그 표를 보고 스스로 사라진다(globals.css).
   // 두 부품 모두 이 화면 밖에 사는지라, 여기서 직접 감출 길이 없다.
   useEffect(() => watchAuth((u) => setSignedIn(!!u)), []);
-
-  const join = async () => {
-    setJoinBusy(true);
-    setJoinErr("");
-    // 「여는 중」에 영영 멈추지 않게 — 형이 본 게 그 꼴이었다.
-    // 리다이렉트로 가면 이 창은 곧 떠나니 이 시계는 울릴 일이 없고,
-    // 팝업이 소리 없이 막히면 열두 셈 뒤에 단추를 되돌려 준다.
-    const 시계 = setTimeout(() => {
-      setJoinBusy(false);
-      setJoinErr("창이 열리지 않았습니다. 브라우저에서 팝업을 허용하거나, 사파리·크롬으로 열어 주세요.");
-    }, 12_000);
-    try {
-      await loginWithGoogle();
-      setAskJoin(false);
-    } catch (e) {
-      const code = (e as { code?: string })?.code ?? "";
-      setJoinErr(
-        code === "auth/popup-blocked"
-          ? "팝업이 막혔습니다. 브라우저에서 팝업을 허용해 주세요."
-          : code === "auth/popup-closed-by-user" ||
-              code === "auth/cancelled-popup-request"
-            ? "창이 닫혔습니다. 다시 해 보세요."
-            : "지금은 들어가지 못했습니다. 잠시 뒤에 다시."
-      );
-    } finally {
-      clearTimeout(시계);
-      setJoinBusy(false);
-    }
-  };
 
   useEffect(() => {
     document.documentElement.dataset.focus = focusMode ? "1" : "";
@@ -546,11 +515,6 @@ export default function Home() {
            손님이 받은 화두는 서랍에 주인 없이 쌓였다가, 나중에 들어오면
            sync.ts 가 그 계정의 것으로 합쳐 준다 — 잃지 않는다. */
         onReceive={receive}
-        join={
-          askJoin
-            ? { busy: joinBusy, error: joinErr, onJoin: join, onClose: () => setAskJoin(false) }
-            : null
-        }
       />
       <div className="relative hidden flex-1 flex-col items-center justify-start px-5 pb-16 pt-6 text-center md:flex sm:justify-center sm:py-16">
         {/* 폰은 이름이 주인공이라 표식을 한 단 줄인다. 웹은 원래대로 */}
@@ -871,7 +835,8 @@ export default function Home() {
                 {draft.length}/500
               </span>
               <button
-                onClick={() => (signedIn === false ? setAskJoin(true) : saveJournal())}
+                onClick={() => /* 받아 읽는 데까지는 안 묻고, 남기려 할 때 묻는다. 쓰던 글은 그대로 있다 */
+                  (signedIn === false ? void askLogin("회향은 계정에 남습니다") : saveJournal())}
                 disabled={!draft.trim()}
                 className="btn-obang tap shrink-0 rounded-full px-7 py-3 text-[13px] tracking-[0.2em] text-hanji transition-opacity enabled:hover:opacity-90 disabled:opacity-30"
               >
@@ -881,24 +846,6 @@ export default function Home() {
           </div>
         </div>
 
-        {/* 손님이 회향을 누른 자리 — 여기서만 문이 열린다.
-            받아 읽는 데까지는 아무것도 안 묻고, 남기려 할 때 묻는다.
-            쓰던 글은 그대로 있다 — 닫으면 이어서 쓰면 된다. */}
-        {askJoin && (
-          <div className="hip-gate" role="dialog" aria-label="시작하기">
-            <button className="hip-gate-veil" onClick={() => setAskJoin(false)} aria-label="닫기" />
-            <div className="hip-gate-card">
-              <p className="hip-gate-say">회향은 계정에 남습니다<br /><small style={{ fontSize: 13, color: "#a39a8f" }}>쓴 답은 그대로 있어요</small></p>
-              <button onClick={join} disabled={joinBusy} className="hip-strike">
-                {joinBusy ? "여는 중" : "구글로 시작하기"}
-              </button>
-              {joinErr && <p className="hip-gate-bad">{joinErr}</p>}
-              <button onClick={() => setAskJoin(false)} className="hip-gate-later">
-                다음에
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     );
   }

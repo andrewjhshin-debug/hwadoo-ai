@@ -13,7 +13,8 @@ import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import { type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { loginWithGoogle, logout, reauthGoogle, watchAuth } from "@/lib/sync";
+import { askLogin } from "@/lib/askLogin";
+import { logout, reauthGoogle, watchAuth } from "@/lib/sync";
 import { useConfirm } from "@/components/Confirm";
 import LawLine from "@/components/LawLine";
 import {
@@ -282,7 +283,6 @@ export default function SettingsPage() {
     window.addEventListener(ME_EVENT, onMe);
     return () => window.removeEventListener(ME_EVENT, onMe);
   }, []);
-  const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState("");
   const confirm = useConfirm();
   const [report, setReport] = useState<MonthReport | null>(null);
@@ -633,30 +633,6 @@ export default function SettingsPage() {
   }, [user]);
 
   // 구글 로그인 — 팝업이 막히거나 닫히면 그 까닭을 알린다
-  const handleLogin = async () => {
-    setLoginBusy(true);
-    setLoginError("");
-    try {
-      await loginWithGoogle();
-    } catch (e) {
-      const code = (e as { code?: string })?.code ?? "";
-      if (code === "auth/popup-blocked") {
-        setLoginError(
-          "팝업이 막혔습니다. 브라우저에서 팝업을 허용하거나, 기본 브라우저로 열어 주세요."
-        );
-      } else if (
-        code === "auth/popup-closed-by-user" ||
-        code === "auth/cancelled-popup-request"
-      ) {
-        setLoginError("로그인 창이 닫혔습니다. 다시 시도해 주세요.");
-      } else {
-        setLoginError("로그인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
-      }
-    } finally {
-      setLoginBusy(false);
-    }
-  };
-
   const eraseAccount = async () => {
     const u = auth.currentUser;
     if (!u || !(await confirm("계정을 삭제할까요?", "프로필·사진·수행 기록은 되돌릴 수 없습니다.", { confirm: "삭제", cancel: "그만" }))) return;
@@ -879,18 +855,7 @@ export default function SettingsPage() {
             </>
           ) : (
             <>
-              <button
-                onClick={handleLogin}
-                disabled={loginBusy || user === undefined}
-                className="hip-strike"
-              >
-                {loginBusy ? "여는 중" : "구글로 로그인"}
-              </button>
-              <SocialLogin />
-              {/* 「로그인하면 기기가 바뀌어도 이어집니다」는 바로 위 단추가
-                  이미 하는 말이라 걷었다. 형: 「텍스트는 아예 거의 다 줄여버려」 */}
-              {/* 가입 자리의 동의 고지 — 법정 링크가 맨 아래 옅은 줄에만 있었다(12-23 2차 점검) */}
-              <p className="hip-acc-why">로그인하면 <Link href="/terms">약관</Link>·<Link href="/privacy">개인정보 방침</Link>에 동의 · 만 19세 이상</p>
+              <SocialLogin disabled={user === undefined} />
               {loginError && <p className="hip-acc-bad">{loginError}</p>}
             </>
           )
@@ -1781,12 +1746,11 @@ export default function SettingsPage() {
               만 19세 이상만 이용할 수 있습니다.
             </p>
             <button
-              onClick={handleLogin}
-              disabled={loginBusy}
+              onClick={() => void askLogin()}
               className="btn-obang mt-5 flex items-center gap-2.5 px-6 py-3 text-[13px] tracking-[0.2em] text-hanji transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               <Person className="h-4 w-4" />
-              {loginBusy ? "여는 중…" : "구글로 로그인"}
+              로그인
             </button>
             {loginError && (
               <p className="mt-3 text-[12px] leading-6 text-vermilion">

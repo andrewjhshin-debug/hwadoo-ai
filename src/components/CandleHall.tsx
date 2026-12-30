@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import type { User } from "firebase/auth";
-import { loginWithGoogle, watchAuth } from "@/lib/sync";
+import { askLogin } from "@/lib/askLogin";
+import { watchAuth } from "@/lib/sync";
 import Gongyang, { type 공양갈래 } from "@/components/Gongyang";
 import { 신고보내기 } from "@/lib/dm";
 import LikeSheet from "@/components/LikeSheet";
@@ -150,7 +151,7 @@ function 법당마루() {
   const 내자리 = Object.entries(자리).find(([, v]) => v.uid === 나)?.[0];
   const 남수 = Object.values(자리).filter((v) => v.uid !== 나).length;
   const 누름 = async (k: string) => {
-    if (!나) { await loginWithGoogle(); return; }
+    if (!나) { await askLogin(); return; }
     if (자리[k] && 자리[k].uid !== 나) { 본이잡기(자리[k]); return; } // 남의 자리 — 누군지 본다
     if (내자리 === k) { await remove(ref(rtdb, `hall-seats/${k}`)).catch(() => {}); return; } // 일어선다
     // 새 자리를 **먼저** 잡고, 잡혔을 때만 옛 자리를 비운다.
@@ -209,7 +210,7 @@ function 법당마루() {
 /** 좋아요 — 값 없이 하트 하나. 받는 쪽엔 「법당에서 누군가 좋아요」 (하루 한 번) */
 async function 좋아요(to: string) {
   const u = auth.currentUser;
-  if (!u) { await loginWithGoogle(); return false; }
+  if (!u) { await askLogin(); return false; }
   const r = await fetch("/api/hall/like", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${await u.getIdToken()}` }, body: JSON.stringify({ to }) }).catch(() => null);
   return !!r?.ok;
 }
@@ -382,7 +383,7 @@ function CandleForm({ 갈래, onClose, onDone }: { 갈래: 공양갈래; onClose
   const submit = async () => {
     if (!wish.trim() || busy) return;
     // 손님은 로그인부터 — 「올리는 중…」으로 로그인 창을 띄우고 취소하면 「못 올렸다」가 떴다(12-23 2차 점검)
-    if (!auth.currentUser) { keepDraft("candle", forName, wish); try { await loginWithGoogle(); } catch { return; } if (!auth.currentUser) return; }
+    if (!auth.currentUser) { keepDraft("candle", forName, wish); if (!(await askLogin())) return; }
     takeDraft("candle");
     if (!key.current) key.current = crypto.randomUUID().replaceAll("-", ""); setBusy(true); setError("");
     try {

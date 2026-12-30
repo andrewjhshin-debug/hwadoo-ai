@@ -6,6 +6,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { askLogin } from "@/lib/askLogin";
 import Link from "next/link";
 import LotusCount from "@/components/LotusCount";
 import AlertBell from "@/components/AlertBell";
@@ -52,7 +53,7 @@ export function YeonDoor() {
   return (
     <div className="yA-door">
       <p>로그인하면 열립니다</p>
-      <Link href="/settings" className="pro-btn">로그인</Link>
+      <button type="button" className="pro-btn" onClick={() => void askLogin()}>로그인</button>
     </div>
   );
 }

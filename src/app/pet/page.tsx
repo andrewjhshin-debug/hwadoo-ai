@@ -22,7 +22,7 @@ import HipRoom from "@/components/HipRoom";
 import s from "./pet.module.css";
 import { strikeBell } from "@/lib/sound";
 import { auth } from "@/lib/firebase";
-import { loginWithGoogle } from "@/lib/sync";
+import { askLogin } from "@/lib/askLogin";
 import { keepDraft, takeDraft } from "@/lib/draft";
 import { addComment, bowToPost, cachedPosts, createPost, fetchComments, fetchPosts, removePost, type Post } from "@/lib/community";
 import { visitDayKey } from "@/components/VisitLedger";
@@ -214,7 +214,7 @@ export default function PetPage() {
     setBusy(true);
     // 검수(2026-11-24): 로그인한 그 자리에서 바로 올리지 않는다 — 계정 서랍(배웅 기록·합장 목록)이 아직 안 내려와
     //   손님 때 것으로 계정 것을 덮어썼다. 로그인만 하고 돌아선다(쓴 글은 그대로, 한 번 더 누르면 올라간다)
-    if (!auth.currentUser) { keepDraft("pet", compose ? "1" : "", compose ? cName : "", text); try { await loginWithGoogle(); } catch { /* 그만두면 글은 그대로 */ } setBusy(false); return false; }
+    if (!auth.currentUser) { keepDraft("pet", compose ? "1" : "", compose ? cName : "", text); await askLogin(); /* 그만두면 글은 그대로 */ setBusy(false); return false; }
     takeDraft("pet");
     try { await createPost(title, text, "pet", { photo: pic ? await thumb(pic) : null }); }
     catch { setBusy(false); return false; }
@@ -258,7 +258,7 @@ export default function PetPage() {
   const fold = async (p: Post) => {
     if (hands.includes(p.id)) return;
     // 검수(2026-11-24): 손님 합장은 규칙(로그인 필수)에 막혀 조용히 사라지고 단추만 눌려 있었다 — 그 자리에서 로그인
-    if (!auth.currentUser) { try { await loginWithGoogle(); } catch { /* 그만둠 */ } return; } // 로그인만 — 계정 합장 목록이 내려온 뒤 다시 누른다
+    if (!auth.currentUser) { await askLogin(); return; } // 로그인만 — 계정 합장 목록이 내려온 뒤 다시 누른다
     const next = [...hands, p.id].slice(-300);
     setHands(next); write(HANDS, next);
     setFeed((l) => l.map((x) => (x.id === p.id ? { ...x, hapjang: (x.hapjang ?? 0) + 1 } : x)));
@@ -271,7 +271,7 @@ export default function PetPage() {
   };
   const comfort = async (p: Post, phrase: string) => {
     // 검수(2026-11-24): 위로도 그 자리에서 로그인(설정으로 보내지 않는다)
-    if (!auth.currentUser) { try { await loginWithGoogle(); } catch { /* 그만둠 */ } if (!auth.currentUser) return; }
+    if (!auth.currentUser) { if (!(await askLogin())) return; }
     setComforts((m) => ({ ...m, [p.id]: [...(m[p.id] ?? []), phrase] }));
     setFeed((l) => l.map((x) => (x.id === p.id ? { ...x, commentCount: (x.commentCount ?? 0) + 1 } : x)));
     addComment(p.id, phrase).catch(() => {});
