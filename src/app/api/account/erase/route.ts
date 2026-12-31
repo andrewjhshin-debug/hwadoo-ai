@@ -66,8 +66,11 @@ export async function POST(req: Request) {
   const batch = db.batch();
   // 정지·신고로 묶인 채 나가면 번호와 정지 사실만 남긴다 — 카카오·네이버는 다시 와도 uid 가 같아 정지가 풀렸다.
   // 한 해 뒤 아침 일(/api/push/daily)이 지운다. 방침 2절에 적어 두었다(형: 「1년으로」 12-31)
-  if (묶였나(내프)) batch.set(profile, { uid, state: "정지", leftAt: Date.now() });
-  else batch.delete(profile);
+  if (묶였나(내프)) {
+    batch.set(profile, { uid, state: "정지" });
+    // 나간 날은 손님이 못 쓰는 칸에 — 프로필에 적으면 미리 옛 날짜를 심어 두고 정지 뒤 저절로 지워지게 할 수 있다(보안 검사)
+    batch.set(db.doc(`yeon-left/${uid}`), { at: Date.now() });
+  } else batch.delete(profile);
   batch.delete(db.doc(`users/${uid}`));
   batch.delete(db.doc(`tower-ranks/${uid}`));
   batch.delete(db.doc(`saju-users/${uid}`));

@@ -153,7 +153,8 @@ export async function POST(req: Request) {
   }
 
   // 나갔던 사람의 정지 표뿐인 문서 — 풀어 줄 땐 지워야 새로 적을 수 있다(태어난 해가 비어 있어 저장이 막힌다)
-  if (act === "open" && s.data()?.leftAt) await 칸.delete();
+  const 나감 = db.doc(`yeon-left/${uid}`);
+  if (act === "open" && (await 나감.get()).exists) await db.batch().delete(칸).delete(나감).commit();
   else await 칸.set(
     act === "stop"
       ? { state: "정지" }

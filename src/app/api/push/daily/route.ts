@@ -54,10 +54,11 @@ async function 한해지난것(db: ReturnType<typeof getFirestore>, now: number)
   const 끝 = now - 365 * DAY_MS;
   const 묶음 = await Promise.all([
     db.collection("reports").where("createdAt", "<=", new Date(끝)).limit(200).get(),
-    db.collection("yeon-profiles").where("leftAt", "<=", 끝).limit(200).get(),
+    db.collection("yeon-left").where("at", "<=", 끝).limit(200).get(), // 서버만 쓰는 칸
   ]);
   const wb = db.batch();
   묶음.forEach((s) => s.docs.forEach((d) => wb.delete(d.ref)));
+  묶음[1].docs.forEach((d) => wb.delete(db.doc(`yeon-profiles/${d.id}`)));
   await wb.commit();
 }
 
