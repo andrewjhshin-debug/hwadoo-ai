@@ -60,7 +60,7 @@ export async function POST(req: Request) {
     if (typeof id !== "string" || !DOC_ID.test(id)) return Response.json({ error: "bad-id" }, { status: 400 });
     const db = getFirestore(app);
     const ok = await db.runTransaction(async (tx) => {
-      const 장 = db.doc(`moments/${id}`), 글칸 = db.doc(`moment-held/${id}`), 그림칸 = db.doc(`moment-held/${id}_photo`);
+      const 장 = db.doc(`moments/${id}`), 글칸 = db.doc(`moment-held/${id}`), 그림칸 = db.doc(`moment-held/${id}~photo`);
       const [m, 글, 그림] = await tx.getAll(장, 글칸, 그림칸);
       if (!m.exists) return false;
       tx.update(장, { ...(글.data()?.keep ?? {}), held: false });

@@ -442,7 +442,11 @@ service cloud.firestore {
         && request.resource.data.tags.size() <= 5
         && request.resource.data.hapjang == 0
         && request.resource.data.verified == false
-        && request.resource.data.meters == null;
+        && request.resource.data.meters == null
+        // 가려진 장을 지우고 같은 이름으로 다시 만들지 못하게
+        && !exists(/databases/$(database)/documents/moment-held/$(id))
+        // held 같은 칸을 미리 심거나 큰 짐을 얹지 못하게 — 앱이 쓰는 칸만
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'face', 'rankHanja', 'place', 'what', 'tags', 'thumb', 'ratio', 'verified', 'meters', 'hapjang', 'createdAt']);
       allow update: if isAdmin()
         // 합장 — 로그인, ±1
         || (request.auth != null
@@ -454,6 +458,7 @@ service cloud.firestore {
         // 본인 손질 — 글·절 이름·해시태그만. 도장은 건드릴 수 없다.
         || (request.auth != null
             && request.auth.uid == resource.data.uid
+            && resource.data.get('held', false) != true // 신고로 가린 장은 못 고친다
             && request.resource.data.diff(resource.data)
                  .affectedKeys().hasOnly(['what', 'place', 'tags']));
       allow delete: if isAdmin()
@@ -474,8 +479,13 @@ service cloud.firestore {
       allow read: if true;
       allow create: if request.auth != null
         && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'photo'])
         && request.resource.data.photo is string
-        && request.resource.data.photo.size() <= 900000;
+        && request.resource.data.photo.size() <= 900000
+        // 내 장에만, 신고로 가린 장에는 다시 못 건다
+        && !exists(/databases/$(database)/documents/moment-held/$(id))
+        && get(/databases/$(database)/documents/moments/$(id)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/moments/$(id)).data.get('held', false) != true;
       allow update: if false;
       allow delete: if isAdmin()
         || (request.auth != null && request.auth.uid == resource.data.uid);

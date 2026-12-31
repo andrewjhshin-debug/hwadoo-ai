@@ -75,7 +75,8 @@ export async function POST(req: Request) {
     const m = await db.doc(`moments/${momentId}`).get();
     if (!m.exists || m.data()?.uid !== targetUid)
       return Response.json({ error: "not-moment" }, { status: 404 });
-    if (m.data()?.held) return Response.json({ ok: true, again: true }); // 이미 가린 장
+    // 이미 가린 장 — 공개 문서의 held 는 올린 사람이 미리 심을 수 있어 서버 칸으로 가린다(보안 검사)
+    if ((await db.doc(`moment-held/${momentId}`).get()).exists) return Response.json({ ok: true, again: true });
   } else if (kind === "candle") {
     // 공개 초만 신고할 수 있다 — 남의 비공개 초는 애초에 안 보인다
     if (!idOk(candleId)) return Response.json({ error: "bad-candle" }, { status: 400 });
@@ -145,6 +146,7 @@ export async function POST(req: Request) {
       : kind === "moment" ? (await tx.get(db.doc(`moments/${momentId}`))).data()
       : undefined;
     const 큰그림 = kind === "moment" ? (await tx.get(db.doc(`moment-photos/${momentId}`))).data() : undefined;
+    const 가렸나 = kind === "moment" && (await tx.get(db.doc(`moment-held/${momentId}`))).exists;
     const 떠둠 = 몸 ? {
       snapshot: kind === "post"
         ? { title: String(몸.title ?? "").slice(0, 200), body: String(몸.body ?? "").slice(0, 4000), photo: typeof 몸.photo === "string" ? 몸.photo.slice(0, 500) : null }
@@ -178,10 +180,12 @@ export async function POST(req: Request) {
     // 신고한 대화는 그 자리에서 멈춘다 — 청소년보호정책에 적어 둔 대로(차단과 같은 상태)
     if (kind === "dm") tx.set(db.doc(`dm-threads/${threadId}`), { status: "blocked" }, { merge: true });
     // 목록은 누구나 읽는 칸이라 표시만 달면 그림이 그대로 읽힌다 — 내용을 서버만 읽는 칸으로 옮긴다. 되돌리기는 yeon/moderate
-    if (next.length >= HOLD_AT && kind === "moment" && 몸 && !몸.held) {
-      tx.set(db.doc(`moment-held/${momentId}`), { heldAt: now, keep: { place: 몸.place ?? "", what: 몸.what ?? "", tags: 몸.tags ?? [], thumb: 몸.thumb ?? "" } });
+    if (next.length >= HOLD_AT && kind === "moment" && 몸 && !가렸나) {
+      // 아는 칸만 길이를 재어 옮긴다 — 넘치는 문서로 옮기기를 깨뜨려 안 가려지게 하지 못하게. 그림 칸 이름의 ~ 는 손님 문서 이름에 못 쓰는 글자다
+      const 글 = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : "");
+      tx.set(db.doc(`moment-held/${momentId}`), { heldAt: now, keep: { place: 글(몸.place, 30), what: 글(몸.what, 200), tags: (Array.isArray(몸.tags) ? 몸.tags : []).slice(0, 5).map((t) => 글(t, 40)), thumb: 글(몸.thumb, 220_000) } });
       if (큰그림) {
-        tx.set(db.doc(`moment-held/${momentId}_photo`), { heldAt: now, keep: 큰그림 });
+        tx.set(db.doc(`moment-held/${momentId}~photo`), { heldAt: now, keep: { uid: 글(큰그림.uid, 200), photo: 글(큰그림.photo, 900_000) } });
         tx.delete(db.doc(`moment-photos/${momentId}`));
       }
       tx.update(db.doc(`moments/${momentId}`), { held: true, heldAt: now, place: "", what: "", tags: [], thumb: "" });
