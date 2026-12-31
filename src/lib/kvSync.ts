@@ -114,6 +114,14 @@ async function push(): Promise<void> {
   return inFlight;
 }
 
+/** 들른 날 장부 — 늦게 쓴 쪽이 이기면 새 기기의 「오늘 하루」가 열흘을 덮는다. 둘을 합친다(12-31 점검) */
+const VISITS = "hwadu.visits.v1";
+function 합친날(a: string | null, b: string | null): string | null {
+  const 읽기 = (v: string | null): string[] => { try { const x = JSON.parse(v ?? "[]"); return Array.isArray(x) ? x.filter((d) => typeof d === "string") : []; } catch { return []; } };
+  const 다 = [...new Set([...읽기(a), ...읽기(b)])].sort().slice(-400);
+  return 다.length ? JSON.stringify(다) : null;
+}
+
 /** 구름의 칸과 이 기기의 칸을 맞춘다 — 늦게 쓴 쪽이 이긴다. 이 기기 쪽이 이긴 칸은 올릴 것으로 남긴다 */
 export function kvAdopt(raw: unknown, mine = true) {
   if (typeof window === "undefined") return;
@@ -131,6 +139,15 @@ export function kvAdopt(raw: unknown, mine = true) {
     if (!kvSynced(k) || !cell || typeof cell.t !== "number") continue;
     seen.add(k);
     const mine = s[k] ?? 0;
+    if (k === VISITS && cell.v !== null) {
+      const 여기 = window.localStorage.getItem(k), 합 = 합친날(여기, cell.v);
+      if (합 !== null) {
+        if (합 !== 여기) { origSet?.(k, 합); changed.push(k); }
+        if (합 !== cell.v) { setStamp(k, Math.max(mine, cell.t) + 1); dirty.add(k); }
+        else setStamp(k, cell.t);
+        continue;
+      }
+    }
     if (cell.t > mine) {
       if (cell.v === null) origRemove?.(k);
       else if (window.localStorage.getItem(k) !== cell.v) origSet?.(k, cell.v);

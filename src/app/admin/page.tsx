@@ -23,6 +23,7 @@ import type { User } from "firebase/auth";
 import { isAdminAccount } from "@/lib/config";
 import { auth } from "@/lib/firebase";
 import { HOE_EVENT } from "@/lib/hoehyang";
+import { deleteMoment, showMoment } from "@/lib/moment";
 import { loginWithGoogle, watchAuth } from "@/lib/sync";
 import { useConfirm } from "@/components/Confirm";
 import {
@@ -1663,6 +1664,10 @@ export default function AdminPage() {
                           ? "[댓글 신고]"
                           : r.kind === "post"
                             ? "[글 신고]"
+                          : r.kind === "moment"
+                            ? "[시절인연 사진 신고]"
+                          : r.kind === "go-msg"
+                            ? "[같이 가요 말 신고]"
                           : r.kind === "yeon"
                             ? "[인연 신고]"
                             : r.kind === "candle"
@@ -1675,7 +1680,29 @@ export default function AdminPage() {
                         {r.postId && <> · 글 {r.postId.slice(0, 8)}…</>}
                         {r.candleId && <> · 사연 {r.candleId.slice(0, 8)}…</>}
                       </p>
+                      {r.kind === "moment" && r.snapshot?.photo && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={r.snapshot.photo} alt="신고된 사진" className="mt-3 max-h-56 rounded-[10px]" />
+                      )}
                       <div className="mt-3 flex flex-wrap gap-2">
+                        {r.kind === "moment" && r.momentId && (
+                          <>
+                            <button
+                              disabled={busy === r.id}
+                              onClick={() => eraseForever(r.id, async () => { await deleteMoment(r.momentId!); await resolveReport(r.id); })}
+                              className={`${smallBtn} border-vermilion/50 text-vermilion hover:bg-vermilion/10`}
+                            >
+                              사진 내리기
+                            </button>
+                            <button
+                              disabled={busy === r.id}
+                              onClick={() => act(r.id, async () => { await showMoment(r.momentId!); await resolveReport(r.id); })}
+                              className={smallBtn}
+                            >
+                              오신고 — 되돌리기
+                            </button>
+                          </>
+                        )}
                         {/* 인연 신고는 **그 자리에서** 내릴 수 있어야 한다.
                             「처리함」만 있으면 신고서에 도장만 찍고 그 사람은
                             그대로 판에 서 있다 */}

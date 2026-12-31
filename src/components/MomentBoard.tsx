@@ -28,6 +28,7 @@ import {
   createMoment,
   deleteMoment,
   fetchMoments,
+  reportMoment,
   fetchMyBow,
   fetchPhoto,
   parseTags,
@@ -256,6 +257,7 @@ function Viewer({
   const [bowed, setBowed] = useState(false);
   const [count, setCount] = useState(m.hapjang ?? 0);
   const mine = !!user && (user.uid === m.uid || isAdminAccount(user));
+  const [신고말, 신고말잡기] = useState("신고");
 
   useEffect(() => {
     let alive = true;
@@ -343,6 +345,19 @@ function Viewer({
               합장 {count}
             </button>
             {!user && <span className="text-[11px] text-hanji-faint">로그인하면 합장할 수 있습니다</span>}
+            {(!user || user.uid !== m.uid) && (
+              <button
+                disabled={신고말 === "신고했어요"}
+                onClick={async () => {
+                  if (!user) { void askLogin(); return; }
+                  if (!(await confirm("이 사진을 신고할까요?", undefined, { confirm: "신고", cancel: "두기" }))) return;
+                  await reportMoment(m).then(() => 신고말잡기("신고했어요"), () => 신고말잡기("못 보냈어요 — 다시"));
+                }}
+                className="ml-auto min-h-9 px-1 text-[12px] text-hanji-faint transition-colors hover:text-vermilion"
+              >
+                {신고말}
+              </button>
+            )}
             {mine && (
               <button
                 onClick={async () => {
@@ -352,7 +367,7 @@ function Viewer({
                     { confirm: "내리기" }
                   );
                   if (!ok) return;
-                  await deleteMoment(m.id);
+                  await deleteMoment(m.id); // 실패해도 던지지 않는다 — 목록을 다시 읽으면 남아 있다
                   onGone();
                 }}
                 className="ml-auto text-[11.5px] text-hanji-faint transition-colors hover:text-vermilion"

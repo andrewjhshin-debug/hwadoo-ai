@@ -28,6 +28,8 @@ import { watchAuth } from "@/lib/sync";
 import Link from "next/link";
 import "./preferences/preferences.css";
 import HipShell from "@/components/HipShell";
+import { FindIcon, openMenuSearch } from "@/components/DoryangMenu";
+import menu from "@/components/DoryangMenu.module.css";
 import LawLine from "@/components/LawLine";
 import HipTop from "@/components/HipTop";
 import HipHeader from "@/components/HipHeader";
@@ -166,6 +168,9 @@ export default function HipMe({
         {/* 손님이면 여기 — 맨 위. 들어온 뒤에는 맨 아래로 내린다 */}
         {guest && <div className="hip-account hip-account-top" style={guestPending ? { visibility: "hidden" } : undefined}>{account}</div>}
 
+        {/* 형(12-31): 「인스타처럼 내 정보에서도 검색해서 메뉴 찾을 수 있게」 — 누르면 ☰ 판이 커서까지 놓고 열린다 */}
+        <button type="button" className={menu.find} onClick={openMenuSearch} aria-label="메뉴 검색"><FindIcon />검색</button>
+
         <SindoCard />
         <Osaeksil />
         <EmptyStamps />
@@ -200,6 +205,10 @@ export default function HipMe({
           <TempleRow />
           <Link href="/lotus" className="pro-row">
             <b className="pro-han">蓮</b><span>연꽃</span><em>{lotus === null ? "" : `${lotus.toLocaleString("ko-KR")}송이`}</em><i aria-hidden>›</i>
+          </Link>
+          {/* 알림(예불 종)도 여기 — 한 곳에서 켜고 끈다 */}
+          <Link href="/settings/preferences" className="pro-row">
+            <b className="pro-han">設</b><span>설정</span><em /><i aria-hidden>›</i>
           </Link>
         </div>
         {(err ?? (editing ? nameProblem(draft) : null)) && (
@@ -240,17 +249,6 @@ export default function HipMe({
             곳이 파일 어디에도 없었다). 옛 머리띠를 끄면서 ☰ 서랍이라는
             마지막 길까지 막혔다. **접지 않고** 여기 둔다. */}
         {!guest && <div className="hip-account">{account}</div>}
-
-        {/* ── 접었다 펼치는 둘 ──
-            형: 「부적 기능 접었다 펼쳤다. 알림도 접었다 펼쳤다」.
-            늘 펴 두면 화면이 길어지고, 아주 지우면 찾을 길이 없다 */}
-
-        <div className="hip-folds">
-          {/* 부적은 걷었다 — 형: 「부적 기능도 일단은 삭제」 */}
-          {/* 검수(2026-11-24): 울릴 수 없는 기기면 부모가 null 을 준다 — 안 울리는 시각 알만 남기지 않는다 */}
-          {/* 알림(예불 종)은 설정으로 옮겼다 — 한 곳에서 켜고 끈다 */}
-          <Link href="/settings/preferences" className="hip-preferences-entry"><span>設</span> 설정 <span aria-hidden>›</span></Link>
-        </div>
 
         {/* 관리자 전용: 대시보드는 매출, 뒷방은 화두·승인 관리. */}
         {뒷방 && (

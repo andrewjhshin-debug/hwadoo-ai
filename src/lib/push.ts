@@ -222,8 +222,9 @@ export async function initPushForeground(): Promise<void> {
           body: data.body ?? "",
           icon: "/icon.svg",
           tag: "hwadu-morning", // SW와 같은 tag — 새 문안이 옛것을 대체 (쌓이지 않음)
+          renotify: true,
           data: { url: data.url ?? "/" },
-        });
+        } as NotificationOptions);
       } catch {
         /* 못 띄워도 다음 문안에는 지장 없다 */
       }

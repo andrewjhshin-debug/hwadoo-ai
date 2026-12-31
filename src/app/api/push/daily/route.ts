@@ -4,7 +4,7 @@
 // · CRON_SECRET Bearer 검사 — 미설정이면 차단(fail-closed)
 // · FIREBASE_SERVICE_ACCOUNT (JSON 문자열)가 없으면 503 — 아직 준비 전
 // · data-only 페이로드 — 알림 표시는 서비스 워커가 한 번만 한다
-// · 로그인한 구독자는 문안을 골라 보낸다 — 익음 > 장기 격려 > 기본
+// · 로그인한 구독자는 문안을 골라 보낸다 — 익음 > 든 날수 > 기본(bellLines.ts)
 //   (users/{uid}.store.current 를 읽어 지금 든 화두의 사정을 살핀다)
 // · 죽은 토큰(등록 해제·형식 오류)은 장부에서 걷어낸다
 // ─────────────────────────────────────────────────────────────
@@ -15,6 +15,7 @@ import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { getMessaging, type TokenMessage } from "firebase-admin/messaging";
 import { getStorage } from "firebase-admin/storage";
 import { adminApp, BATCH, cleanDeadTokens, pushMessage } from "@/lib/firebaseAdmin";
+import { bellLine, holdingLine, type BellLine } from "@/lib/bellLines";
 import { SITE_URL } from "@/lib/config";
 import { 결제정리 } from "@/lib/kakaopay";
 import { milestoneMail, sendMail } from "@/lib/mail";
@@ -35,8 +36,12 @@ async function clearExpiredYeonProofs(app: App, db: ReturnType<typeof getFiresto
   for (const row of expired.docs) {
     const proof = row.get("photoProof") as { path?: unknown; expiresAt?: unknown } | undefined;
     if (typeof proof?.path !== "string" || typeof proof?.expiresAt !== "number" || proof.expiresAt > now) continue;
-    await getStorage(app).bucket().file(proof.path).delete().catch(() => {});
-    await row.ref.set({ photoProof: FieldValue.delete() }, { merge: true });
+    // 못 지웠으면 가리키는 칸을 남긴다 — 내일 다시 지운다
+    if (!(await getStorage(app).bucket().file(proof.path).delete({ ignoreNotFound: true }).then(() => true, () => false))) continue;
+    // 통과한 사람은 **사진만** 걷고 「통과」는 남긴다 — 통째로 지우니 서른 날 뒤엔 조용히 인연에서 빠졌다(12-31 점검)
+    if ((proof as { state?: unknown }).state === "ok")
+      await row.ref.update({ "photoProof.path": FieldValue.delete(), "photoProof.expiresAt": FieldValue.delete() });
+    else await row.ref.update({ photoProof: FieldValue.delete() });
     cleared += 1;
   }
   return cleared;
@@ -89,43 +94,19 @@ function parseCurrentSession(store: unknown): CurrentSession | null {
 
 type Payload = { title: string; body: string; url: string };
 
-const DEFAULT_PAYLOAD: Payload = {
-  title: "오늘의 화두가 기다립니다",
-  body: "물음을 들고 하루를 시작해 보십시오.",
-  url: SITE_URL,
-};
+const payload = ({ title, body, to }: BellLine): Payload => ({ title, body, url: SITE_URL + to });
 
-// 이 아침, 이 사람에게 갈 문안 — 우선순위: 익음 > 장기 격려 > 기본
+// 이 아침, 이 사람에게 갈 문안 — 우선순위: 익음 > 든 날수 > 기본
 function morningPayload(session: CurrentSession | null, now: number): Payload {
-  // 화두가 없거나 수동(0)·이상값이면 기본 문안
-  if (!session || session.durationDays < 1) return DEFAULT_PAYLOAD;
+  if (!session || session.hasJournal) return payload(bellLine("0900", now));
 
-  const unlockAt = session.receivedAt + session.durationDays * DAY_MS;
-
-  // 1) 익음 — 잠금이 풀렸는데 아직 답을 쓰지 않았다
-  if (now >= unlockAt && !session.hasJournal) {
+  // 익음 — 잠금이 풀렸는데 아직 답을 쓰지 않았다 (수동(0)은 익는 날이 없다)
+  if (session.durationDays >= 1 && now >= session.receivedAt + session.durationDays * DAY_MS) {
     const label = durationLabel(session.durationDays);
-    return {
-      title: `${label}${subjectParticle(label)} 지났습니다`,
-      body: "이제 답을 쓸 수 있습니다. 물음이 기다립니다.",
-      url: SITE_URL,
-    };
+    return payload({ title: `${label}${subjectParticle(label)} 지났습니다`, body: "이제 답을 써 보십시오.", to: "/" });
   }
-
-  // 2) 장기 격려 — 삼칠일 이상을 참구 중이면 이레마다 한 번
-  //    (크론이 하루 한 번이니 floor(일수) % 7 === 0 이 곧 "그 주의 아침")
-  if (session.durationDays >= 21 && now < unlockAt) {
-    const elapsedDays = Math.floor((now - session.receivedAt) / DAY_MS);
-    if (elapsedDays >= 7 && elapsedDays % 7 === 0) {
-      return {
-        title: "이레가 또 지났습니다",
-        body: "물음은 아직 곁에 있습니다. 오늘도 한 번 들어 보십시오.",
-        url: SITE_URL,
-      };
-    }
-  }
-
-  return DEFAULT_PAYLOAD;
+  // 날수는 첫 화면이 세는 것과 같다(store.ts dayCount)
+  return payload(holdingLine(Math.max(1, Math.floor((now - session.receivedAt) / DAY_MS) + 1), now));
 }
 
 // 화두 하루·사흘·이레 익음 메일 — 푸시 구독 여부와 무관하게 로그인 계정
@@ -230,7 +211,8 @@ export async function GET(request: Request) {
   // 딱 익은 그날 하루만 보낸다(매일 재전송하지 않는다) — 답을 쓸 때까지
   // 매일 뜨는 푸시와 달리, 메일은 한 번이면 충분하다.
   // (반드시 기다린다 — 서버리스는 응답을 돌려주면 나머지 일을 이어 하지 않는다)
-  const mailed = await sendMilestoneMails(app, Date.now()).catch(() => 0);
+  // **알림 뒤에** 부른다 — 메일이 한 통씩 나가 60초를 다 쓰면 아무도 아침 알림을 못 받는다(12-31 점검)
+  const 메일 = () => sendMilestoneMails(app, Date.now()).catch(() => 0);
 
   // 조용한 방 걷기 — 인연이 닿았는데 사흘 동안 서로 한 마디도 없으면
   // 그 방은 조용히 닫는다(yeonPick.ts QUIET_HOURS).
@@ -245,7 +227,7 @@ export async function GET(request: Request) {
     return { token: d.id, uid: typeof uid === "string" && uid ? uid : null };
   });
   if (entries.length === 0) {
-    return Response.json({ sent: 0, failed: 0, cleaned: 0, mailed, proofCleared });
+    return Response.json({ sent: 0, failed: 0, cleaned: 0, mailed: await 메일(), proofCleared });
   }
 
   // uid 별 users 문서는 한 번만 읽는다 — 한 사람이 여러 기기로 구독해도
@@ -302,6 +284,7 @@ export async function GET(request: Request) {
 
   // 죽은 토큰 청소 — 실패한 묶음은 다음 아침에 다시
   const cleaned = await cleanDeadTokens(db, dead);
+  const mailed = await 메일();
 
   // 조용한 방 걷기 — 푸시·메일을 다 보낸 **뒤**에 한다.
   // 앞에 세우면 60초 한도를 이 일이 먼저 먹어, 사람이 늘수록 아침 문안이

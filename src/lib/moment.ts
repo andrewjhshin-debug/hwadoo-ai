@@ -85,6 +85,7 @@ export type Moment = {
   meters?: number | null; // 절에서 몇 m 였는가 (인증일 때만)
   hapjang: number;
   deleted?: boolean;
+  held?: boolean; // 셋이 신고해 가려 둔 장 — 뒷방이 보고 풀거나 지운다
   createdAt?: { seconds: number };
 };
 
@@ -288,7 +289,7 @@ export async function fetchMoments(tag?: string): Promise<Moment[]> {
         )
       : query(collection(db, "moments"), orderBy("createdAt", "desc"), limit(PAGE));
     const snap = await getDocs(q);
-    return snap.docs.map((x) => ({ id: x.id, ...x.data() }) as Moment);
+    return snap.docs.map((x) => ({ id: x.id, ...x.data() }) as Moment).filter((m) => !m.held);
   } catch {
     return [];
   }
@@ -332,6 +333,23 @@ export async function bowMoment(id: string, on: boolean): Promise<void> {
 export async function deleteMoment(id: string): Promise<void> {
   await deleteDoc(doc(db, "moments", id)).catch(() => {});
   await deleteDoc(doc(db, "moment-photos", id)).catch(() => {});
+}
+
+/** 신고 — 뒷방 신고함으로. 셋이 신고하면 뒷방이 보기 전에 가려진다 */
+export async function reportMoment(m: Moment): Promise<void> {
+  const u = auth.currentUser;
+  if (!u) throw new Error("로그인이 필요합니다");
+  const r = await fetch("/api/report", {
+    method: "POST",
+    headers: { authorization: `Bearer ${await u.getIdToken()}`, "content-type": "application/json" },
+    body: JSON.stringify({ kind: "moment", momentId: m.id, targetUid: m.uid, reason: `[시절인연] ${m.place} — ${m.what.slice(0, 150)}` }),
+  });
+  if (!r.ok) throw new Error("신고를 접수하지 못했습니다");
+}
+
+/** 뒷방 — 가려 둔 장을 되돌린다 */
+export async function showMoment(id: string): Promise<void> {
+  await updateDoc(doc(db, "moments", id), { held: false });
 }
 
 // ── 때 ──────────────────────────────────────────────────────

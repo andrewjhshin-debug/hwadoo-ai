@@ -63,14 +63,16 @@ export type 지갑 = {
 export function 갖춘지갑(d: FirebaseFirestore.DocumentData | undefined): 지갑 {
   const lotus = typeof d?.lotus === "number" ? d.lotus : 0;
   // 합(lotus)이 잣대다 — 예전에 합만 줄인 길이 있어 갈래가 합을 넘는 지갑이 남아 있다
-  const paid = Math.min(lotus, typeof d?.paid === "number" ? d.paid : 0);
+  const paid = Math.max(0, Math.min(lotus, typeof d?.paid === "number" ? d.paid : 0));
   // 결제가 열린 적이 없으니 옛 지갑은 전부 무상분이 맞다
   const free0 = Math.min(lotus - paid, typeof d?.free === "number" ? d.free : Infinity);
   const freeUntil = typeof d?.freeUntil === "number" ? d.freeUntil : 0;
 
   // 기한이 없는 옛 무상분은 안 건드린다 — 소급해서 뺏지 않는다
   const 시듦 = free0 > 0 && freeUntil > 0 && freeUntil <= Date.now();
-  const free = 시듦 ? 0 : free0;
+  // 어느 갈래에도 안 적힌 송이(옛 지갑에 덧셈만 된 것)는 받은 것으로 센다 — 안 세면 쓸 때 산 몫이 0 아래로 내려가
+  // 나중에 산 연꽃의 환불이 깎인다(12-31 점검). 기한은 이름표 있는 것만 탄다
+  const free = lotus - paid - (시듦 ? free0 : 0);
   return {
     lotus: 시듦 ? Math.max(0, lotus - free0) : lotus,
     paid,

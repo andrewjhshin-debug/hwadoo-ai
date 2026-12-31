@@ -18,7 +18,6 @@ import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
 import { 지갑열기, 무상기한 } from "@/lib/wallet";
-import { FIRST_GRANT } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -68,6 +67,7 @@ export async function POST(req: Request) {
     const given = await db.runTransaction(async (tx) => {
       const seen = await tx.get(mark);
       if (seen.exists) return false;
+      const { 지갑: w } = await 지갑열기(tx, wallet); // 읽기는 쓰기보다 먼저 · 첫 지갑이면 선물까지 얹혀 온다
       tx.set(mark, {
         uid,
         sutraId,
@@ -77,14 +77,8 @@ export async function POST(req: Request) {
       // **첫 지갑이면 선물을 함께 얹는다.**
       // 지갑을 만드는 길이 여럿인데 선물을 얹는 곳은 일부뿐이었다 —
       // 보상을 먼저 받은 사람은 세 송이를 영영 못 받았다(lib/wallet).
-      const { 처음인가 } = await 지갑열기(tx, wallet);
-      tx.set(
-        wallet,
-        처음인가
-          ? { lotus: FIRST_GRANT + GRANT, paid: 0, free: FIRST_GRANT + GRANT, freeUntil: 무상기한() }
-          : { lotus: FieldValue.increment(GRANT), free: FieldValue.increment(GRANT), freeUntil: 무상기한() },
-        { merge: true }
-      );
+      // 덧셈으로 적으면 이레가 지나 시든 송이까지 되살아난다 — 연 지갑에 얹어 적는다.
+      tx.set(wallet, { lotus: w.lotus + GRANT, paid: w.paid, free: w.free + GRANT, freeUntil: 무상기한() }, { merge: true });
       return true;
     });
 

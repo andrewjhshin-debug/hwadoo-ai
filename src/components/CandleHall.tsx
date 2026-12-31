@@ -21,7 +21,7 @@ import { loadStore } from "@/lib/store";
 import { auth, db } from "@/lib/firebase";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { EXTEND_DAYS, POUR_PER_DAY, POUR_UNIT, PRIVATE_BURN_DAYS, PRIVATE_CANDLE_PRICE, PUBLIC_BURN_DAYS, PUBLIC_CANDLE_PRICE, 자리, 향꽂이 } from "@/lib/candleSpec";
-import { giveMerit } from "@/lib/merit";
+import { giveLeftToday, giveMerit, loadMerit, meritBalance } from "@/lib/merit";
 import { daysLeft, fetchCandles, fetchMyCandles, lightCandle, removeCandle, type Candle, burning } from "@/lib/candle";
 import { LANTERN_COLORS, type LanternColor } from "@/lib/lanternSpec";
 import "./offering-sheet.css";
@@ -519,7 +519,7 @@ function CandleForm({ 갈래, onClose, onDone }: { 갈래: 공양갈래; onClose
  * 하나가 급하다. 그 아래에 공덕 그릇이 얼마나 찼는지가 함께 선다.
  * 서른 바퀴가 차면 하루가 는다(candleSpec POUR_PER_DAY).
  */
-function Story({ c, me, onClose, onChanged }: { c: Candle; me: User | null; onClose: () => void; onChanged: () => void }) {
+function Story({ c, me, onClose, onChanged }: { c: Candle; me: User | null; onClose: () => void; onChanged: (고친것?: Partial<Candle>) => void }) {
   const 묻기 = useConfirm();
   const [comments, setComments] = useState<Comment[]>([]);
   const [body, setBody] = useState("");
@@ -577,12 +577,13 @@ function Story({ c, me, onClose, onChanged }: { c: Candle; me: User | null; onCl
     if (!me || !답글.trim() || busy) return;
     setBusy(true);
     try {
-      await fetch("/api/candle/comment", {
+      const r = await fetch("/api/candle/comment", {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${await me.getIdToken()}` },
         body: JSON.stringify({ id: c.id, body: 답글, to, by: loadMe()?.name ?? "이름 없는 이" }),
-      });
-      답글잡기(""); 답할것잡기(null); read();
+      }).catch(() => null);
+      if (!r?.ok) { 나눔말잡기("보내지 못했습니다. 다시 눌러 주세요"); return; } // 쓴 글은 그대로 둔다
+      나눔말잡기(""); 답글잡기(""); 답할것잡기(null); read();
     } finally { setBusy(false); }
   };
   useEffect(() => { if (c.visibility === "public") read(); }, [c.visibility, read]);
@@ -623,15 +624,17 @@ function Story({ c, me, onClose, onChanged }: { c: Candle; me: User | null; onCl
   /** 공덕 한 바퀴를 이 자리에 붓는다 — 내 장부에서 빠지고 그릇이 찬다 */
   const 나눔누름 = async () => {
     나눔말잡기("");
-    if (!giveMerit(c.uid, POUR_UNIT)) {
+    // 되는지 먼저 보고, **보낸 뒤에** 뺀다 — 보내기에 실패해도 공덕이 빠졌다(12-31 점검)
+    if (giveLeftToday() <= 0 || meritBalance(loadMerit()) < POUR_UNIT) {
       나눔말잡기("오늘은 여기까지");
       return;
     }
-    const r = await 두드리기("pour");
+    const r = await 두드리기("pour").catch(() => null);
     if (!r?.ok) {
       나눔말잡기(r?.error === "already-today" ? "오늘 이미 나눴습니다" : "보내지 못했습니다");
       return;
     }
+    giveMerit(c.uid, POUR_UNIT);
     모임잡기((v) => (r.added ? v + POUR_UNIT - POUR_PER_DAY : v + POUR_UNIT));
     // 그릇에서 숫자를 뗐으니 보탠 티는 누른 뒤 한 줄로만 낸다
     나눔말잡기(r.added ? "하루가 늘었습니다" : "보탰습니다");
@@ -642,11 +645,13 @@ function Story({ c, me, onClose, onChanged }: { c: Candle; me: User | null; onCl
     if (!me || !body.trim() || busy) return;
     setBusy(true);
     try {
-      await fetch("/api/candle/comment", {
+      const r = await fetch("/api/candle/comment", {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${await me.getIdToken()}` },
         body: JSON.stringify({ id: c.id, body, by: loadMe()?.name ?? "이름 없는 이" }),
-      });
+      }).catch(() => null);
+      if (!r?.ok) { 나눔말잡기("보내지 못했습니다. 다시 눌러 주세요"); return; }
+      나눔말잡기("");
       setBody("");
       read();
     } finally { setBusy(false); }
@@ -661,7 +666,7 @@ function Story({ c, me, onClose, onChanged }: { c: Candle; me: User | null; onCl
         headers: { "content-type": "application/json", authorization: `Bearer ${await me.getIdToken()}` },
         body: JSON.stringify({ id: c.id }),
       });
-      if (r.ok) { pingLotus(); 나눔말잡기(mine ? `${EXTEND_DAYS}일 더 밝혔습니다` : `${EXTEND_DAYS}일 보탰습니다`); onChanged(); return; }
+      if (r.ok) { pingLotus(); 나눔말잡기(mine ? `${EXTEND_DAYS}일 더 밝혔습니다` : `${EXTEND_DAYS}일 보탰습니다`); onChanged({ until: Math.max(Date.now(), Number(c.until) || 0) + EXTEND_DAYS * 86_400_000 }); return; }
       // **조용히 실패하지 않는다.** 연꽃이 모자라면 402 가 오는데 화면은
       // 아무 말도 안 했다 — 눌러도 아무 일이 없으니 고장으로 읽힌다.
       // (관리자는 값을 안 치러 늘 성공하니 형 계정으로는 안 보였다)
@@ -678,12 +683,13 @@ function Story({ c, me, onClose, onChanged }: { c: Candle; me: User | null; onCl
     if (!me || busy) return;
     setBusy(true);
     try {
-      await updateDoc(doc(db, "candles", c.id), {
+      const 새글 = {
         wish: 사연글.slice(0, 120),
         forName: 이름글.trim().slice(0, 20) || (c.forName ?? "이름 없는 기원"),
-      });
+      };
+      await updateDoc(doc(db, "candles", c.id), 새글);
       고침잡기(false);
-      onChanged();
+      onChanged(새글); // 열려 있는 판도 고친 글로 — 옛 글이 남아 저장이 안 된 줄 알았다
     } catch {
       나눔말잡기("고치지 못했습니다");
     } finally { setBusy(false); }
@@ -826,7 +832,12 @@ function Story({ c, me, onClose, onChanged }: { c: Candle; me: User | null; onCl
               </button>
             )}
             <button onClick={() => { 서랍잡기(false); 고침잡기(true); }}>사연 고치기</button>
-            <button data-danger="1" onClick={async () => { await removeCandle(c.id); onChanged(); onClose(); }}>
+            <button data-danger="1" onClick={async () => {
+              // 연꽃을 치른 공양이다 — 한 번에 사라지지 않게 묻는다
+              if (!(await 묻기("이 공양을 내릴까요?", "되돌릴 수 없습니다.", { confirm: "내리기", cancel: "두기" }))) return;
+              try { await removeCandle(c.id); } catch { 나눔말잡기("내리지 못했습니다"); return; }
+              onChanged(); onClose();
+            }}>
               내리기
             </button>
           </div>
@@ -1302,5 +1313,5 @@ export default function CandleHall() {
       if (c.visibility === "public") setPublicCandles((before) => [c, ...(before ?? []).filter((x) => x.id !== c.id)]);
       다올림.current = true;
       닫기();
-    }}/>} {open && <Story c={open} me={me} onClose={닫기} onChanged={load}/>}</div>;
+    }}/>} {open && <Story c={open} me={me} onClose={닫기} onChanged={(고친것) => { if (고친것) setOpen((o) => (o ? { ...o, ...고친것 } : o)); load(); }}/>}</div>;
 }

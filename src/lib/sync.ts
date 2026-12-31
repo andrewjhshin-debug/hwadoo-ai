@@ -747,13 +747,14 @@ export function loginWith(provider: "kakao" | "naver") {
   const n = crypto.randomUUID();
   sessionStorage.setItem(OAUTH_N, n);
   // 떠난 자리로 돌아온다 — 여태는 어디서 눌러도 내 도량(/settings)에 떨어져 보던 화면을 잃었다(12-25 점검)
-  window.location.href = `/api/auth/${provider}?n=${n}&from=${encodeURIComponent(window.location.pathname)}`;
+  window.location.href = `/api/auth/${provider}?n=${n}&from=${encodeURIComponent(window.location.pathname + window.location.search)}`;
 }
 
 export async function logout(flush = true) {
   // 검수(2026-11-24): 계정을 지운 직후엔 올리지 않는다 — 서버가 users/{uid} 를 지운 순간 동기화가 「구름이 비었다」며
   // 서랍 전부를 올릴 것으로 표시해, 여기서 올리면 지운 문서(배웅 편지·사진·소원…)가 그대로 되살아났다
-  if (flush) await flushPush?.(); // 아직 못 올린 마지막 글을 먼저 올린다
+  // 망이 끊겨 있으면 여기서 영영 멈췄다 — 3초까지만 기다린다
+  if (flush) await Promise.race([Promise.resolve(flushPush?.()).catch(() => {}), new Promise((r) => setTimeout(r, 3000))]); // 아직 못 올린 마지막 글을 먼저 올린다
   stopSync();
   // 계정에 모인 기록은 이 기기에서 비운다 — 다음 사람에게 넘어가지 않도록.
   // (로그인 전에 쓰던 기록은 주인이 없으므로 그대로 둔다)

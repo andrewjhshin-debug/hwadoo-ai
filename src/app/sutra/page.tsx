@@ -247,7 +247,7 @@ function Board({
               ) : done.lotus === "asking" ? (
                 "연꽃을 챙기는 중이에요…"
               ) : (
-                <>
+                auth.currentUser ? "한 번도 보지 않고 외웠어요. 연꽃은 지금 받지 못했어요." : <>
                   한 번도 보지 않고 외웠어요. 연꽃은 로그인해야 받을 수 있어요.{" "}
                   <button type="button" onClick={() => void askLogin()} className="text-gold underline underline-offset-2">
                     로그인

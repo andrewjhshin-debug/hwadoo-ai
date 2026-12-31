@@ -7,7 +7,16 @@
 // lunar-javascript 가 1900~2100 음력·절기·간지를 자체 계산한다(열쇠 없음).
 // 한자로 주니 여기서 우리말로 바꾼다.
 // ─────────────────────────────────────────────────────────────
+import KoreanLunarCalendar from "korean-lunar-calendar";
 import { Solar } from "lunar-javascript";
+
+/** 음력 날짜는 **한국 달력**으로 — lunar-javascript 는 중국 기준이라 2027-02-06~03-07 이 하루 이르다(설날이 2/6 로 나왔다, 12-31 점검) */
+function 한국음력(d: Date) {
+  const c = new KoreanLunarCalendar();
+  if (!c.setSolarDate(d.getFullYear(), d.getMonth() + 1, d.getDate())) return null;
+  const l = c.getLunarCalendar();
+  return { 월: l.month, 일: l.day, 윤: !!l.intercalation };
+}
 
 const 천간: Record<string, string> = { 甲: "갑", 乙: "을", 丙: "병", 丁: "정", 戊: "무", 己: "기", 庚: "경", 辛: "신", 壬: "임", 癸: "계" };
 const 지지: Record<string, string> = { 子: "자", 丑: "축", 寅: "인", 卯: "묘", 辰: "진", 巳: "사", 午: "오", 未: "미", 申: "신", 酉: "유", 戌: "술", 亥: "해" };
@@ -56,10 +65,11 @@ export function 오늘읽기(d: Date = new Date()): 오늘 {
   const 다음이름 = 절기한글(다음.getName());
   const 다음날 = 다음.getSolar();
   const 날차 = Math.round((Date.UTC(다음날.getYear(), 다음날.getMonth() - 1, 다음날.getDay()) - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
-  const 월 = l.getMonth(), 일 = l.getDay();
+  const 한 = 한국음력(d);
+  const 월 = 한 ? (한.윤 ? -한.월 : 한.월) : l.getMonth(), 일 = 한?.일 ?? l.getDay();
   // 그믐 — 그 달의 마지막 날(29 또는 30). 음력 다음날이 1 이면 오늘이 그믐
-  const 내일 = Solar.fromYmd(d.getFullYear(), d.getMonth() + 1, d.getDate()).next(1).getLunar();
-  const 재일 = 재일표[일] ?? (내일.getDay() === 1 ? { name: "그믐", say: "달이 다 기운 날. 비우고 다음 달을 기다립니다." } : null);
+  const 내일일 = 한국음력(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1))?.일;
+  const 재일 = 재일표[일] ?? (내일일 === 1 ? { name: "그믐", say: "달이 다 기운 날. 비우고 다음 달을 기다립니다." } : null);
   return {
     음력: `음 ${Math.abs(월)}월 ${일}일${월 < 0 ? " (윤달)" : ""}`,
     음력월: Math.abs(월),

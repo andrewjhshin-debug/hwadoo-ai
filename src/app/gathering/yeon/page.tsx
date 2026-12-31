@@ -266,7 +266,7 @@ export default function TodayInyeonPage() {
     }
     바쁨잡기(true);
     try {
-      const r = await 합장(이.uid, act);
+      const r = await 합장(이.uid, act).catch(() => ({ 탈: "server-not-ready" as const }));
       if ("탈" in r) {
         탈잡기(r.탈);
         return;
@@ -498,9 +498,9 @@ export default function TodayInyeonPage() {
               className="absolute right-3 top-3 z-[3] rounded-full bg-[#1a1a1c]/80 px-3 py-1.5 text-[12px] text-white backdrop-blur"
               onClick={async (e) => {
                 e.stopPropagation();
-                const r = await 사진더보기(이.uid);
+                const r = await 사진더보기(이.uid).catch(() => null);
                 if (r === "need-lotus") { 탈잡기("need-lotus"); return; }
-                if (r) 사람들잡기((ps) => ps?.map((x) => (x.uid === 이.uid ? { ...x, photos: r, morePhotos: 0 } : x)) ?? ps);
+                if (r) 사람들잡기((ps) => ps?.map((x) => (x.uid === 이.uid ? { ...x, photos: r, morePhotos: 0 } : x)) ?? ps); else 탈잡기("server-not-ready");
               }}
             >
               사진 {이.morePhotos}장 더 · 🪷1
@@ -713,6 +713,8 @@ function 말로(탈: string): string {
       "need-lotus": "연꽃이 모자랍니다",
       "max-today": "오늘은 여기까지",
       "no-one": "아직 마주칠 사람이 없습니다",
+      again: "다시 눌러 주세요",
+      held: "지금은 보낼 수 없습니다",
     }[탈] ?? 탈
   );
 }

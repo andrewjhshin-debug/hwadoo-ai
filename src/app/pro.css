@@ -94,15 +94,17 @@ details.pro-fold[open] > summary > i { transform: rotate(90deg); }
 .me-edit > button.me-ok { padding: 0 14px; background: #1c1a17; color: #fff; }
 /* 아래쪽 — 금은 한 겹만. 옛 칸마다 붙은 위 금·큰 여백을 걷는다 */
 .me .hip-me-hits { padding-top: 0 !important; border-top: 0 !important; }
-.me .hip-folds { margin-top: 0 !important; border-top: 1px solid var(--pro-line); }
 .me .hip-law { margin-top: 8px !important; border-top: 0 !important; }
 .me .hip-account { padding-top: 0 !important; border-top: 0 !important; }
 /* 손님 로그인 — 76px 알약 대신 표준 먹 단추 하나 */
 .me .hip-account .hip-strike { height: 52px; margin: 0; border-radius: var(--pro-r); font: 600 15px/1.2 var(--font-sans); letter-spacing: 0 !important; box-shadow: none; }
 .me .hip-acc-why { margin-top: 8px; font-size: 12px; color: var(--pro-faint); }
-/* 알림·설정 — 다른 줄과 같은 글씨(자간 없앰) */
-.me .hip-folds summary, .me .hip-folds .hip-preferences-entry { font: 500 15px/1.35 var(--font-sans) !important; letter-spacing: -0.01em !important; color: var(--pro-ink) !important; }
-.me .hip-folds summary b, .me .hip-folds .hip-preferences-entry > span:first-child { display: inline-block; width: 22px; margin-right: 2px; text-align: center; font: 500 16px/1 var(--font-serif); color: var(--pro-gold) !important; }
+/* 내 정보·설정 — ☰ 메뉴(DoryangMenu.module.css)와 같은 치수: 줄 16, 금 없이, 갈래 이름은 굵은 회색 15 */
+:is(.me, .pref) .pro-rows { border: 0; }
+:is(.me, .pref) .pro-row { min-height: 48px; border-top: 0; font-size: 16px; font-weight: 400; }
+:is(.me, .pref) .pro-row > em { font-size: 15px; }
+:is(.me, .pref) .pro-han { font-size: 20px; color: var(--pro-ink); }
+.pref .pro-sec { margin: 22px 0 6px; font: 700 15px/1.2 var(--font-sans); color: #7b7265; }
 
 /* 연꽃 지갑 — 조건 줄은 값이 길어 두 줄까지 */
 .pro-row.lotus-term { align-items: flex-start; }

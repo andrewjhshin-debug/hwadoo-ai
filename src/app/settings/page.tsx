@@ -323,13 +323,16 @@ export default function SettingsPage() {
   // 카카오·네이버에서 실패·취소로 돌아왔을 때 — 말 없이 그대로면 눌러도 안 된 줄 안다
   useEffect(() => {
     const show = () => {
-      const why = sessionStorage.getItem("hwadu-login-fail");
+      let why: string | null = null;
+      try { why = sessionStorage.getItem("hwadu-login-fail"); } catch { /* 저장소가 막힌 브라우저 */ }
       if (!why) return;
       sessionStorage.removeItem("hwadu-login-fail");
       setLoginError(why === "cancel" ? "로그인을 그만두었습니다." : why === "inapp" ? "이 앱 안에서는 구글 로그인이 막혀 있어요. 카카오·네이버로 들어오거나 사파리에서 열어 주세요." : "지금은 들어가지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
     };
     show();
-    if (sessionStorage.getItem("hwadu-erase-pending")) {
+    let 지우던 = false;
+    try { 지우던 = !!sessionStorage.getItem("hwadu-erase-pending"); } catch { /* 저장소가 막힌 브라우저 */ }
+    if (지우던) {
       sessionStorage.removeItem("hwadu-erase-pending");
       setLoginError("본인 확인이 끝났어요. 계정 삭제를 한 번 더 눌러 주세요.");
     }
@@ -996,7 +999,7 @@ export default function SettingsPage() {
             />
           </button>
         </div>
-        {/* 예불 종 — 하루 네 번, 정해진 시각의 알림. 문안(푸시)이 켜져 있어야 온다 */}
+        {/* 예불 종 — 하루 다섯 번, 정해진 시각의 알림. 문안(푸시)이 켜져 있어야 온다 */}
         <div className="mt-5 rounded-[12px] border border-ink-3 px-4 py-4">
           <p className="text-[11px] tracking-[0.3em] text-hanji-faint">
             예불 종 — 시각을 골라 두드립니다

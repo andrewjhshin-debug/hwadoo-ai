@@ -2,9 +2,12 @@
 // 주문·결제 장부는 법정 보존 대상일 수 있어 여기서 지우지 않는다.
 
 import { getAuth } from "firebase-admin/auth";
+import { getDatabaseWithUrl } from "firebase-admin/database";
 import { getFirestore } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import { adminApp } from "@/lib/firebaseAdmin";
+
+const RTDB_URL = "https://hwadu-9dc7b-default-rtdb.asia-southeast1.firebasedatabase.app"; // hall/people 과 같은 곳
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -40,11 +43,6 @@ export async function POST(req: Request) {
 
   const db = getFirestore(app);
   const profile = db.doc(`yeon-profiles/${uid}`);
-  const profileData = (await profile.get()).data();
-  const paths = [
-    ...(Array.isArray(profileData?.photos) ? profileData.photos : []).map((x: { path?: unknown }) => x?.path),
-    profileData?.photoProof?.path,
-  ].filter((path): path is string => typeof path === "string" && (path.startsWith(`yeon/${uid}/`) || path.startsWith(`yeon-proof/${uid}/`)));
 
   // 열어 둔 결제창부터 닫는다 — 탈퇴한 뒤에 승인되면 받을 사람 없이 돈만 나간다
   const 열린결제 = await db.collection("orders").where("uid", "==", uid).where("status", "==", "ready").limit(400).get();
@@ -59,7 +57,6 @@ export async function POST(req: Request) {
     deleteSubcollection(db.doc(`yeon-prefs/${uid}`)),
     deleteSubcollection(db.doc(`saju-users/${uid}`)),
   ]);
-  await Promise.all(paths.map((path) => getStorage(app).bucket().file(path).delete().catch(() => {})));
 
   const ownDaily = await db.collection("yeon-daily").where("uid", "==", uid).limit(400).get();
   const ownTokens = await db.collection("push-tokens").where("uid", "==", uid).limit(400).get();
@@ -186,6 +183,31 @@ export async function POST(req: Request) {
       await 다(() => g.ref.collection("msgs").where("uid", "==", uid), (wb, m) => wb.delete(m.ref));
     }
   })());
+  // 12-31 방침 대조 — 여기까지도 남던 칸들
+  // 사진은 문서가 가리키는 것만 지우면 올리다 만 장·다시 찍은 옛 장이 남는다 — 내 폴더째 비운다
+  for (const 폴더 of [`yeon/${uid}/`, `yeon-proof/${uid}/`]) await 갈래(getStorage(app).bucket().deleteFiles({ prefix: 폴더 }));
+  // 나눈 답·던진 화두·보내고 받은 호감·합장·손 모음
+  for (const [col, field] of [["shared-answers", "uid"], ["thrown", "uid"], ["yeon-likes", "from"], ["yeon-likes", "to"], ["yeon-haps", "from"], ["yeon-haps", "to"], ["candle-cheers", "uid"]] as const) {
+    await 갈래(다(() => db.collection(col).where(field, "==", uid), (wb, d) => wb.delete(d.ref)));
+  }
+  // 문서 이름이 「uid_…」 인 장부
+  await 갈래((async () => {
+    const { FieldPath } = await import("firebase-admin/firestore");
+    for (const col of ["photo-unlock", "sutra-clears", "giving", "gifts", "merit-exchange", "report-limits"]) {
+      await 다(() => db.collection(col).where(FieldPath.documentId(), ">=", `${uid}_`).where(FieldPath.documentId(), "<", `${uid}_\uf8ff`), (wb, d) => wb.delete(d.ref));
+    }
+  })());
+  await 갈래(다(() => db.collection("invites").where("ref", "==", uid), (wb, d) => wb.update(d.ref, { ref: "left" })));
+  await 갈래(Promise.all([`invites/${uid}`, `invite-counts/${uid}`, `dm-reveal/${uid}`, `temple-lotus/${uid}`, `yeon-proof-challenges/${uid}`].map((p) => db.doc(p).delete())));
+  // 법당 좌복 — 열두 시간이면 화면에선 비지만 이름이 남는다. 다섯 초 안에 안 되면 지나간다(탈퇴를 막을 일은 아니다)
+  await Promise.race([
+    (async () => {
+      const 좌복 = getDatabaseWithUrl(RTDB_URL, app).ref("hall-seats");
+      const 자리 = ((await 좌복.get()).val() ?? {}) as Record<string, { uid?: string } | null>;
+      await Promise.all(Object.entries(자리).filter(([, v]) => v?.uid === uid).map(([k]) => 좌복.child(k).remove()));
+    })().catch((e) => console.warn("[erase-seat]", e)),
+    new Promise((r) => setTimeout(r, 5000)),
+  ]);
   if (실패) return Response.json({ error: "partial", retry: true }, { status: 500 });
 
   await db.recursiveDelete(db.doc(`alerts/${uid}`)).catch(() => {});

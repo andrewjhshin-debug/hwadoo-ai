@@ -51,20 +51,27 @@ export default function VisitLedger() {
   useEffect(() => {
     // 설치 프롬프트는 페이지 초기에 오므로, 여기서 미리 받아 둔다
     captureInstallPrompt();
-    try {
-      const today = visitDayKey();
-      const list = loadVisits();
-      if (list.includes(today)) return; // 오늘은 이미 적었다
-      list.push(today);
-      window.localStorage.setItem(
-        VISITS_KEY,
-        JSON.stringify(list.slice(-MAX_VISITS))
-      );
-    } catch {
-      // 기록 실패는 조용히 — 수행에 지장이 없도록
-    }
+    const 적기 = () => {
+      if (document.hidden) return;
+      try {
+        const today = visitDayKey();
+        const list = loadVisits();
+        if (list.includes(today)) return; // 오늘은 이미 적었다
+        list.push(today);
+        window.localStorage.setItem(
+          VISITS_KEY,
+          JSON.stringify(list.slice(-MAX_VISITS))
+        );
+      } catch {
+        // 기록 실패는 조용히 — 수행에 지장이 없도록
+      }
+    };
+    적기();
+    // 켜 둔 채 자정을 넘긴 화면 — 다시 볼 때 그날을 적는다. 안 적으면 이어 온 날이 끊겼다(12-31 점검)
+    document.addEventListener("visibilitychange", 적기);
     // 포그라운드 문안 수신 — 실패는 안에서 삼킨다
     void initPushForeground();
+    return () => document.removeEventListener("visibilitychange", 적기);
   }, []);
   // 검수(2026-11-24): 순위 올림을 앱 전체에 한 번 건다 — 순위판을 연 사람만 올라가 판이 늘 비어 있었다
   useEffect(() => startRankSync(), []);

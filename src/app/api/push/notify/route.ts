@@ -163,6 +163,10 @@ export async function POST(request: Request) {
     }
     const other = members.find((m) => m !== callerUid);
     if (!other) return Response.json({ sent: 0 });
+    // 닫힌 방·막은 사이에서는 종이 안 울린다 — 주소를 직접 두드려 폰을 울릴 수 있었다(12-31 점검)
+    if (snap.data()?.status !== (kind === "dm" ? "accepted" : "pending")) return Response.json({ sent: 0 });
+    const 막 = await db.getAll(db.doc(`yeon-blocks/${other}/list/${callerUid}`), db.doc(`yeon-blocks/${callerUid}/list/${other}`));
+    if (막.some((x) => x.exists)) return Response.json({ sent: 0 });
     uid = other;
     // 메일에 이름은 진심 쪽지만 — 아니면 「누군가」(쪽지함 「다 보기」 🪷1 을 건너뛰지 못하게)
     requesterName = snap.data()?.sincere === true ? (snap.data()?.requesterName as string | undefined) : undefined;

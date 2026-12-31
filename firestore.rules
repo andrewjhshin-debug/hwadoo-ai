@@ -203,7 +203,8 @@ service cloud.firestore {
       allow read: if true;
       allow create: if request.resource.data.answer is string
         && request.resource.data.answer.size() > 0
-        && request.resource.data.answer.size() <= 500;
+        && request.resource.data.answer.size() <= 500
+        && request.resource.data.status == 'pending'; // 「승인됨」으로 적어 넣으면 검수를 건너뛴다(12-31 점검)
       allow update, delete: if isAdmin();
     }
 
@@ -700,7 +701,9 @@ service cloud.firestore {
             && same('approvedPhotoCount') && same('photos')
             && same('photoProof') && same('photoProofRequired')
             && same('reportHold') && same('reportHoldAt'));
-      allow delete: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      // 정지·신고 보류 중에는 지웠다 새로 만들어 벗어나지 못한다. 탈퇴는 서버가 지우니 막히지 않는다(12-31 점검)
+      allow delete: if isAdmin() || (request.auth != null && request.auth.uid == uid
+        && resource.data.get('state', '') != '정지' && resource.data.get('reportHold', false) != true);
     }
 
     // 받을 공덕 — 인연이 닿으면 서버가 여기에 적어 두고, 각자 들어올 때

@@ -49,7 +49,9 @@ export async function POST(req: Request) {
   try {
     const [meta] = await getStorage(who.app).bucket().file(path).getMetadata();
     if (!validPhotoMetadata(meta.size, meta.contentType)) return Response.json({ error: "invalid-file" }, { status: 400 });
+    let 옛장 = "";
     const result = await db.runTransaction(async tx => {
+      옛장 = "";
       const profileRef = db.doc(`yeon-profiles/${who.uid}`);
       const challengeRef = db.doc(`yeon-proof-challenges/${who.uid}`);
       const [profile, challengeDoc] = await Promise.all([tx.get(profileRef), tx.get(challengeRef)]);
@@ -61,8 +63,11 @@ export async function POST(req: Request) {
       const now = Date.now();
       tx.set(profileRef, { photoProof: { path, gesture: challenge.gesture, state: "pending", at: now, expiresAt: now + 30 * 86_400_000 } }, { merge: true });
       tx.delete(challengeRef);
+      if (isYeonProofPath(who.uid, existing?.path)) 옛장 = existing.path;
       return "ok";
     });
+    // 다시 찍으면 옛 장은 가리키는 칸이 없어져 영영 남았다(12-31 방침 대조)
+    if (옛장) await getStorage(who.app).bucket().file(옛장).delete({ ignoreNotFound: true }).catch((e) => console.warn("[yeon-proof-old]", e));
     return result === "ok" ? Response.json({ ok: true }) : Response.json({ error: result }, { status: 409 });
   } catch (error) {
     const missing = (error as { code?: number }).code === 404;

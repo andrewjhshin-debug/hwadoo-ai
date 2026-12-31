@@ -31,13 +31,13 @@ export type WishMission = { id: string; key: DailyKey; need: number; label: stri
 
 // 소원을 마음에 두고 하는 것들 — 오 분 안팎
 const POOL: WishMission[] = [
-  { id: "bow21", key: "bow", need: 21, label: "스물한 배", href: "/bae" },
+  { id: "bow21", key: "bow", need: 21, label: "스물한 배", href: "/sambae" },
   { id: "mani21", key: "mani", need: 21, label: "마니차 스물한 바퀴", href: "/moktak?lane=mani" },
-  { id: "moktak54", key: "moktak", need: 54, label: "목탁 쉰네 번", href: "/moktak" },
-  { id: "bead108", key: "bead", need: 108, label: "염주 백여덟 알", href: "/moktak" },
+  { id: "moktak54", key: "moktak", need: 54, label: "목탁 쉰네 번", href: "/moktak?lane=moktak" },
+  { id: "bead108", key: "bead", need: 108, label: "염주 백여덟 알", href: "/moktak?lane=yeomju" },
   { id: "breath", key: "breath", need: 1, label: "호흡 한 판", href: "/breath" },
   { id: "sutra", key: "sutra", need: 1, label: "경전 한 편 외우기", href: "/sutra" },
-  { id: "bowl", key: "bowl", need: 3, label: "싱잉볼 세 번", href: "/moktak" },
+  { id: "bowl", key: "bowl", need: 3, label: "싱잉볼 세 번", href: "/moktak?lane=bowl" },
 ];
 
 function seed(s: string) {

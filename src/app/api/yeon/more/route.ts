@@ -20,9 +20,9 @@
 // ─────────────────────────────────────────────────────────────
 
 import { getAuth } from "firebase-admin/auth";
-import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
-import { 지갑열기 } from "@/lib/wallet";
+import { 연꽃쓰기 } from "@/lib/walletSpend";
 import { FREE_PICKS, MAX_PICKS, today, 뽑기 } from "@/lib/yeonPick";
 import { isAdminAccount } from "@/lib/config";
 
@@ -68,39 +68,18 @@ export async function POST(req: Request) {
   // ② 값 — 뒷방 주인은 안 치른다(초 켜기·연꽃 쓰기와 같은 셈)
   const 공짜 = isAdminAccount({ uid, email, emailVerified: !!email });
 
-  if (!공짜) {
-    const wallet = db.doc(`wallets/${uid}`);
-    const 남음 = await db.runTransaction(async (tx) => {
-      // **지갑이 없으면 첫 선물을 얹어 연다.** 없다고 곧장 「모자랍니다」로
-      // 돌려보내고 있었다 — 아직 한 송이도 안 쓴 사람에게. 쪽지 청하기와
-      // 초 켜기는 같은 자리에서 세 송이를 쥐여 준다. 문이 다르게 답하면 안 된다.
-      const { 지갑: w0 } = await 지갑열기(tx, wallet);
-      const { lotus, paid, free } = w0;
-      if (lotus < 1) return -1;
-      // **무상분 먼저** — 남은 유상분이 곧 환불 대상이 된다
-      const 무상차감 = Math.min(free, 1);
-      tx.set(
-        wallet,
-        { lotus: lotus - 1, free: free - 무상차감, paid: paid - (1 - 무상차감) },
-        { merge: true }
-      );
-      tx.set(db.collection(`wallet-log/${uid}/list`).doc(), {
-        n: -1,
-        paid: -(1 - 무상차감),
-        free: -무상차감,
-        why: "yeon-more",
-        at: FieldValue.serverTimestamp(),
-      });
-      return lotus - 1;
-    });
-    if (남음 < 0) return Response.json({ error: "need-lotus" }, { status: 402 });
-  }
-
-  // ③ 칸과 사람을 함께 적는다. 뽑기는 lib 한 군데에만 있어서
-  //    쿨다운·차단·점수 셈이 today 와 갈리지 않는다
-  await 칸.set(
-    { uid, day, cap: cap + 1, picks: 지금picks.concat(새사람) },
-    { merge: true }
-  );
+  // 값과 칸을 **한 트랜잭션**에 적는다 — 밖에서 읽은 칸을 뒤에 덮으면
+  // 빠르게 두 번 누른 사람이 두 송이를 내고 한 사람만 받는다(12-31 점검)
+  const out = await db.runTransaction(async (tx) => {
+    const 이제 = (await tx.get(칸)).data();
+    const 이제cap = Math.max(이제?.cap ?? FREE_PICKS, FREE_PICKS);
+    const 이제picks: string[] = 이제?.picks ?? [];
+    if (이제cap !== cap || 이제picks.includes(새사람[0])) return "again" as const;
+    if (!공짜 && !(await 연꽃쓰기(tx, db, uid, 1, "yeon-more"))) return "lotus" as const;
+    tx.set(칸, { uid, day, cap: cap + 1, picks: 이제picks.concat(새사람) }, { merge: true });
+    return "ok" as const;
+  });
+  if (out === "lotus") return Response.json({ error: "need-lotus" }, { status: 402 });
+  if (out === "again") return Response.json({ error: "again" }, { status: 409 });
   return Response.json({ ok: true, cap: cap + 1, max: MAX_PICKS });
 }

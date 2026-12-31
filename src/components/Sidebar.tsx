@@ -186,7 +186,7 @@ export default function Sidebar() {
   }, [user]);
 
   useEffect(() => {
-    setCollapsed(window.localStorage.getItem(COLLAPSE_KEY) === "1");
+    try { setCollapsed(window.localStorage.getItem(COLLAPSE_KEY) === "1"); } catch { /* 저장소가 막혔다 */ }
     // 낮 모드는 접었다 — 밤 하나로 간다
     applyTheme(false);
   }, []);
@@ -194,7 +194,7 @@ export default function Sidebar() {
   const toggleCollapsed = () => {
     const next = !collapsed;
     setCollapsed(next);
-    window.localStorage.setItem(COLLAPSE_KEY, next ? "1" : "0");
+    try { window.localStorage.setItem(COLLAPSE_KEY, next ? "1" : "0"); } catch { /* 저장소가 막혔다 */ }
   };
 
   useEffect(() => {

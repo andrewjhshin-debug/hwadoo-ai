@@ -36,8 +36,8 @@ const PROVIDERS: Record<string, P> = {
     id: () => process.env.NAVER_CLIENT_ID,
     secret: () => process.env.NAVER_CLIENT_SECRET,
     pick: (j) => {
-      const r = j.response as { id?: string; nickname?: string; name?: string } | undefined;
-      return { id: r?.id, name: r?.nickname ?? r?.name };
+      const r = j.response as { id?: string; nickname?: string } | undefined;
+      return { id: r?.id, name: r?.nickname }; // 실명(name)은 안 쓴다 — 방침에 「별명만」이라 적었다
     },
   },
 };
@@ -47,7 +47,7 @@ const STATE = "hwadu-oauth-state";
 const NONCE = "hwadu-oauth-n";
 const FROM = "hwadu-oauth-from";
 /** 돌아갈 자리 — 우리 사이트 안의 길만(「//남의집」 같은 열린 리다이렉트를 막는다) */
-const safePath = (v: string | null | undefined) => (v && v.length <= 200 && /^(\/[\w-]+)*\/?$/.test(v) ? v : null);
+const safePath = (v: string | null | undefined) => (v && v.length <= 200 && /^(\/[\w-]+)*\/?(\?[\w=&%-]*)?$/.test(v) ? v : null);
 
 function back(req: NextRequest, hash: string, ok = false) {
   // 떠난 탭이 준 일회용 표를 그대로 돌려준다 — 받는 쪽이 제 것인지 맞춰 본다

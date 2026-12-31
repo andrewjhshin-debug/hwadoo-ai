@@ -167,7 +167,9 @@ export default function BaePage() {
     });
     senseRef.current = s;
     const ok = await s.start();
-    if (!ok) senseRef.current = null;
+    // 못 켰으면 스위치도 꺼진 것으로 — 아이폰은 들어서자마자 켜기가 막히는데 「켜짐」으로 보여,
+    // 첫 누름이 켜면서 꺼짐으로 뒤집혔다(12-31 점검)
+    if (!ok) { senseRef.current = null; setSenseWanted(false); }
   }, [bow]);
 
   // 들어서면 **바로 켠다.** 이게 기본값이다 — 손가락으로 백여덟 번
@@ -362,7 +364,7 @@ export default function BaePage() {
                   aria-checked={senseOn}
                   aria-label="몸으로 세기"
                   onClick={() => {
-                    setSenseWanted((v) => !v);
+                    setSenseWanted(!senseRef.current); // 뜻이 아니라 **실제로 돌고 있나**로 뒤집는다
                     void toggleSense();
                   }}
                   className={`relative h-[26px] w-[46px] rounded-full border transition-colors ${

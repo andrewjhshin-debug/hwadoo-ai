@@ -49,6 +49,7 @@ import {
   내프로필,
   물음들,
   물음최소,
+  절물음,
   답최소,
   답한수,
 } from "@/lib/yeon";
@@ -667,7 +668,7 @@ export default function MyInyeonProfile() {
             형: 「사람들이 글을 쓰도록 유도하려면 인터뷰나 물음별로 상세히, 써야지만 표출되도록」 */}
         <div className="hip-yeon-qa-edit">
           <p className="hip-yeon-qa-count"><b>{답한수(me)}</b> / {물음최소}</p>
-          {물음들.map((m) => (
+          {물음들.filter((m) => m.id !== 절물음 || me?.religionOk).map((m) => (
             <label key={m.id}>
               <b>Q. {m.q}</b>
               <textarea
@@ -717,7 +718,7 @@ export default function MyInyeonProfile() {
                   // 남았다. 동의를 물린 사람의 종교를 계속 갖고 있는 것은
                   // 안 내보내도 **보관**이다 — 법이 말하는 것은 수집·이용·
                   // 보관 전부다. 물리면 그 자리에서 비운다.
-                  : { religionOk: false, temple: "", wantTemple: "" }
+                  : { religionOk: false, temple: "", wantTemple: "", ...(me?.qa?.[절물음] ? { qa: { ...me.qa, [절물음]: "" } } : {}) }
               )
             }
           />

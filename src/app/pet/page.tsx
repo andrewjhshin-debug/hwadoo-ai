@@ -23,6 +23,7 @@ import s from "./pet.module.css";
 import { strikeBell } from "@/lib/sound";
 import { auth } from "@/lib/firebase";
 import { askLogin } from "@/lib/askLogin";
+import { useConfirm } from "@/components/Confirm";
 import { keepDraft, takeDraft } from "@/lib/draft";
 import { addComment, bowToPost, cachedPosts, createPost, fetchComments, fetchPosts, removePost, type Post } from "@/lib/community";
 import { visitDayKey } from "@/components/VisitLedger";
@@ -139,6 +140,7 @@ export default function PetPage() {
   const [vows, setVows] = useState<Post[]>([]);
   const [hands, setHands] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const 알리기 = useConfirm();
   const [photo, setPhoto] = useState("");
   const [moment, setMoment] = useState("");
   const [withPhoto, setWithPhoto] = useState(false);
@@ -217,7 +219,7 @@ export default function PetPage() {
     if (!auth.currentUser) { keepDraft("pet", compose ? "1" : "", compose ? cName : "", text); await askLogin(); /* 그만두면 글은 그대로 */ setBusy(false); return false; }
     takeDraft("pet");
     try { await createPost(title, text, "pet", { photo: pic ? await thumb(pic) : null }); }
-    catch { setBusy(false); return false; }
+    catch { setBusy(false); await 알리기("보내지 못했습니다", "쓴 글은 그대로 있습니다.", { confirm: "확인", cancel: "닫기" }); return false; }
     setBusy(false); reload(); return true;
   };
   const place = async (toAll: boolean) => {

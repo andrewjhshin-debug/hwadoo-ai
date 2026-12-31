@@ -53,6 +53,7 @@ export async function POST(req: Request) {
     db.doc(`yeon-blocks/${to}/list/${me}`).get(),
     db.doc(`yeon-profiles/${me}`).get(),
   ]);
+  if (내프.data()?.state === "정지" || 내프.data()?.reportHold === true) return Response.json({ error: "held" }, { status: 403 });
   if (내가막음.exists || 쟤가막음.exists) return Response.json({ error: "blocked" }, { status: 409 });
   const 내이름 = (내프.data()?.name as string) || "도반";
 

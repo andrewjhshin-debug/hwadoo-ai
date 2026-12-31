@@ -135,6 +135,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script
           dangerouslySetInnerHTML={{
             __html:
+              // 저장을 막아 둔 브라우저(쿠키 전부 차단)는 localStorage 를 **부르기만 해도** 던진다 — 모든 방이 「어긋난 자리」가 됐다(12-31 점검).
+              // 여기서 한 번, 창을 닫으면 사라지는 메모리 칸으로 바꿔 끼운다. 시험: _qa/_scr31.mjs 저장소막힘
+              '["localStorage","sessionStorage"].forEach(function(k){try{window[k].getItem("x")}catch(e){var m={};try{Object.defineProperty(window,k,{configurable:true,value:{getItem:function(a){return a in m?m[a]:null},setItem:function(a,v){m[a]=String(v)},removeItem:function(a){delete m[a]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}}})}catch(e){}}});' +
               // 화두를 품고 있나 — 첫 화면이 빈 뜰을 미리 그릴지 원을 보일지 그리기 전에 가른다(page.tsx home-pre)
               'try{var s=JSON.parse(localStorage.getItem("hwadoo-store-v1")||"null");if(s&&s.current)document.documentElement.setAttribute("data-holding","1")}catch(e){}' +
               'window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__hwaduBip=e;' +
@@ -247,11 +250,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             애초에 못 붙인다 — 블로그는 제 통계가 따로 있다).
             한국에서는 이게 있어야 **네이버 검색으로 들어온 길**이 보인다 —
             GA4 는 구글 쪽만 소상히 알려 준다. */}
-        <Script src="//wcs.pstatic.net/wcslog.js" strategy="afterInteractive" />
         <Script id="naver-wcs" strategy="afterInteractive">
           {`if(!window.wcs_add) window.wcs_add={};
             window.wcs_add["wa"]="1262a351db5ef00";
-            if(window.wcs) window.wcs_do();`}
+            (function(){var s=document.createElement("script");s.async=true;s.src="https://wcs.pstatic.net/wcslog.js";
+            s.onload=function(){if(window.wcs) window.wcs_do();};document.head.appendChild(s);})();`}
         </Script>
       </body>
     </html>

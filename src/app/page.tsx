@@ -242,7 +242,7 @@ export default function Home() {
     if (loaded.current?.journal) archiveCurrent();
     else setStore(loaded);
     // 화두만 보기 — 되돌아가기 전까지 이어진다
-    setFocusMode(window.localStorage.getItem("hwadoo-focus") === "1");
+    try { setFocusMode(window.localStorage.getItem("hwadoo-focus") === "1"); } catch { /* 저장소가 막혔다 */ }
     // 승인된 '던져진 화두'들을 랜덤 풀에 합류시킨다 (실패해도 기본 30칙으로 동작)
     fetchPublicHwadu().then(setPublicPool).catch(() => {});
     // 뒷방의 손질(숨김·고침)도 미리 데워 둔다 — 받기가 기다리지 않게
@@ -257,8 +257,10 @@ export default function Home() {
 
   useEffect(() => {
     document.documentElement.dataset.focus = focusMode ? "1" : "";
-    if (focusMode) window.localStorage.setItem("hwadoo-focus", "1");
-    else window.localStorage.removeItem("hwadoo-focus");
+    try {
+      if (focusMode) window.localStorage.setItem("hwadoo-focus", "1");
+      else window.localStorage.removeItem("hwadoo-focus");
+    } catch { /* 저장소가 막혔다 — 이번 화면만 */ }
     // 검수(2026-11-24): 뜰을 떠나면(안드로이드 뒤로) 표를 걷는다 — 남으면 다른 화면의 머리·공덕 띠가 숨는다.
     // 저장된 표는 두니 / 로 돌아오면 화두만 보기가 다시 이어진다
     return () => {
@@ -310,9 +312,12 @@ export default function Home() {
   // 화두를 받는다 — 랜덤. 기본 30칙 + 승인된 던져진 화두. 지나온 것은 피해서.
   // 뽑기 전에 뒷방의 손질을 살핀다 — 숨긴 화두는 빼고, 고친 화두는 고친 글로.
   // (손질을 읽지 못하면 원본 그대로 조용히 진행한다)
+  const 받는중 = useRef(false);
   const receive = async () => {
+    if (받는중.current) return; // 망이 느릴 때 두 번 누르면 두 번 세었다
+    받는중.current = true;
     const base = loadStore();
-    const admin = await fetchAdminContent().catch(() => null);
+    const admin = await fetchAdminContent().catch(() => null).finally(() => { 받는중.current = false; });
     const bank = admin?.bank ?? { hidden: [], removed: [], overrides: {} };
     // 뒷방에서 감춘 것(되살릴 수 있음)과 영영 지운 것 — 둘 다 뽑지 않는다
     const gone = [...new Set([...bank.hidden, ...bank.removed])];

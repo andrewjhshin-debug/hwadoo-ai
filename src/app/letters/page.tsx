@@ -206,9 +206,8 @@ export default function LettersPage() {
 
   const report = async (t: DmThread) => {
     setMenuOpen(false);
-    // 부제 「관리자가 살펴보고…」는 뺐다 — 물음과 「신고」 단추면 끝난다.
-    // 차단 쪽 부제는 진짜 결과라 남긴다.
-    const ok = await confirm("이 대화를 신고하겠습니까?", undefined, {
+    // 신고하면 서버가 대화를 닫는다(차단과 같은 상태, 12-31) — 진짜 결과라 적는다
+    const ok = await confirm("이 대화를 신고하겠습니까?", "대화가 바로 닫히고, 더는 쪽지가 오지 않습니다.", {
       confirm: "신고",
       cancel: "두기",
     });
@@ -216,6 +215,8 @@ export default function LettersPage() {
     try {
       await reportThread(t, "쪽지 대화 신고");
       setReported((s) => new Set(s).add(t.id));
+      refresh();
+      goBack();
     } catch {
       탈잡기("신고를 보내지 못했어요");
     }

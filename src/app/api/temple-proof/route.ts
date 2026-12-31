@@ -92,6 +92,9 @@ function nameFor(uid: string): string {
   return ANON_NAMES[hash(uid) % ANON_NAMES.length];
 }
 
+/** 절 인증으로 하루에 받는 연꽃 */
+const 하루연꽃 = 3;
+
 // ── 누구인가 ────────────────────────────────────────────────
 
 async function uidOf(req: Request, app: App): Promise<string | null> {
@@ -145,16 +148,16 @@ export async function POST(req: Request) {
   const ref = db.doc(`${COLLECTION}/${uid}_${day}_${idSafe(temple)}`);
 
   try {
-    const seen = await ref.get();
     let lotus = 0;
-    if (!seen.exists) {
-      await ref.set({
-        uid,
-        name: nameFor(uid),
-        temple,
-        day,
-        at: FieldValue.serverTimestamp(),
-      });
+    // 새로 적은 사람만 아래로 간다 — 동시에 두 번 눌러도 create 는 하나만 된다
+    const 처음 = await ref.create({
+      uid,
+      name: nameFor(uid),
+      temple,
+      day,
+      at: FieldValue.serverTimestamp(),
+    }).then(() => true, (e: { code?: number }) => { if (e.code === 6) return false; throw e; });
+    if (처음) {
 
       // ── 연꽃 한 송이 ──
       // 형: 「절에 가면 하루 한번, 아예 연꽃을 줘버리자」
@@ -165,23 +168,29 @@ export async function POST(req: Request) {
       // 그래야 콘솔 한 줄로 연꽃을 찍어 내지 못한다.
       //
       // 하루 한 번인 것은 위 문서(uid_날짜_절)가 보증한다 —
-      // 이미 있으면 여기 오지 않는다. 절을 옮겨 다니며 여러 번 받는 것은
-      // 막지 않는다. 그건 정말로 절을 여러 곳 간 것이다.
+      // 이미 있으면 여기 오지 않는다. 절을 옮겨 다니며 받는 것은 하루 세 곳까지 —
+      // 자리(좌표)는 폰이 보내는 값이라, 꾸며 보내면 하루 백서른 송이를 찍을 수 있었다(12-31 점검).
+      // 참배 기록은 몇 곳이든 남는다.
       try {
         // 지갑이 없으면 **첫 선물을 함께** 얹는다 — 지갑을 만드는 길이
         // 여럿인데 선물을 얹는 곳이 일부뿐이라, 절 인증을 먼저 한 사람은
         // 세 송이를 영영 못 받았다(lib/wallet)
         const 지갑 = db.doc(`wallets/${uid}`);
-        await db.runTransaction(async (tx) => {
+        const 셈 = db.doc(`temple-lotus/${uid}`);
+        lotus = await db.runTransaction(async (tx) => {
+          const 센 = (await tx.get(셈)).data();
+          const 오늘 = 센?.day === day ? Number(센.n ?? 0) : 0;
+          if (오늘 >= 하루연꽃) return 0;
           const { 지갑: w } = await 지갑열기(tx, 지갑);
+          tx.set(셈, { day, n: 오늘 + 1 });
           tx.set(지갑, { lotus: w.lotus + 1, paid: w.paid, free: w.free + 1, freeUntil: 무상기한() }, { merge: true });
+          return 1;
         });
-        lotus = 1;
       } catch {
         // 연꽃을 못 줘도 참배 자체는 남는다 — 이 한 줄 때문에 인증을 무르지 않는다
       }
     }
-    return Response.json({ ok: true, first: !seen.exists, lotus });
+    return Response.json({ ok: true, first: 처음, lotus });
   } catch {
     return Response.json({ error: "write-failed" }, { status: 500 });
   }

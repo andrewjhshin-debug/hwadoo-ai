@@ -78,7 +78,7 @@ export default function PreferencesPage() {
   // 아이폰 사파리는 홈 화면에 담아야 알림이 생긴다 — 칸이 말없이 사라지면 없는 기능인 줄 안다(12-27)
   const needHome = push === "unsupported" && isIOS() && !isStandalone();
 
-  return <HipRoom here="/settings/preferences" lanes={false} rail="/settings"><main className="pro-page">
+  return <HipRoom here="/settings/preferences" lanes={false} rail="/settings"><main className="pro-page pref">
     <h1 className="pro-title"><BackLink />설정</h1>
 
     {canPush && <>

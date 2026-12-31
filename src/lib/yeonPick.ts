@@ -71,6 +71,7 @@ export type 프로필 = {
   approvedPhotoCount?: number;
   photoProofRequired?: boolean;
   photoProof?: { state?: string };
+  reportHold?: boolean;
   merit?: { rank?: string; total?: number };
   state?: string;
   seen?: number;
@@ -128,7 +129,7 @@ export async function 추려서(app: App, p: 프로필, 붙박이 = false, viewe
     care: p.care ?? [],
     date: p.date ?? [],
     line: p.line ?? "",
-    qa: Object.fromEntries(Object.entries(p.qa ?? {}).filter(([, v]) => typeof v === "string" && v.trim().length >= 20).map(([k, v]) => [k, (v as string).trim().slice(0, 300)])),
+    qa: Object.fromEntries(Object.entries(p.qa ?? {}).filter(([k, v]) => (k !== "temple" || p.religionOk) && typeof v === "string" && v.trim().length >= 20).map(([k, v]) => [k, (v as string).trim().slice(0, 300)])),
     rank: p.merit?.rank ?? "",
     // 승인된 사진만. pending은 관리자 심사 줄 밖으로 절대 나가지 않는다.
     photos,
@@ -176,6 +177,21 @@ function 점수(나: 프로필, 너: 프로필): number {
   const 날 = (Date.now() - (너.seen ?? 0)) / 86_400_000;
   s += 날 < 3 ? 14 : 날 < 14 ? 7 : 날 < 40 ? 2 : -20;
   return s;
+}
+
+/** 지금 남 앞에 설 수 있나 — 신고로 가려진 사람은 프로필을 고쳐 「활동」이 되어도 안 선다(12-31 점검) */
+export function 설수있나(p: 프로필): boolean {
+  return p.state === "활동" && p.reportHold !== true
+    && (p.approvedPhotoCount ?? 0) > 0
+    && (p.photos ?? []).some((f) => f.state === "ok")
+    && (!p.photoProofRequired || p.photoProof?.state === "ok");
+}
+
+/** 이 가운데 나를 막은 사람들 — 막으면 「서로에게」 안 보인다 */
+export async function 나를막은이(db: Firestore, uid: string, 누구들: string[]): Promise<Set<string>> {
+  if (!누구들.length) return new Set();
+  const s = await db.getAll(...누구들.map((x) => db.doc(`yeon-blocks/${x}/list/${uid}`)));
+  return new Set(누구들.filter((_, i) => s[i].exists));
 }
 
 export async function 뽑기(
@@ -230,15 +246,19 @@ export async function 뽑기(
   }
   // 사진이 있는 사람만 — 얼굴 없는 계정은 판에 안 선다.
   // 「통과(ok)된 것만」이었는데 통과를 찍는 코드가 없어 늘 0명이었다.
-  후보 = 후보.filter((p) =>
-    (p.approvedPhotoCount ?? 0) > 0
-    && (p.photos ?? []).some((f) => f.state === "ok")
-    && (!p.photoProofRequired || p.photoProof?.state === "ok")
-  );
+  후보 = 후보.filter(설수있나);
   if (본인확인_켬) 후보 = 후보.filter((p) => p.verified);
   if (!후보.length) return { picks: [] as string[] };
 
   후보.sort((a, b) => 점수(나, b) - 점수(나, a));
+  // 앞에서부터 묶어 물어본다 — 후보 삼백을 다 읽지 않게. 모자라면 다음 묶음
+  const 필요 = Math.max(몇 * 3, 8), 남은: 프로필[] = [];
+  for (let i = 0; i < 후보.length && 남은.length < 필요; i += 40) {
+    const 묶음 = 후보.slice(i, i + 40);
+    const 막은 = await 나를막은이(db, uid, 묶음.map((p) => p.uid));
+    남은.push(...묶음.filter((p) => !막은.has(p.uid)));
+  }
+  후보 = 남은;
   // 위에서 세 배쯤 추린 뒤 그 안에서 섞는다 — 늘 같은 사람만 오면 재미가 없다
   const 통 = 후보.slice(0, Math.max(몇 * 3, 8));
   for (let i = 통.length - 1; i > 0; i--) {

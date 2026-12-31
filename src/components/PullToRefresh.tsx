@@ -69,7 +69,9 @@ export default function PullToRefresh({
   useEffect(() => {
     const 시작하기 = (e: TouchEvent) => {
       if (busy || !enabled) return;
-      if (window.scrollY > 2) return; // 맨 위에서만
+      // 맨 위에서만 — 이 앱은 창이 아니라 #scroll-box 가 구른다. window.scrollY 는 늘 0 이라
+      // 내려간 판을 도로 올리려 해도 새로고침이 물었다(12-31 점검)
+      if ((document.getElementById("scroll-box")?.scrollTop ?? window.scrollY) > 2) return;
       시작.current = e.touches[0].clientY;
       시작X.current = e.touches[0].clientX;
       가로.current = false;

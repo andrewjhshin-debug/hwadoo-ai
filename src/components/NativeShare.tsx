@@ -62,11 +62,14 @@ export function 공유판(d: 짐, 초대?: 초대): Promise<void> {
     });
 
     const 키 = (e: KeyboardEvent) => { if (e.key === "Escape") 닫기(false); };
-    const 뒤로 = () => 닫기(false);
-    const 걷기 = () => { 판.remove(); window.removeEventListener("keydown", 키); window.removeEventListener("popstate", 뒤로); };
+    // 폰 뒤로가기는 판만 닫는다(Confirm 과 같은 결) — 열 때 층 하나, 붙잡기(capture)로 받아 뒤의 화면엔 안 넘긴다
+    let 층 = false;
+    try { history.pushState({ ...history.state, hwadooLayer: true }, ""); 층 = true; } catch { /* 못 쌓아도 열린다 */ }
+    const 뒤로 = (e: Event) => { if (!층) return; e.stopImmediatePropagation(); 층 = false; 닫기(false); };
+    const 걷기 = () => { 판.remove(); window.removeEventListener("keydown", 키); window.removeEventListener("popstate", 뒤로, true); if (층) { 층 = false; window.addEventListener("popstate", (e) => e.stopImmediatePropagation(), { capture: true, once: true }); history.back(); } };
     const 닫기 = (ok: boolean) => { 걷기(); if (ok) done(); else fail(new DOMException("닫음", "AbortError")); };
     window.addEventListener("keydown", 키);
-    window.addEventListener("popstate", 뒤로);
+    window.addEventListener("popstate", 뒤로, true);
 
     const 복사 = async () => { try { await navigator.clipboard.writeText(묶음()); return true; } catch { return false; } };
     const 복사함 = async () => {
@@ -83,14 +86,14 @@ export function 공유판(d: 짐, 초대?: 초대): Promise<void> {
       if (k === "copy") void 복사함();
       // 인스타는 링크를 받는 길이 없다 — 글을 복사해 두고 앱을 연다(붙여 넣으면 된다)
       else if (k === "insta") { void 복사().then(() => 닫기(true)); if (앱안) location.href = "instagram://app"; else window.open("https://www.instagram.com/", "_blank", "noopener"); }
-      else if (k === "sms") { 닫기(true); location.href = `sms:?&body=${encodeURIComponent(묶음())}`; }
+      else if (k === "sms") { const 문자 = `sms:?&body=${encodeURIComponent(묶음())}`; 닫기(true); window.setTimeout(() => { location.href = 문자; }, 80); } // 층을 걷는 뒤로가기와 겹치지 않게
       else {
         const 짐 = { title: d.title, text: 글 || undefined, url };
         const 앱 = 앱안 ? cap?.Plugins?.Share : undefined;
         // 기본 공유창이 없는 곳(카톡 안·컴퓨터)은 복사로
         if (!앱 && !원래) return void 복사함();
-        걷기();
-        (앱 ? 앱.share({ ...짐, dialogTitle: "공유" }).then(() => {}) : 원래!(짐)).then(done, fail);
+        판.remove(); // 층은 폰 공유창이 닫힌 뒤에 걷는다 — 뜨는 중에 뒤로 가면 공유가 끊길 수 있다
+        (앱 ? 앱.share({ ...짐, dialogTitle: "공유" }).then(() => {}) : 원래!(짐)).finally(걷기).then(done, fail);
       }
     });
     document.body.appendChild(판);

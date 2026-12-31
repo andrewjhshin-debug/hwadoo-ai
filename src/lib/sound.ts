@@ -109,7 +109,8 @@ function 깨어남(ac: AudioContext): Promise<void> {
   }
   if (깨움통 !== ac) {
     깨움통 = ac;
-    깨움약속 = ac.resume().catch(() => {});
+    // 끝난 약속은 잊는다 — 전화·시리·잠금 뒤에 통이 다시 멎으면 다음 손짓이 새로 깨워야 한다(12-31 점검)
+    깨움약속 = ac.resume().catch(() => {}).finally(() => { if (깨움통 === ac) 깨움통 = null; });
   }
   return 깨움약속 ?? Promise.resolve();
 }
@@ -491,7 +492,8 @@ export function __renderWith(off: OfflineAudioContext, fn: () => void) {
 export function 소리길(): 소리길 {
   if (렌더중) return "webaudio";
   if (typeof window === "undefined") return "webaudio";
-  const 강제 = window.localStorage.getItem("hwadoo.sound-path");
+  let 강제: string | null = null;
+  try { 강제 = window.localStorage.getItem("hwadoo.sound-path"); } catch { /* 저장소가 막힌 브라우저 — 소리는 난다 */ }
   if (강제 === "element" || 강제 === "webaudio") return 강제;
   return /Android/i.test(navigator.userAgent) ? "element" : "webaudio";
 }

@@ -43,7 +43,18 @@ export default function EmptyStamps({ open }: { open?: EmptyKind } = {}) {
     read();
     // 다른 탭·다른 카드에서 적어도 이 화면이 따라오게
     window.addEventListener(EMPTY_EVENT, read);
-    return () => window.removeEventListener(EMPTY_EVENT, read);
+    // 켜 둔 채 자정을 넘기면 어제 칸만 눌렸다 — 다시 볼 때 날이 바뀌었으면 오늘로 옮긴다
+    let 날 = emptyDayKey();
+    const 새날 = () => {
+      if (document.hidden || emptyDayKey() === 날) return;
+      날 = emptyDayKey();
+      const d = new Date();
+      setToday(날);
+      setView({ y: d.getFullYear(), m: d.getMonth() + 1 });
+      read();
+    };
+    document.addEventListener("visibilitychange", 새날);
+    return () => { window.removeEventListener(EMPTY_EVENT, read); document.removeEventListener("visibilitychange", 새날); };
   }, []);
 
   const stamp = (kind: EmptyKind, day: string) => {

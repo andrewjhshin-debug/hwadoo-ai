@@ -298,6 +298,8 @@ type 방말 = { id: string; uid: string; name: string; text: string; at: number 
 function GoRoom({ postId, 날, onClose, onLeave }: { postId: string; 날: string; onClose: () => void; onLeave?: () => void }) {
   const [판, 판잡기] = useState<{ title: string; me: string; author: { uid: string; name: string }; people: Record<string, 가는사람>; msgs: 방말[] } | null>(null);
   const [글, 글잡기] = useState("");
+  const [안갔나, 안갔나잡기] = useState(false);
+  const 보내는중 = useRef(false);
   const 끝 = useRef<HTMLDivElement>(null);
   const 읽기 = useCallback(async () => {
     const u = auth.currentUser;
@@ -316,10 +318,13 @@ function GoRoom({ postId, 날, onClose, onLeave }: { postId: string; 날: string
   useEffect(() => { 끝.current?.scrollIntoView({ block: "end" }); }, [판?.msgs.length]);
   const 보내기 = async () => {
     const u = auth.currentUser, text = 글.trim();
-    if (!u || !text) return;
-    글잡기("");
-    await fetch("/api/go/room", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${await u.getIdToken()}` }, body: JSON.stringify({ post: postId, text }) });
-    void 읽기();
+    if (!u || !text || 보내는중.current) return;
+    보내는중.current = true;
+    const r = await fetch("/api/go/room", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${await u.getIdToken()}` }, body: JSON.stringify({ post: postId, text }) }).catch(() => null);
+    보내는중.current = false;
+    안갔나잡기(!r?.ok); // 못 갔으면 쓴 말을 그대로 둔다
+    if (r?.ok) 글잡기((v) => (v.trim() === text ? "" : v));
+    void 읽기().catch(() => {});
   };
   const 사람들 = 판 ? [[판.author.uid, { name: 판.author.name, at: 0 }] as [string, 가는사람], ...Object.entries(판.people).filter(([id]) => id !== 판.author.uid)] : [];
   return (
@@ -350,6 +355,7 @@ function GoRoom({ postId, 날, onClose, onLeave }: { postId: string; 날: string
           ))}
           <div ref={끝} />
         </div>
+        {안갔나 && <p role="alert" style={{ padding: "6px 16px 0", fontSize: 12, color: "#c0392b" }}>보내지 못했어요. 다시 눌러 주세요</p>}
         <form className="hip-room-in" onSubmit={(e) => { e.preventDefault(); void 보내기(); }}>
           <input value={글} onChange={(e) => 글잡기(e.target.value)} maxLength={300} placeholder="메시지" />
           <button disabled={!글.trim()}>보내기</button>

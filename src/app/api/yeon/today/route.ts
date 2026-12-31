@@ -25,7 +25,7 @@ import { adminApp } from "@/lib/firebaseAdmin";
 // 뽑기·추려서·점수는 **lib 으로 옮겼다.** 라우트 파일은 핸들러 말고 못
 // 내보내는데, 연꽃으로 한 사람 더 받는 길(api/yeon/more)도 같은 뽑기를
 // 써야 한다 — 두 군데에 베껴 두면 쿨다운·차단·점수 셈이 갈린다.
-import { FREE_PICKS, MAX_PICKS, today, 뽑기, 추려서 } from "@/lib/yeonPick";
+import { FREE_PICKS, MAX_PICKS, today, 나를막은이, 뽑기, 설수있나, 추려서 } from "@/lib/yeonPick";
 import { ADMIN_UID, isAdminAccount } from "@/lib/config";
 import type { 프로필 } from "@/lib/yeonPick";
 
@@ -85,9 +85,7 @@ export async function GET(req: Request) {
       db.doc(`yeon-blocks/${ADMIN_UID}/list/${uid}`).get(),
     ]);
     const p = 운.exists ? ({ uid: ADMIN_UID, ...운.data() } as 프로필) : null;
-    const 섰나 = !!p && p.state === "활동" && (p.approvedPhotoCount ?? 0) > 0
-      && (p.photos ?? []).some((f) => f.state === "ok")
-      && (!p.photoProofRequired || p.photoProof?.state === "ok");
+    const 섰나 = !!p && 설수있나(p);
     const 이미: string[] = 본적.exists ? (본적.data()!.done ?? []) : [];
     if (섰나 && !이미.includes(ADMIN_UID) && !내가막음.exists && !쟤가막음.exists)
       붙박이 = ADMIN_UID;
@@ -97,10 +95,16 @@ export async function GET(req: Request) {
     await 칸.set({ uid, day, pin: [붙박이] }, { merge: true });
 
   // 오늘 뽑힌 사람들의 프로필을 **서버가 추려서** 준다
+  // 아침에 뽑아 둔 뒤에 막았거나·정지됐거나·신고로 가려진 사람은 그날 남은 동안에도 안 보인다
+  const [막은이, 내막음] = picks.length
+    ? await Promise.all([나를막은이(db, uid, picks), db.getAll(...picks.map((x) => db.doc(`yeon-blocks/${uid}/list/${x}`)))])
+    : [new Set<string>(), []];
+  const 보일 = picks.filter((x, i) => !막은이.has(x) && !내막음[i]?.exists);
   const 사람 = await Promise.all(
-    picks.map(async (id) => {
+    보일.map(async (id) => {
       const d = await db.doc(`yeon-profiles/${id}`).get();
-      return d.exists ? 추려서(app, { uid: id, ...d.data() }, false, 보는이) : null;
+      const p = d.exists ? ({ uid: id, ...d.data() } as 프로필) : null;
+      return p && 설수있나(p) ? 추려서(app, p, false, 보는이) : null;
     })
   );
   const 운카드 = 붙박이

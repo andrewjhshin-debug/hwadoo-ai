@@ -161,10 +161,12 @@ export const 물음들: { id: string; q: string; hint: string }[] = [
 ];
 /** 답 하나의 최소 글자 수 — 형: 「최소 글자 수 둬라, 니가 적당히」 */
 export const 답최소 = 20;
-export const 물음최소 = 물음들.length;
+/** 「같이 가 보고 싶은 절」은 종교(민감정보) — 절 동의를 켠 사람에게만 묻고, 채비를 셀 때는 안 센다(12-31 방침 대조) */
+export const 절물음 = "temple";
+export const 물음최소 = 물음들.length - 1;
 /** 열 자 넘게 쓴 답만 센다 — 한 글자로 칸을 채우지 못하게 */
 export function 답한수(p: Pick<인연프로필, "qa"> | null | undefined): number {
-  return Object.values(p?.qa ?? {}).filter((v) => (v ?? "").trim().length >= 답최소).length;
+  return Object.entries(p?.qa ?? {}).filter(([k, v]) => k !== 절물음 && (v ?? "").trim().length >= 답최소).length;
 }
 
 /**

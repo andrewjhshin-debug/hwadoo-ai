@@ -45,7 +45,8 @@ messaging.onBackgroundMessage((payload) => {
   self.registration.showNotification(title, {
     body: data.body || "",
     icon: "/icon.svg",
-    tag: "hwadu-morning", // 같은 tag — 새 문안이 옛것을 대체 (renotify 없음)
+    tag: "hwadu-morning", // 같은 tag — 새 문안이 옛것을 대체
+    renotify: true, // 없으면 앞 알림을 안 지운 폰에선 소리 없이 글만 바뀐다(12-31)
     data: { url: data.url || "/" },
   });
 });

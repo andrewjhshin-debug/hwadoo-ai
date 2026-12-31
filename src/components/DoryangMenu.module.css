@@ -1,0 +1,30 @@
+/* ☰ 메뉴 — 인스타 「설정 및 활동」 결. 치수는 형 폰 캡처(12-31)를 360 폭으로 잰 것:
+   제목 18 · 갈래 15 굵은 회색 · 줄 16 / 46 · 찾기 칸 40 · 갈래 띠 6 */
+.top { display: flex; align-items: center; gap: 14px; height: 52px; }
+.top h2 { flex: 1; margin: 0; font: 700 18px/1 var(--font-sans); letter-spacing: -0.01em; color: var(--pro-ink); }
+.top svg, .find svg, .row svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.back { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -10px; padding: 0; border: 0; background: none; color: var(--pro-ink); cursor: pointer; }
+.back svg { width: 25px; height: 25px; stroke-width: 1.9; }
+.invite { height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: #1c1a17; color: #fff; font: 600 13px/1 var(--font-sans); cursor: pointer; }
+
+.find { display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; margin-top: 4px; margin-bottom: 4px; padding: 0 10px; border: 0; border-radius: 10px; background: #efeae0; color: #7b7265; text-align: left; font: 400 16px/1 var(--font-sans); cursor: text; }
+.find:focus-within { box-shadow: inset 0 0 0 1.5px rgba(26, 23, 20, 0.28); }
+.find > svg { flex: none; width: 20px; height: 20px; stroke-width: 1.8; }
+/* 16px 밑이면 아이폰이 칸을 누를 때 화면을 키운다 */
+.find input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; appearance: none; font: 400 16px/1.2 var(--font-sans); color: var(--pro-ink); }
+.find input::placeholder { color: #7b7265; opacity: 1; }
+.find input::-webkit-search-cancel-button { display: none; }
+.find button { display: grid; place-items: center; width: 40px; height: 40px; margin-right: -10px; padding: 0; border: 0; background: none; color: #7b7265; cursor: pointer; }
+.find button svg { width: 18px; height: 18px; stroke-width: 1.9; }
+
+.sec { padding: 14px 0 8px; }
+.sec + .sec { position: relative; margin-top: 6px; }
+.sec + .sec::before { content: ""; position: absolute; top: -6px; left: -20px; right: -20px; height: 6px; background: #f1ece1; }
+.sec h3 { margin: 0; padding: 6px 0 10px; font: 700 15px/1.2 var(--font-sans); letter-spacing: -0.01em; color: #7b7265; }
+.row { display: flex; align-items: center; gap: 13px; min-height: 46px; color: #2b2723; text-decoration: none; font: 400 16px/1.3 var(--font-sans); letter-spacing: -0.01em; }
+.row:active { background: rgba(26, 23, 20, 0.04); }
+.row b { flex: none; width: 22px; text-align: center; font: 500 20px/1 var(--font-serif); color: var(--pro-ink); }
+.row span { flex: 1; min-width: 0; }
+.row svg { flex: none; width: 18px; height: 18px; stroke-width: 1.7; color: #8b8175; }
+.row[aria-current="page"] { font-weight: 700; }
+.none { margin: 0; padding: 40px 0; text-align: center; font: 400 15px/1.5 var(--font-sans); color: #7b7265; }

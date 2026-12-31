@@ -70,6 +70,12 @@ export async function POST(req: Request) {
   const out = await db.runTransaction(async (tx) => {
     const t = (await tx.get(ref)).data() as 방 | undefined;
     if (!t?.members?.includes(uid) || t.status !== "accepted") return { error: "not-member", status: 403 };
+    // 인연 카드에서 막은 사이 · 정지된 사람 — 이미 열린 방에서도 말이 안 간다(12-31 점검)
+    const 상대 = t.members.find((x) => x !== uid);
+    const [내프, 막1, 막2] = await tx.getAll(
+      db.doc(`yeon-profiles/${uid}`), db.doc(`yeon-blocks/${uid}/list/${상대 ?? uid}`), db.doc(`yeon-blocks/${상대 ?? uid}/list/${uid}`));
+    if (내프.data()?.state === "정지") return { error: "held", status: 403 };
+    if (막1.exists || 막2.exists) return { error: "blocked", status: 403 };
     tx.set(ref.collection("messages").doc(), { body: text, uid, createdAt: FieldValue.serverTimestamp() });
     tx.update(ref, { lastText: text.slice(0, 30), lastBy: uid, lastAt: FieldValue.serverTimestamp(), msgCount: FieldValue.increment(1) });
     return { msgCount: (t.msgCount ?? 0) + 1 };

@@ -33,7 +33,7 @@ export async function POST(req: Request) {
   // 법당 사연(공개 초)과 그 댓글에도 신고 길을 낸다.
   // 여태 쪽지·사연판 댓글·인연 셋뿐이라, **사람이 제일 많이 읽는 글**인
   // 법당 사연에는 신고할 데가 없었다.
-  const 갈래들 = ["dm", "comment", "post", "yeon", "candle", "candle-comment", "go-msg"] as const;
+  const 갈래들 = ["dm", "comment", "post", "yeon", "candle", "candle-comment", "go-msg", "moment"] as const;
   if (
     typeof kind !== "string" ||
     !(갈래들 as readonly string[]).includes(kind) ||
@@ -48,6 +48,7 @@ export async function POST(req: Request) {
   const postId = body?.postId;
   const commentId = body?.commentId;
   const candleId = body?.candleId;
+  const momentId = body?.momentId;
 
   // 신고자가 실제로 이 대상을 만난 적 있는지를 먼저 본다. 아무 uid를
   // 찍어 신고함을 오염시키는 길은 이 단계에서 막힌다.
@@ -68,6 +69,12 @@ export async function POST(req: Request) {
     const post = await db.doc(`posts/${postId}`).get();
     if (!post.exists || post.data()?.authorUid !== targetUid)
       return Response.json({ error: "not-post" }, { status: 404 });
+  } else if (kind === "moment") {
+    // 시절인연 사진 — 올리면 바로 걸리는데 신고할 데가 없었다(12-31)
+    if (!idOk(momentId)) return Response.json({ error: "bad-moment" }, { status: 400 });
+    const m = await db.doc(`moments/${momentId}`).get();
+    if (!m.exists || m.data()?.uid !== targetUid)
+      return Response.json({ error: "not-moment" }, { status: 404 });
   } else if (kind === "candle") {
     // 공개 초만 신고할 수 있다 — 남의 비공개 초는 애초에 안 보인다
     if (!idOk(candleId)) return Response.json({ error: "bad-candle" }, { status: 400 });
@@ -104,6 +111,8 @@ export async function POST(req: Request) {
       ? `${postId}_${commentId}`
       : kind === "post"
         ? String(postId)
+      : kind === "moment"
+        ? String(momentId)
       : kind === "candle"
         ? String(candleId)
         : kind === "candle-comment" || kind === "go-msg"
@@ -132,10 +141,13 @@ export async function POST(req: Request) {
     // 글·초 신고도 그 순간의 내용을 떠 둔다(글 본문은 4000자까지라 자르지 않게)
     const 몸 = kind === "post" ? (await tx.get(db.doc(`posts/${postId}`))).data()
       : kind === "candle" ? (await tx.get(db.doc(`candles/${candleId}`))).data()
+      : kind === "moment" ? (await tx.get(db.doc(`moments/${momentId}`))).data()
       : undefined;
     const 떠둠 = 몸 ? {
       snapshot: kind === "post"
         ? { title: String(몸.title ?? "").slice(0, 200), body: String(몸.body ?? "").slice(0, 4000), photo: typeof 몸.photo === "string" ? 몸.photo.slice(0, 500) : null }
+        : kind === "moment"
+        ? { title: String(몸.place ?? "").slice(0, 100), body: String(몸.what ?? "").slice(0, 300), photo: typeof 몸.thumb === "string" ? 몸.thumb : null }
         : { wish: String(몸.wish ?? "").slice(0, 1000), forName: String(몸.forName ?? "").slice(0, 100) },
     } : {};
     const old = prior.data() ?? {};
@@ -153,6 +165,7 @@ export async function POST(req: Request) {
       ...(kind === "dm" ? { threadId, evidence: 증거 ?? [], evidenceAt: now, evidenceCut: (증거?.length ?? 0) >= 300 } : {}),
       ...(kind === "comment" ? { postId, commentId } : {}),
       ...(kind === "post" ? { postId } : {}),
+      ...(kind === "moment" ? { momentId } : {}),
       ...(kind === "candle" ? { candleId } : {}),
       ...(kind === "candle-comment" ? { candleId, commentId } : {}),
       ...(kind === "go-msg" ? { postId, msgId: commentId } : {}),
@@ -160,6 +173,9 @@ export async function POST(req: Request) {
       ...(typeof 원문 === "string" ? { original: 원문.slice(0, 1000) } : {}),
       ...떠둠,
     });
+    // 신고한 대화는 그 자리에서 멈춘다 — 청소년보호정책에 적어 둔 대로(차단과 같은 상태)
+    if (kind === "dm") tx.set(db.doc(`dm-threads/${threadId}`), { status: "blocked" }, { merge: true });
+    if (next.length >= HOLD_AT && kind === "moment") tx.set(db.doc(`moments/${momentId}`), { held: true, heldAt: now }, { merge: true });
     if (next.length >= HOLD_AT && kind === "yeon") {
       tx.set(db.doc(`yeon-profiles/${targetUid}`), {
         reportHold: true,
@@ -169,17 +185,6 @@ export async function POST(req: Request) {
     }
     // 셋이 신고하면 먼저 가린다 — 사람이 보기 전에 글이 내려간다.
     // 지우지는 않는다. 뒷방이 풀 수 있어야 오신고가 되돌려진다.
-    if (next.length >= HOLD_AT && kind === "candle") {
-      tx.set(db.doc(`candles/${candleId}`), { held: true, heldAt: now }, { merge: true });
-    }
-    if (next.length >= HOLD_AT && kind === "candle-comment") {
-      tx.set(db.doc(`candles/${candleId}/comments/${commentId}`), {
-        held: true,
-        body: "검토 중인 댓글입니다.",
-      }, { merge: true });
-    }
-    // 셋이 신고하면 먼저 가린다 — 사람이 더 보기 전에 글이 내려간다.
-    // **지우지는 않는다.** 뒷방이 풀 수 있어야 오신고가 되돌려진다.
     if (next.length >= HOLD_AT && kind === "candle") {
       tx.set(db.doc(`candles/${candleId}`), { held: true, heldAt: now }, { merge: true });
     }
