@@ -13,6 +13,7 @@ import { adminApp } from "@/lib/firebaseAdmin";
 import { isAdminAccount } from "@/lib/config";
 import { 연꽃쓰기 } from "@/lib/walletSpend";
 import { ROOM } from "@/lib/dmLadder";
+import { 묶였나 } from "@/lib/yeonPick";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -38,7 +39,8 @@ export async function POST(req: Request) {
     if (p.thread) return { thread: p.thread as string };
     const 저 = (p.pair as string[]).find((m) => m !== uid)!;
     // 서로 막은 사이면 방을 안 연다(막은 뒤에 남은 짝 문서로 우회 금지) — 읽기는 쓰기보다 먼저
-    const [내막음, 쟤막음] = await Promise.all([tx.get(db.doc(`yeon-blocks/${uid}/list/${저}`)), tx.get(db.doc(`yeon-blocks/${저}/list/${uid}`))]);
+    const [내프, 내막음, 쟤막음] = await Promise.all([tx.get(db.doc(`yeon-profiles/${uid}`)), tx.get(db.doc(`yeon-blocks/${uid}/list/${저}`)), tx.get(db.doc(`yeon-blocks/${저}/list/${uid}`))]);
+    if (묶였나(내프.data())) return { error: "held", status: 403 };
     if (내막음.exists || 쟤막음.exists) return { error: "blocked", status: 409 };
     if (!주인 && !(await 연꽃쓰기(tx, db, uid, ROOM, "dm-room"))) return { error: "need-lotus", status: 402 };
     const 방 = db.collection("dm-threads").doc();

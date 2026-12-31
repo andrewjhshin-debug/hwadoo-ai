@@ -187,6 +187,9 @@ export function 설수있나(p: 프로필): boolean {
     && (!p.photoProofRequired || p.photoProof?.state === "ok");
 }
 
+/** 정지됐거나 신고로 묶인 계정 — 호감·나도·쪽지방·연락처·쪽지 문이 모두 이걸로 가른다 */
+export const 묶였나 = (p: FirebaseFirestore.DocumentData | undefined) => p?.state === "정지" || p?.reportHold === true;
+
 /** 이 가운데 나를 막은 사람들 — 막으면 「서로에게」 안 보인다 */
 export async function 나를막은이(db: Firestore, uid: string, 누구들: string[]): Promise<Set<string>> {
   if (!누구들.length) return new Set();

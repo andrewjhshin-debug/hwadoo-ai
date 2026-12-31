@@ -6,6 +6,7 @@ import { getDatabaseWithUrl } from "firebase-admin/database";
 import { getFirestore } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import { adminApp } from "@/lib/firebaseAdmin";
+import { 갖춘지갑 } from "@/lib/wallet";
 
 const RTDB_URL = "https://hwadu-9dc7b-default-rtdb.asia-southeast1.firebasedatabase.app"; // hall/people 과 같은 곳
 
@@ -183,6 +184,14 @@ export async function POST(req: Request) {
       await 다(() => g.ref.collection("msgs").where("uid", "==", uid), (wb, m) => wb.delete(m.ref));
     }
   })());
+  // 받은 연꽃은 여기서 끝 — 카카오·네이버는 다시 들어와도 uid 가 같아, 아래 장부를 지우면 탈퇴·재가입으로 같은 보상을 쌓을 수 있다(12-31 보안 검사).
+  // 지갑은 결제 장부라 남으니 산 몫만 두고 「나갔던 이」 표를 적는다. 초대 보상(/api/invite)이 이 표를 본다
+  await db.runTransaction(async (tx) => {
+    const ref = db.doc(`wallets/${uid}`), d = await tx.get(ref);
+    if (!d.exists) return;
+    const { paid } = 갖춘지갑(d.data());
+    tx.update(ref, { lotus: paid, paid, free: 0, freeUntil: 0, leftAt: Date.now() });
+  });
   // 12-31 방침 대조 — 여기까지도 남던 칸들
   // 사진은 문서가 가리키는 것만 지우면 올리다 만 장·다시 찍은 옛 장이 남는다 — 내 폴더째 비운다
   for (const 폴더 of [`yeon/${uid}/`, `yeon-proof/${uid}/`]) await 갈래(getStorage(app).bucket().deleteFiles({ prefix: 폴더 }));

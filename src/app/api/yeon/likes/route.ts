@@ -14,6 +14,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
 import { isAdminAccount } from "@/lib/config";
 import { 맺기 } from "@/lib/yeonMatch";
+import { 묶였나 } from "@/lib/yeonPick";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -81,6 +82,7 @@ export async function POST(req: Request) {
     await hit.ref.set({ state: "pass", passUntil: Date.now() + 30 * DAY }, { merge: true });
     return Response.json({ ok: true });
   }
+  if (묶였나((await db.doc(`yeon-profiles/${uid}`).get()).data())) return Response.json({ error: "held" }, { status: 403 });
   // 막은 사이면 잇지 않는다
   const [a, c] = await Promise.all([db.doc(`yeon-blocks/${uid}/list/${from}`).get(), db.doc(`yeon-blocks/${from}/list/${uid}`).get()]);
   if (a.exists || c.exists) return Response.json({ error: "blocked" }, { status: 409 });

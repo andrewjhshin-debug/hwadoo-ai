@@ -43,7 +43,7 @@ export async function POST(req: Request) {
   const 지갑들 = [db.doc(`wallets/${me}`), db.doc(`wallets/${ref}`)];
   const 결과 = await db.runTransaction(async (tx) => {
     const [이미, 센] = await Promise.all([tx.get(표), tx.get(셈)]);
-    if (이미.exists) return "done";
+    if (이미.exists || (await tx.get(지갑들[0])).data()?.leftAt) return "done"; // 나갔다 다시 온 이는 새 사람이 아니다
     if (((센.data()?.n as number) ?? 0) >= 상한) return "cap";
     const 열린 = await Promise.all(지갑들.map((w) => 지갑열기(tx, w)));
     지갑들.forEach((w, i) => {

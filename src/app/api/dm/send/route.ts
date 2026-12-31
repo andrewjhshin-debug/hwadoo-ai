@@ -10,6 +10,7 @@
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
+import { 묶였나 } from "@/lib/yeonPick";
 import { isAdminAccount } from "@/lib/config";
 import { 연꽃쓰기 } from "@/lib/walletSpend";
 import { DM_READ_PASS } from "@/lib/dmLadder";
@@ -74,7 +75,7 @@ export async function POST(req: Request) {
     const 상대 = t.members.find((x) => x !== uid);
     const [내프, 막1, 막2] = await tx.getAll(
       db.doc(`yeon-profiles/${uid}`), db.doc(`yeon-blocks/${uid}/list/${상대 ?? uid}`), db.doc(`yeon-blocks/${상대 ?? uid}/list/${uid}`));
-    if (내프.data()?.state === "정지") return { error: "held", status: 403 };
+    if (묶였나(내프.data())) return { error: "held", status: 403 };
     if (막1.exists || 막2.exists) return { error: "blocked", status: 403 };
     tx.set(ref.collection("messages").doc(), { body: text, uid, createdAt: FieldValue.serverTimestamp() });
     tx.update(ref, { lastText: text.slice(0, 30), lastBy: uid, lastAt: FieldValue.serverTimestamp(), msgCount: FieldValue.increment(1) });

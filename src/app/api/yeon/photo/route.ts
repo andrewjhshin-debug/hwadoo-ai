@@ -3,7 +3,7 @@
 // 있으므로, 이 길과 관리자 승인 API만 사진 상태를 바꾼다.
 
 import { getAuth } from "firebase-admin/auth";
-import { getFirestore } from "firebase-admin/firestore";
+import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import { adminApp } from "@/lib/firebaseAdmin";
 import { isYeonPhotoPath, shortPhotoUrl } from "@/lib/yeonPhotoServer";
@@ -59,6 +59,8 @@ export async function POST(req: Request) {
       // 새 사진은 즉석 인증까지 통과해야 공개 카드에 설 수 있다. 기존
       // 이용자는 갑자기 감추지 않되, 이 시점 이후 새로 올린 사진부터 적용한다.
       photoProofRequired: true,
+      // 통과 뒤 서른 날이 지나 인증 사진이 지워졌으면 새 사진을 견줄 것이 없다 — 다시 찍는다(12-31 보안 검사)
+      ...(data.photoProof?.state === "ok" && !data.photoProof.path ? { photoProof: FieldValue.delete() } : {}),
       // 사진을 처음 올린 사람이 활동으로 잘못 서지 않게, 승인 전에는 심사중.
       state: data.state === "활동" || data.state === "쉼" || data.state === "정지" ? data.state : "심사중",
     },

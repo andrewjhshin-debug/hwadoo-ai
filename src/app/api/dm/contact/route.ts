@@ -14,6 +14,7 @@ import { adminApp } from "@/lib/firebaseAdmin";
 import { isAdminAccount } from "@/lib/config";
 import { 연꽃쓰기 } from "@/lib/walletSpend";
 import { DM_CONTACT, DM_CONTACT_BOTH } from "@/lib/dmLadder";
+import { 묶였나 } from "@/lib/yeonPick";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -36,8 +37,10 @@ async function 펴기(req: Request, threadId: unknown, pairKey?: unknown) {
   const db = getFirestore(app);
   let 멤버: string[] = [], 열쇠 = "";
   if (typeof pairKey === "string" && PAIR.test(pairKey)) {
-    const p = (await db.doc(`yeon-pairs/${pairKey}`).get()).data() as { pair?: string[] } | undefined;
-    멤버 = p?.pair ?? [];
+    const p = (await db.doc(`yeon-pairs/${pairKey}`).get()).data() as { pair?: string[]; thread?: string } | undefined;
+    // 둘 사이에 쪽지방이 있으면 그 방이 살아 있어야 한다 — 신고·차단으로 멈춘 뒤 짝 길로 번호를 열 수 있었다(12-31 보안 검사)
+    const 방 = p?.thread ? (await db.doc(`dm-threads/${p.thread}`).get()).data() : null;
+    멤버 = 방 && 방.status !== "accepted" ? [] : (p?.pair ?? []);
     열쇠 = pairKey;
   } else if (typeof threadId === "string" && ID.test(threadId)) {
     const t = (await db.doc(`dm-threads/${threadId}`).get()).data() as { members?: string[]; status?: string; pair?: string } | undefined;
@@ -82,6 +85,7 @@ export async function POST(req: Request) {
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   const p = await 펴기(req, b?.thread, b?.pair);
   if ("error" in p) return p.error;
+  if (묶였나((await p.db.doc(`yeon-profiles/${p.uid}`).get()).data())) return Response.json({ error: "held" }, { status: 403 });
   const contact = typeof b?.contact === "string" ? b.contact.trim().replace(/[<>]/g, "").slice(0, 40) : "";
   const both = b?.both === true;
   const out = await p.db.runTransaction(async (tx) => {
