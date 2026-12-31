@@ -185,7 +185,7 @@ export async function POST(req: Request) {
       const 글 = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : "");
       tx.set(db.doc(`moment-held/${momentId}`), { heldAt: now, keep: { place: 글(몸.place, 30), what: 글(몸.what, 200), tags: (Array.isArray(몸.tags) ? 몸.tags : []).slice(0, 5).map((t) => 글(t, 40)), thumb: 글(몸.thumb, 220_000) } });
       if (큰그림) {
-        tx.set(db.doc(`moment-held/${momentId}~photo`), { heldAt: now, keep: { uid: 글(큰그림.uid, 200), photo: 글(큰그림.photo, 900_000) } });
+        tx.set(db.doc(`moment-held/${momentId}~photo`), { heldAt: now, keep: { uid: 글(큰그림.uid, 200), photo: 글(큰그림.photo, 900_000).match(/^data:image\/[\w+.-]+;base64,[A-Za-z0-9+/=]+$/)?.[0] ?? "" } }); // 그림이 아니면 버린다 — 한글로 채워 문서 한도를 넘기면 가리기가 통째로 실패한다
         tx.delete(db.doc(`moment-photos/${momentId}`));
       }
       tx.update(db.doc(`moments/${momentId}`), { held: true, heldAt: now, place: "", what: "", tags: [], thumb: "" });
