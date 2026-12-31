@@ -54,6 +54,8 @@ async function 펴기(req: Request, threadId: unknown, pairKey?: unknown) {
     }
   } else return { error: Response.json({ error: "bad-thread" }, { status: 400 }) };
   if (!멤버.includes(uid)) return { error: Response.json({ error: "not-member" }, { status: 403 }) };
+  // 묶인 동안엔 걸지도 보지도 못한다 — GET·POST 가 같은 문
+  if (묶였나((await db.doc(`yeon-profiles/${uid}`).get()).data())) return { error: Response.json({ error: "held" }, { status: 403 }) };
   const 상대 = 멤버.find((m) => m !== uid) ?? "";
   // 서로 막은 사이면 번호도 안 연다 — 짝으로 오든 방으로 오든 같은 문
   if (상대) {
@@ -85,7 +87,6 @@ export async function POST(req: Request) {
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   const p = await 펴기(req, b?.thread, b?.pair);
   if ("error" in p) return p.error;
-  if (묶였나((await p.db.doc(`yeon-profiles/${p.uid}`).get()).data())) return Response.json({ error: "held" }, { status: 403 });
   const contact = typeof b?.contact === "string" ? b.contact.trim().replace(/[<>]/g, "").slice(0, 40) : "";
   const both = b?.both === true;
   const out = await p.db.runTransaction(async (tx) => {

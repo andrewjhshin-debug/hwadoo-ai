@@ -39,12 +39,26 @@ async function clearExpiredYeonProofs(app: App, db: ReturnType<typeof getFiresto
     // 못 지웠으면 가리키는 칸을 남긴다 — 내일 다시 지운다
     if (!(await getStorage(app).bucket().file(proof.path).delete({ ignoreNotFound: true }).then(() => true, () => false))) continue;
     // 통과한 사람은 **사진만** 걷고 「통과」는 남긴다 — 통째로 지우니 서른 날 뒤엔 조용히 인연에서 빠졌다(12-31 점검)
-    if ((proof as { state?: unknown }).state === "ok")
+    // 심사 기다리는 새 사진이 있으면 견줄 것이 사라지니 다시 찍게 한다
+    const 새사진 = ((row.get("photos") ?? []) as { state?: string }[]).some((f) => f.state === "pending");
+    if ((proof as { state?: unknown }).state === "ok" && !새사진)
       await row.ref.update({ "photoProof.path": FieldValue.delete(), "photoProof.expiresAt": FieldValue.delete() });
     else await row.ref.update({ photoProof: FieldValue.delete() });
     cleared += 1;
   }
   return cleared;
+}
+
+/** 신고 사본과, 정지된 채 나간 사람의 정지 표 — 한 해가 지나면 지운다(방침 2절, 형: 「1년으로」 12-31) */
+async function 한해지난것(db: ReturnType<typeof getFirestore>, now: number) {
+  const 끝 = now - 365 * DAY_MS;
+  const 묶음 = await Promise.all([
+    db.collection("reports").where("createdAt", "<=", new Date(끝)).limit(200).get(),
+    db.collection("yeon-profiles").where("leftAt", "<=", 끝).limit(200).get(),
+  ]);
+  const wb = db.batch();
+  묶음.forEach((s) => s.docs.forEach((d) => wb.delete(d.ref)));
+  await wb.commit();
 }
 
 // ── 문안 고르기 — 순수 함수들 (서버에서 store 를 방어적으로 읽는다) ──
@@ -205,6 +219,7 @@ export async function GET(request: Request) {
   const db = getFirestore(app);
   const messaging = getMessaging(app);
   await 결제정리(db).catch((e) => console.error("결제정리", (e as Error)?.message));
+  await 한해지난것(db, Date.now()).catch((e) => console.error("한해지난것", (e as Error)?.message));
   const proofCleared = await clearExpiredYeonProofs(app, db, Date.now()).catch(() => 0);
 
   // 화두 하루·사흘·이레 익음 메일 — 푸시 구독 여부와 무관하게 계정 전체를 살핀다.
