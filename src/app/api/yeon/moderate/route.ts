@@ -19,13 +19,14 @@
 // POST { uid, act: "photos-off" | "stop" | "open" }
 // ─────────────────────────────────────────────────────────────
 
-import { UID } from "@/lib/uid";
+import { DOC_ID, UID } from "@/lib/uid";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebaseAdmin";
 import { revokeLegacyPhotoUrl } from "@/lib/yeonPhotoServer";
 import { ADMIN_UID, isAdminAccount } from "@/lib/config";
 import { adminAudit } from "@/lib/adminAudit";
+import { 정지표뿐 } from "@/lib/yeonPick";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -51,8 +52,27 @@ export async function POST(req: Request) {
   if (!뒷방) return Response.json({ error: "not-admin" }, { status: 403 });
 
   const body = (await req.json().catch(() => null)) as
-    | { uid?: unknown; act?: unknown; path?: unknown }
+    | { uid?: unknown; act?: unknown; path?: unknown; id?: unknown }
     | null;
+  // 시절인연 사진 되돌리기 — 가릴 때 서버 칸(moment-held)으로 옮겨 둔 것을 도로 건다(api/report)
+  if (body?.act === "moment-show") {
+    const id = body.id;
+    if (typeof id !== "string" || !DOC_ID.test(id)) return Response.json({ error: "bad-id" }, { status: 400 });
+    const db = getFirestore(app);
+    const ok = await db.runTransaction(async (tx) => {
+      const 장 = db.doc(`moments/${id}`), 글칸 = db.doc(`moment-held/${id}`), 그림칸 = db.doc(`moment-held/${id}_photo`);
+      const [m, 글, 그림] = await tx.getAll(장, 글칸, 그림칸);
+      if (!m.exists) return false;
+      tx.update(장, { ...(글.data()?.keep ?? {}), held: false });
+      if (그림.data()?.keep) tx.set(db.doc(`moment-photos/${id}`), 그림.data()!.keep);
+      tx.delete(글칸);
+      tx.delete(그림칸);
+      return true;
+    });
+    if (!ok) return Response.json({ error: "no-moment" }, { status: 404 });
+    await adminAudit(db, { by: me.uid, action: "moment-show", target: id }).catch(() => {});
+    return Response.json({ ok: true });
+  }
   const uid = typeof body?.uid === "string" ? body.uid : "";
   const act = body?.act;
   const path = typeof body?.path === "string" ? body.path : "";
@@ -142,7 +162,8 @@ export async function POST(req: Request) {
         photos: photos.map((f) => ({ ...f, state: "no" })),
         approvedPhotoCount: 0,
         // 신고로 사진을 내리면 활동 상태만 남아도 남에게 읽히면 안 된다.
-        state: "심사중",
+        // 정지는 그대로 — 사진을 내리다가 정지까지 풀지 않는다
+        state: s.data()!.state === "정지" ? "정지" : "심사중",
       },
       { merge: true }
     );
@@ -154,7 +175,7 @@ export async function POST(req: Request) {
 
   // 나갔던 사람의 정지 표뿐인 문서 — 풀어 줄 땐 지워야 새로 적을 수 있다(태어난 해가 비어 있어 저장이 막힌다)
   const 나감 = db.doc(`yeon-left/${uid}`);
-  if (act === "open" && (await 나감.get()).exists) await db.batch().delete(칸).delete(나감).commit();
+  if (act === "open" && 정지표뿐(s.data()) && (await 나감.get()).exists) await db.batch().delete(칸).delete(나감).commit();
   else await 칸.set(
     act === "stop"
       ? { state: "정지" }

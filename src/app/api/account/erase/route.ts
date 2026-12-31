@@ -70,7 +70,10 @@ export async function POST(req: Request) {
     batch.set(profile, { uid, state: "정지" });
     // 나간 날은 손님이 못 쓰는 칸에 — 프로필에 적으면 미리 옛 날짜를 심어 두고 정지 뒤 저절로 지워지게 할 수 있다(보안 검사)
     batch.set(db.doc(`yeon-left/${uid}`), { at: Date.now() });
-  } else batch.delete(profile);
+  } else {
+    batch.delete(profile);
+    batch.delete(db.doc(`yeon-left/${uid}`));
+  }
   batch.delete(db.doc(`users/${uid}`));
   batch.delete(db.doc(`tower-ranks/${uid}`));
   batch.delete(db.doc(`saju-users/${uid}`));

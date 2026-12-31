@@ -75,6 +75,7 @@ export async function POST(req: Request) {
     const m = await db.doc(`moments/${momentId}`).get();
     if (!m.exists || m.data()?.uid !== targetUid)
       return Response.json({ error: "not-moment" }, { status: 404 });
+    if (m.data()?.held) return Response.json({ ok: true, again: true }); // 이미 가린 장
   } else if (kind === "candle") {
     // 공개 초만 신고할 수 있다 — 남의 비공개 초는 애초에 안 보인다
     if (!idOk(candleId)) return Response.json({ error: "bad-candle" }, { status: 400 });
@@ -143,6 +144,7 @@ export async function POST(req: Request) {
       : kind === "candle" ? (await tx.get(db.doc(`candles/${candleId}`))).data()
       : kind === "moment" ? (await tx.get(db.doc(`moments/${momentId}`))).data()
       : undefined;
+    const 큰그림 = kind === "moment" ? (await tx.get(db.doc(`moment-photos/${momentId}`))).data() : undefined;
     const 떠둠 = 몸 ? {
       snapshot: kind === "post"
         ? { title: String(몸.title ?? "").slice(0, 200), body: String(몸.body ?? "").slice(0, 4000), photo: typeof 몸.photo === "string" ? 몸.photo.slice(0, 500) : null }
@@ -175,7 +177,15 @@ export async function POST(req: Request) {
     });
     // 신고한 대화는 그 자리에서 멈춘다 — 청소년보호정책에 적어 둔 대로(차단과 같은 상태)
     if (kind === "dm") tx.set(db.doc(`dm-threads/${threadId}`), { status: "blocked" }, { merge: true });
-    if (next.length >= HOLD_AT && kind === "moment") tx.set(db.doc(`moments/${momentId}`), { held: true, heldAt: now }, { merge: true });
+    // 목록은 누구나 읽는 칸이라 표시만 달면 그림이 그대로 읽힌다 — 내용을 서버만 읽는 칸으로 옮긴다. 되돌리기는 yeon/moderate
+    if (next.length >= HOLD_AT && kind === "moment" && 몸 && !몸.held) {
+      tx.set(db.doc(`moment-held/${momentId}`), { heldAt: now, keep: { place: 몸.place ?? "", what: 몸.what ?? "", tags: 몸.tags ?? [], thumb: 몸.thumb ?? "" } });
+      if (큰그림) {
+        tx.set(db.doc(`moment-held/${momentId}_photo`), { heldAt: now, keep: 큰그림 });
+        tx.delete(db.doc(`moment-photos/${momentId}`));
+      }
+      tx.update(db.doc(`moments/${momentId}`), { held: true, heldAt: now, place: "", what: "", tags: [], thumb: "" });
+    }
     if (next.length >= HOLD_AT && kind === "yeon") {
       tx.set(db.doc(`yeon-profiles/${targetUid}`), {
         reportHold: true,

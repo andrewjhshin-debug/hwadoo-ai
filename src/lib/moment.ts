@@ -349,7 +349,12 @@ export async function reportMoment(m: Moment): Promise<void> {
 
 /** 뒷방 — 가려 둔 장을 되돌린다 */
 export async function showMoment(id: string): Promise<void> {
-  await updateDoc(doc(db, "moments", id), { held: false });
+  const r = await fetch("/api/yeon/moderate", {
+    method: "POST",
+    headers: { authorization: `Bearer ${await auth.currentUser?.getIdToken()}`, "content-type": "application/json" },
+    body: JSON.stringify({ act: "moment-show", id }),
+  });
+  if (!r.ok) throw new Error("되돌리지 못했습니다");
 }
 
 // ── 때 ──────────────────────────────────────────────────────

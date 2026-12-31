@@ -9,6 +9,7 @@
 // ─────────────────────────────────────────────────────────────
 import KoreanLunarCalendar from "korean-lunar-calendar";
 import { Solar } from "lunar-javascript";
+import { feastOf } from "./feast";
 
 /** 음력 날짜는 **한국 달력**으로 — lunar-javascript 는 중국 기준이라 2027-02-06~03-07 이 하루 이르다(설날이 2/6 로 나왔다, 12-31 점검) */
 function 한국음력(d: Date) {
@@ -69,7 +70,7 @@ export function 오늘읽기(d: Date = new Date()): 오늘 {
   const 월 = 한 ? (한.윤 ? -한.월 : 한.월) : l.getMonth(), 일 = 한?.일 ?? l.getDay();
   // 그믐 — 그 달의 마지막 날(29 또는 30). 음력 다음날이 1 이면 오늘이 그믐
   const 내일일 = 한국음력(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1))?.일;
-  const 재일 = 재일표[일] ?? (내일일 === 1 ? { name: "그믐", say: "달이 다 기운 날. 비우고 다음 달을 기다립니다." } : null);
+  const 재일 = feastOf(`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`) ?? 재일표[일] ?? (내일일 === 1 ? { name: "그믐", say: "달이 다 기운 날. 비우고 다음 달을 기다립니다." } : null);
   return {
     음력: `음 ${Math.abs(월)}월 ${일}일${월 < 0 ? " (윤달)" : ""}`,
     음력월: Math.abs(월),

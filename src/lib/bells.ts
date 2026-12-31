@@ -15,7 +15,7 @@ export const BELLS: Bell[] = [
   { id: "0400", label: "새벽 예불", time: "04:00" },
   { id: "0700", label: "모닝 삼귀의", time: "07:00" },
   { id: "1130", label: "발우공양", time: "11:30" },
-  { id: "1500", label: "오후 쉼", time: "15:00" },
+  { id: "1500", label: "오후 정진", time: "15:00" },
   { id: "1800", label: "저녁 예불", time: "18:00" },
 ];
 

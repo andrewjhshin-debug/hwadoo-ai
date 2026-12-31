@@ -13,6 +13,8 @@ import { getFirestore } from "firebase-admin/firestore";
 import { getMessaging, type TokenMessage } from "firebase-admin/messaging";
 import { adminApp, BATCH, cleanDeadTokens, pushMessage } from "@/lib/firebaseAdmin";
 import { bellLine, kstDay, slotNow } from "@/lib/bellLines";
+import { dayNameOf } from "@/lib/bellDay";
+import { feastOf } from "@/lib/feast";
 import { SITE_URL } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
@@ -59,7 +61,7 @@ export async function GET(request: Request) {
     return Response.json({ slot: slotId, sent: 0 });
   }
 
-  const { title, body, to } = bellLine(slotId, now);
+  const { title, body, to } = bellLine(slotId, now, feastOf(today)?.name ?? dayNameOf(today));
   const data = { title, body, url: SITE_URL + to };
   const messages: TokenMessage[] = tokens.map((token) => pushMessage(token, data));
 

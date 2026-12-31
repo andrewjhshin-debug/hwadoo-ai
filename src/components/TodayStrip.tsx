@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { DAILY_EVENT, doneOf, loadDaily, missionsOf, type DailyBook } from "@/lib/daily";
+import { feastOf } from "@/lib/feast";
 
 export default function TodayStrip({ tabbable = true }: { tabbable?: boolean }) {
   const [장부, 장부잡기] = useState<DailyBook | null>(null);
@@ -18,10 +19,12 @@ export default function TodayStrip({ tabbable = true }: { tabbable?: boolean }) 
     window.addEventListener(DAILY_EVENT, 읽기);
     return () => window.removeEventListener(DAILY_EVENT, 읽기);
   }, []);
+  const 재일 = 장부 && feastOf(장부.day);
   return (
     <div className="today-strip">
     <button type="button" className="today-i" aria-label="오늘의 수행 보상" aria-expanded={말} onClick={() => 말잡기((v) => !v)}>i</button>
     {말 && <p className="today-i-say" role="status">셋 다 하면 오늘의 공덕이 한 번에 다 차요</p>}
+    {재일 && <Link href={재일.to} className="today-feast" tabIndex={tabbable ? 0 : -1}><b>{재일.name}</b><span>{재일.say}</span></Link>}
     <div className="dharma-today" aria-label="오늘의 수행">
       {장부 && missionsOf(장부.day).map((m) => {
         const 한것 = doneOf(m, 장부);

@@ -15,7 +15,10 @@ import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { getMessaging, type TokenMessage } from "firebase-admin/messaging";
 import { getStorage } from "firebase-admin/storage";
 import { adminApp, BATCH, cleanDeadTokens, pushMessage } from "@/lib/firebaseAdmin";
-import { bellLine, holdingLine, type BellLine } from "@/lib/bellLines";
+import { dayNameOf } from "@/lib/bellDay";
+import { bellLine, dayLine, holdingLine, kstDay, type BellLine } from "@/lib/bellLines";
+import { feastOf } from "@/lib/feast";
+import { 정지표뿐 } from "@/lib/yeonPick";
 import { SITE_URL } from "@/lib/config";
 import { 결제정리 } from "@/lib/kakaopay";
 import { milestoneMail, sendMail } from "@/lib/mail";
@@ -54,11 +57,14 @@ async function 한해지난것(db: ReturnType<typeof getFirestore>, now: number)
   const 끝 = now - 365 * DAY_MS;
   const 묶음 = await Promise.all([
     db.collection("reports").where("createdAt", "<=", new Date(끝)).limit(200).get(),
+    db.collection("moment-held").where("heldAt", "<=", 끝).limit(20).get(), // 큰 그림이라 조금씩
     db.collection("yeon-left").where("at", "<=", 끝).limit(200).get(), // 서버만 쓰는 칸
   ]);
   const wb = db.batch();
   묶음.forEach((s) => s.docs.forEach((d) => wb.delete(d.ref)));
-  묶음[1].docs.forEach((d) => wb.delete(db.doc(`yeon-profiles/${d.id}`)));
+  // 정지 표일 때만 지운다 — 그 사이 풀려 다시 쓰는 프로필이면 표만 걷는다(보안 검사)
+  const 프 = 묶음[2].empty ? [] : await db.getAll(...묶음[2].docs.map((d) => db.doc(`yeon-profiles/${d.id}`)));
+  프.forEach((d) => { if (정지표뿐(d.data())) wb.delete(d.ref); });
   await wb.commit();
 }
 
@@ -111,17 +117,18 @@ type Payload = { title: string; body: string; url: string };
 
 const payload = ({ title, body, to }: BellLine): Payload => ({ title, body, url: SITE_URL + to });
 
-// 이 아침, 이 사람에게 갈 문안 — 우선순위: 익음 > 든 날수 > 기본
+// 이 아침, 이 사람에게 갈 문안 — 우선순위: 익음 > 이름 있는 날 > 든 날수 > 기본
 function morningPayload(session: CurrentSession | null, now: number): Payload {
-  if (!session || session.hasJournal) return payload(bellLine("0900", now));
+  const 오늘 = kstDay(now), 날 = feastOf(오늘)?.name ?? dayNameOf(오늘);
+  if (!session || session.hasJournal) return payload(bellLine("0900", now, 날));
 
   // 익음 — 잠금이 풀렸는데 아직 답을 쓰지 않았다 (수동(0)은 익는 날이 없다)
   if (session.durationDays >= 1 && now >= session.receivedAt + session.durationDays * DAY_MS) {
     const label = durationLabel(session.durationDays);
-    return payload({ title: `${label}${subjectParticle(label)} 지났습니다`, body: "이제 답을 써 보십시오.", to: "/" });
+    return payload({ title: `${label}${subjectParticle(label)} 지났습니다`, body: "이제 답을 쓸 수 있습니다. 물음이 기다립니다.", to: "/" });
   }
   // 날수는 첫 화면이 세는 것과 같다(store.ts dayCount)
-  return payload(holdingLine(Math.max(1, Math.floor((now - session.receivedAt) / DAY_MS) + 1), now));
+  return payload(dayLine("0900", 날) ?? holdingLine(Math.max(1, Math.floor((now - session.receivedAt) / DAY_MS) + 1), now));
 }
 
 // 화두 하루·사흘·이레 익음 메일 — 푸시 구독 여부와 무관하게 로그인 계정
