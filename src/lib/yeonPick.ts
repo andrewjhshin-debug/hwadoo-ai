@@ -1,4 +1,4 @@
-import { getFirestore } from "firebase-admin/firestore";
+import { FieldPath, getFirestore } from "firebase-admin/firestore";
 import type { App } from "firebase-admin/app";
 import type { Firestore } from "firebase-admin/firestore";
 // 문턱 스위치 하나 — 켜면 확인 안 된 사람은 판에도 못 서고 뽑히지도 않는다
@@ -235,14 +235,15 @@ export async function 뽑기(
   지난.forEach((d) => (d.data().picks ?? []).forEach((x: string) => 빼기.add(x)));
 
   // 후보 — 같은 지역을 먼저, 모자라면 전국
+  // 번호순으로 삼백 명씩 읽되 **지난번에 만난 사람 다음부터** 읽고, 끝에 닿으면 처음으로 돈다.
+  // 늘 맨 앞 삼백만 읽으면 그 뒤 사람은 아무에게도 안 나온다(1-1 점검)
+  const 자리 = 지난.docs.flatMap((d) => (d.data().picks ?? []) as string[])[0] ?? uid;
   const 모으기 = async (area?: string) => {
-    let q = db
-      .collection("yeon-profiles")
-      .where("state", "==", "활동")
-      .limit(300);
-    if (area) q = q.where("area", "==", area).limit(300) as typeof q;
-    const s = await q.get();
-    return s.docs.map((d) => ({ uid: d.id, ...d.data() }) as 프로필);
+    let q = db.collection("yeon-profiles").where("state", "==", "활동").orderBy(FieldPath.documentId());
+    if (area) q = q.where("area", "==", area);
+    const 뒤 = (await q.startAfter(자리).limit(300).get()).docs;
+    const 앞 = 뒤.length < 300 ? (await q.endBefore(자리).limit(300 - 뒤.length).get()).docs : [];
+    return [...뒤, ...앞].map((d) => ({ uid: d.id, ...d.data() }) as 프로필);
   };
   let 후보 = (await 모으기(나.area)).filter((p) => !빼기.has(p.uid));
   if (후보.length < 몇 * 4) {
