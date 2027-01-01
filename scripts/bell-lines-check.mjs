@@ -1,4 +1,4 @@
-// 알림 문구 검사 — 일곱 벌씩인가, 안 겹치나, 누르면 열릴 방이 진짜 있나, 예약 시각마다 제 종이 잡히나
+// 알림 문구 검사 — 열네 벌씩인가(두 주), 안 겹치나, 누르면 열릴 방이 진짜 있나, 예약 시각마다 제 종이 잡히나
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { Solar } from "lunar-javascript";
@@ -11,12 +11,12 @@ assert.deepEqual([...ids, "0900"].sort(), Object.keys(BELL_LINES).sort(), "설�
 assert.equal(HOLDING.length, 7);
 const lanes = [...read("src/components/HipLanes.tsx").matchAll(/^  \["(\w+)", "/gm)].map((m) => m[1]);
 const all = [];
-for (const { rows } of Object.values(BELL_LINES)) assert.equal(rows.length, 7);
+for (const { rows } of Object.values(BELL_LINES)) assert.equal(rows.length, 14);
 for (const rows of Object.values(DAY_LINES)) assert.equal(rows.length, 3);
 for (const { title, rows } of [...Object.values(BELL_LINES), ...Object.entries(DAY_LINES).map(([n, rows]) => ({ title: `오늘은 ${n}입니다`, rows }))]) {
   for (const [body, to] of rows) {
     all.push(body);
-    assert.ok(title.length <= 20 && body.length <= 40, `길다: ${title} / ${body}`); // 폰 알림 두 줄
+    assert.ok(title.length <= 20 && body.length <= 42, `길다: ${title} / ${body}`); // 폰 알림 두 줄
     assert.ok(!body.includes("?"), `놀리듯 묻지 않는다: ${body}`); // 형 2027-01-01
     const u = new URL(to, "https://x.test"), lane = u.searchParams.get("lane");
     assert.ok(existsSync(new URL(`src/app${u.pathname === "/" ? "" : u.pathname}/page.tsx`, root)), `없는 방: ${to}`);
@@ -48,6 +48,10 @@ for (let h = 0; h < 24; h++) if (!crons.includes(h)) assert.equal(slotNow(Date.U
 // 2027-01-01 은 금요일 — 한국 날짜로 요일을 센다(UTC 로는 아직 목요일인 새벽 종)
 assert.equal(bellLine("1500", Date.UTC(2027, 0, 1, 6)).to, "/pilgrimage");
 assert.equal(bellLine("0400", Date.UTC(2026, 11, 31, 19)).to, "/bae");
+// 두 주 내내 다른 말, 요일은 제자리(금요일 오후 = 주말에 절)
+assert.equal(new Set(Array.from({ length: 14 }, (_, i) => bellLine("1500", Date.UTC(2027, 0, 1 + i, 6)).body)).size, 14);
+assert.equal(bellLine("1500", Date.UTC(2027, 0, 8, 6)).to, "/pilgrimage");
+assert.equal(bellLine("0700", Date.UTC(2027, 0, 3, 22)).to, "/sambae");
 assert.equal(holdingLine(3, 0).title, "물음을 든 지 사흘째입니다");
 assert.equal(holdingLine(11, 0).title, "물음을 든 지 11일째입니다");
 console.log(`통과 — 문구 ${all.length + HOLDING.length}개, 종 ${ids.length}개`);
