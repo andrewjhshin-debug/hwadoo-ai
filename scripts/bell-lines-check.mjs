@@ -18,6 +18,7 @@ for (const { title, rows } of [...Object.values(BELL_LINES), ...Object.entries(D
     all.push(body);
     assert.ok(title.length <= 20 && body.length <= 42, `길다: ${title} / ${body}`); // 폰 알림 두 줄
     assert.ok(!body.includes("?"), `놀리듯 묻지 않는다: ${body}`); // 형 2027-01-01
+    assert.ok(!/108배|죄|고통|괴로|지옥|극락|목숨|참회/.test(body), `과하다: ${body}`); // 형 2027-01-01 저녁
     const u = new URL(to, "https://x.test"), lane = u.searchParams.get("lane");
     assert.ok(existsSync(new URL(`src/app${u.pathname === "/" ? "" : u.pathname}/page.tsx`, root)), `없는 방: ${to}`);
     if (lane) assert.ok(lanes.includes(lane), `없는 물건: ${lane}`);
