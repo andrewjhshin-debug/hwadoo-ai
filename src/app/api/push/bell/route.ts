@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
-// 예불 종 발송 — Vercel 크론(vercel.json)이 하루 다섯 번(KST 04:00 · 07:00 ·
-// 11:30 · 15:00 · 18:00) 이 문을 두드린다. 깃허브 액션(bells.yml)은 놓쳤을 때의 덤.
+// 예불 종 발송 — Vercel 크론(vercel.json)이 하루 두 번(KST
+// 11:30 · 18:00) 이 문을 두드린다. 깃허브 액션(bells.yml)은 놓쳤을 때의 덤.
 // 처음엔 깃허브만 두드렸는데 몇 시간씩 어긋나 새벽·아침 종이 한 번도 안 나갔다(12-31).
 // · 인증: Bearer CRON_SECRET — 미설정이면 차단(fail-closed)
 // · 지금 KST 「시」에 든 종을 찾아(slotNow), 그 종을 고른 토큰
@@ -13,8 +13,6 @@ import { getFirestore } from "firebase-admin/firestore";
 import { getMessaging, type TokenMessage } from "firebase-admin/messaging";
 import { adminApp, BATCH, cleanDeadTokens, pushMessage } from "@/lib/firebaseAdmin";
 import { bellLine, kstDay, slotNow } from "@/lib/bellLines";
-import { dayNameOf } from "@/lib/bellDay";
-import { feastOf } from "@/lib/feast";
 import { SITE_URL } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
@@ -61,7 +59,7 @@ export async function GET(request: Request) {
     return Response.json({ slot: slotId, sent: 0 });
   }
 
-  const { title, body, to } = bellLine(slotId, now, feastOf(today)?.name ?? dayNameOf(today));
+  const { title, body, to } = bellLine(slotId, now);
   const data = { title, body, url: SITE_URL + to };
   const messages: TokenMessage[] = tokens.map((token) => pushMessage(token, data));
 

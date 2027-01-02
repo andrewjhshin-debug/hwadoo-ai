@@ -999,7 +999,7 @@ export default function SettingsPage() {
             />
           </button>
         </div>
-        {/* 예불 종 — 하루 다섯 번, 정해진 시각의 알림. 문안(푸시)이 켜져 있어야 온다 */}
+        {/* 예불 종 — 점심 · 저녁, 정해진 시각의 알림. 문안(푸시)이 켜져 있어야 온다 */}
         <div className="mt-5 rounded-[12px] border border-ink-3 px-4 py-4">
           <p className="text-[11px] tracking-[0.3em] text-hanji-faint">
             예불 종 — 시각을 골라 두드립니다

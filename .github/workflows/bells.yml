@@ -6,10 +6,7 @@ name: temple-bells
 
 on:
   schedule:
-    - cron: "0 19 * * *" # KST 04:00 새벽 예불
-    - cron: "0 22 * * *" # KST 07:00 모닝 삼귀의
     - cron: "30 2 * * *" # KST 11:30 발우공양
-    - cron: "0 6 * * *" # KST 15:00 오후 쉼
     - cron: "0 9 * * *" # KST 18:00 저녁 예불
   workflow_dispatch: {} # 손으로도 울릴 수 있게 (시험용)
 

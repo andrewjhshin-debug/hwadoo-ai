@@ -120,15 +120,15 @@ const payload = ({ title, body, to }: BellLine): Payload => ({ title, body, url:
 // 이 아침, 이 사람에게 갈 문안 — 우선순위: 익음 > 이름 있는 날 > 든 날수 > 기본
 function morningPayload(session: CurrentSession | null, now: number): Payload {
   const 오늘 = kstDay(now), 날 = feastOf(오늘)?.name ?? dayNameOf(오늘);
-  if (!session || session.hasJournal) return payload(bellLine("0900", now, 날));
+  if (!session || session.hasJournal) return payload(dayLine(날) ?? bellLine("0900", now));
 
   // 익음 — 잠금이 풀렸는데 아직 답을 쓰지 않았다 (수동(0)은 익는 날이 없다)
   if (session.durationDays >= 1 && now >= session.receivedAt + session.durationDays * DAY_MS) {
     const label = durationLabel(session.durationDays);
-    return payload({ title: `${label}${subjectParticle(label)} 지났습니다`, body: "이제 답을 쓸 수 있습니다. 물음이 기다립니다.", to: "/" });
+    return payload({ title: `${label}${subjectParticle(label)} 지났습니다`, body: "이제 답을 쓸 수 있습니다.", to: "/" });
   }
   // 날수는 첫 화면이 세는 것과 같다(store.ts dayCount)
-  return payload(dayLine("0900", 날) ?? holdingLine(Math.max(1, Math.floor((now - session.receivedAt) / DAY_MS) + 1), now));
+  return payload(dayLine(날) ?? holdingLine(Math.max(1, Math.floor((now - session.receivedAt) / DAY_MS) + 1)));
 }
 
 // 화두 하루·사흘·이레 익음 메일 — 푸시 구독 여부와 무관하게 로그인 계정
